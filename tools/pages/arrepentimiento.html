@@ -1,0 +1,30 @@
+    <section class="page-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><span>Botón de arrepentimiento</span></nav>
+        <h1 class="page-hero__title">Botón de arrepentimiento</h1>
+        <p class="page-hero__sub">Si compraste por la web, tenés 10 días corridos desde que recibiste el producto para revocar la compra, sin costo y sin dar motivos.</p>
+      </div>
+    </section>
+    <section class="section section--tight acc">
+      <div class="container acc__wrap">
+        <form class="acc__card arr" id="fArr" novalidate>
+          <div class="form__grid">
+            <label class="field"><span>Nombre y apellido</span><input name="nombre" required autocomplete="name" /></label>
+            <label class="field"><span>DNI</span><input name="dni" required inputmode="numeric" /></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+            <label class="field"><span>Celular</span><input name="telefono" required autocomplete="tel" inputmode="tel" /></label>
+            <label class="field"><span>Código de pedido</span><input name="pedido" required placeholder="OC-XXXXX" /></label>
+            <label class="field"><span>Fecha en que lo recibiste</span><input name="recibido" type="date" required /></label>
+            <label class="field field--full"><span>Comentario (opcional)</span><textarea name="comentario" rows="3"></textarea></label>
+          </div>
+          <p class="acc__err" role="alert"></p>
+          <button class="btn btn--primary btn--block" type="submit">Enviar solicitud de arrepentimiento</button>
+          <p class="acc__fine">Te damos un código de trámite al instante y te contactamos dentro de las 24 horas para coordinar la devolución. El producto tiene que estar sin uso, con su caja y accesorios.</p>
+        </form>
+        <div class="acc__card acc__ok arr" id="arrOk" hidden>
+          <h2 class="acc__h">Recibimos tu solicitud</h2>
+          <p>Tu código de trámite es <strong id="arrCode"></strong>. Guardalo. Te escribimos dentro de las 24 horas para coordinar la devolución y el reintegro.</p>
+          <a class="btn btn--ghost" id="arrWa" target="_blank" rel="noopener">Avisar también por WhatsApp</a>
+        </div>
+      </div>
+    </section>

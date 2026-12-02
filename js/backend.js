@@ -135,6 +135,15 @@
       async signOut() {},
     },
     storage: { async upload() { throw new Error("demo"); } },
+    requests: {
+      async create(d) {
+        const r = { code: newCode().replace("OC-", "AR-"), creado: new Date().toISOString(), estado: "nueva", ...d };
+        ls.set("demo_requests", [r, ...ls.get("demo_requests", [])]);
+        return { code: r.code };
+      },
+      async list() { return ls.get("demo_requests", []); },
+      async update(code, estado) { const all = ls.get("demo_requests", []); const r = all.find((x) => x.code === code); if (r) r.estado = estado; ls.set("demo_requests", all); },
+    },
   };
 
   /* ═════════════════════════ SUPABASE ═════════════════════════ */
@@ -251,6 +260,11 @@
       },
       async signOut() { await sb.auth.signOut(); DB.user = null; emit(); },
     },
+    requests: {
+      async create(d) { return unwrap(await sb.rpc("crear_arrepentimiento", { p: d })); },
+      async list() { return unwrap(await sb.from("arrepentimientos").select("*").order("creado", { ascending: false }).limit(500)); },
+      async update(code, estado) { unwrap(await sb.from("arrepentimientos").update({ estado }).eq("code", code)); },
+    },
     storage: {
       async upload(file, name) {
         const path = `${name}-${Date.now().toString(36)}.${(file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
@@ -261,11 +275,11 @@
   };
 
   const api = DB.mode === "supabase" ? supaApi : demoApi;
-  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage });
+  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests });
   DB.ready = api.init().catch((e) => {
     console.error("Base de datos no disponible, sigo en modo demo", e);
     DB.mode = "demo"; DB.offline = true;
-    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage });
+    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests });
     return demoApi.init();
   }).then(() => DB);
 

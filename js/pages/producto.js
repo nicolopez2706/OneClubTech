@@ -8,6 +8,20 @@ OC.ready.then(() => {
   const color = () => { const i = colorIdx(); return i >= 0 ? p.options[i].values[state.sel[i]].swatch : null; };
 
   document.title = `${p.name} · One Club`;
+  // Metadatos y datos estructurados para que Google muestre precio y stock
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const descTxt = `${p.name} nuevo en caja sellada, con garantía. ${OC.fmtUSD(p.price)}. ${p.desc || ""}`.trim().slice(0, 160);
+  if (metaDesc) metaDesc.content = descTxt;
+  const ogt = document.querySelector('meta[property="og:title"]'); if (ogt) ogt.content = document.title;
+  const ogd = document.querySelector('meta[property="og:description"]'); if (ogd) ogd.content = descTxt;
+  const canon = document.createElement("link"); canon.rel = "canonical"; canon.href = new URL(OC.url(p), location.href).href; document.head.appendChild(canon);
+  OC.jsonLd("product", {
+    "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, description: p.desc || p.name,
+    category: OC.catLabel[p.cat], brand: { "@type": "Brand", name: p.cat === "iphone" || p.cat === "mac" ? "Apple" : "One Club" },
+    image: p.image ? new URL(p.image, location.href).href : undefined,
+    offers: { "@type": "Offer", priceCurrency: "USD", price: p.price, url: canon.href, itemCondition: "https://schema.org/NewCondition",
+      availability: p.stock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", seller: { "@type": "Organization", name: "One Club" } },
+  });
   $("#pdCrumb").textContent = p.name;
   $("#pdCatLink").textContent = OC.catLabel[p.cat] || "Tienda";
   $("#pdCatLink").href = `tienda.html?cat=${p.cat}`;

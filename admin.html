@@ -125,6 +125,13 @@
           </div>
           <button class="btn btn--text btn--sm" id="vMore" hidden>Ver más</button>
         </div>
+        <div class="adm-card adm-mt" id="arrCard">
+          <div class="chart-card__head"><h3>Solicitudes de arrepentimiento</h3><span class="adm-muted" id="arrCount"></span></div>
+          <p class="adm-muted">Llegan desde el Botón de arrepentimiento de la web. Hay que responder dentro de las 24 horas.</p>
+          <div class="adm-table-wrap adm-table-wrap--flat">
+            <table class="adm-table"><thead><tr><th>Fecha</th><th>Trámite</th><th>Pedido</th><th>Cliente</th><th>Contacto</th><th>Estado</th></tr></thead><tbody id="arrRows"></tbody></table>
+          </div>
+        </div>
         <p class="adm-hint" id="vHint">Las ventas se guardan en este navegador. Descargá el Excel una vez por mes como respaldo.</p>
       </section>
 
@@ -215,6 +222,16 @@
           <label class="field"><span>Usuario de Instagram</span><input id="cInstagram" placeholder="oneclubtech" /></label>
           <label class="field"><span>Envío sin cargo desde (USD, 0 para desactivar)</span><input id="cFree" type="number" min="0" /></label>
           <div class="field"><span>Planes de cuotas (recargo %)</span><div id="cPlans" class="adm-plans"></div><button class="btn btn--text btn--sm" id="cAddPlan" type="button">+ Agregar plan</button></div>
+        </div>
+        <div class="adm-card adm-form adm-mt">
+          <h3>Datos del negocio</h3>
+          <p class="adm-muted">Se muestran al pie de la web. La ley pide que una tienda online muestre razón social, CUIT y domicilio.</p>
+          <label class="field"><span>Razón social</span><input data-neg="razonSocial" placeholder="Ej. One Club SRL o tu nombre" /></label>
+          <label class="field"><span>CUIT</span><input data-neg="cuit" placeholder="20-12345678-9" /></label>
+          <label class="field"><span>Dirección del local o punto de retiro</span><input data-neg="direccion" placeholder="Av. Colón 1234, Córdoba" /></label>
+          <label class="field"><span>Horarios</span><input data-neg="horarios" placeholder="Lunes a viernes de 10 a 19 · Sábados de 10 a 14" /></label>
+          <label class="field"><span>Link de Google Maps (opcional)</span><input data-neg="mapsUrl" placeholder="https://maps.app.goo.gl/…" /></label>
+          <label class="field"><span>Link del QR de Data Fiscal de ARCA (opcional)</span><input data-neg="dataFiscalUrl" placeholder="https://servicioscf.afip.gob.ar/…" /></label>
         </div>
       </section>
 

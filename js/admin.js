@@ -342,9 +342,12 @@
   /* ---------- ajustes ---------- */
   function renderConfig() {
     const c = data.config;
+    const neg = c.negocio || {};
+    $$("[data-neg]").forEach((inp) => (inp.value = neg[inp.dataset.neg] || ""));
     $("#cWhatsapp").value = c.whatsapp || ""; $("#cInstagram").value = c.instagram || ""; $("#cFree").value = c.freeShippingUSD ?? 0;
     $("#cPlans").innerHTML = Object.entries(c.plans || { 1: 0 }).map(([q, k]) => `<div class="adm-opt__row"><input class="adm-input" type="number" min="1" value="${q}" data-pq="${q}" aria-label="Cuotas" /><span class="adm-muted">cuotas con</span><input class="adm-input" type="number" step="0.5" value="${Math.round(k * 1000) / 10}" data-pk="${q}" aria-label="Recargo" /><span class="adm-muted">% de recargo</span>${q === "1" ? "" : `<button type="button" class="adm-x" data-pdel="${q}" aria-label="Quitar">✕</button>`}</div>`).join("");
   }
+  $$("[data-neg]").forEach((inp) => inp.addEventListener("input", () => { data.config.negocio = data.config.negocio || {}; data.config.negocio[inp.dataset.neg] = inp.value.trim(); save(); }));
   $("#cWhatsapp").addEventListener("input", (e) => { data.config.whatsapp = e.target.value.replace(/\D/g, ""); save(); });
   $("#cInstagram").addEventListener("input", (e) => { data.config.instagram = e.target.value.replace(/^@/, "").trim(); save(); });
   $("#cFree").addEventListener("input", (e) => { data.config.freeShippingUSD = +e.target.value || 0; save(); });

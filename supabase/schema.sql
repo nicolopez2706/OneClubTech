@@ -249,3 +249,39 @@ create policy "fotos: todos las ven"   on storage.objects for select using (buck
 create policy "fotos: admin sube"      on storage.objects for insert with check (bucket_id = 'productos' and public.is_admin());
 create policy "fotos: admin reemplaza" on storage.objects for update using (bucket_id = 'productos' and public.is_admin());
 create policy "fotos: admin borra"     on storage.objects for delete using (bucket_id = 'productos' and public.is_admin());
+
+-- ───────────── botón de arrepentimiento ─────────────
+create table if not exists public.arrepentimientos (
+  code       text primary key,
+  pedido     text not null,
+  nombre     text not null,
+  dni        text,
+  email      text,
+  telefono   text,
+  recibido   date,
+  comentario text,
+  estado     text not null default 'nueva' check (estado in ('nueva','en curso','resuelta','rechazada')),
+  creado     timestamptz not null default now()
+);
+alter table public.arrepentimientos enable row level security;
+drop policy if exists "arrepentimientos: admin" on public.arrepentimientos;
+create policy "arrepentimientos: admin" on public.arrepentimientos for all using (public.is_admin()) with check (public.is_admin());
+grant select, update, delete on public.arrepentimientos to authenticated;
+
+create or replace function public.crear_arrepentimiento(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  if coalesce(trim(p->>'nombre'), '') = '' or coalesce(trim(p->>'pedido'), '') = '' then raise exception 'Faltan nombre y código de pedido'; end if;
+  if (select count(*) from public.arrepentimientos where creado > now() - interval '1 hour') > 30 then raise exception 'Probá de nuevo en un rato'; end if;
+  loop
+    c := 'AR-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
+    exit when not exists (select 1 from public.arrepentimientos where code = c);
+  end loop;
+  insert into public.arrepentimientos (code, pedido, nombre, dni, email, telefono, recibido, comentario)
+  values (c, left(upper(trim(p->>'pedido')), 20), left(trim(p->>'nombre'), 120), left(p->>'dni', 20), lower(left(p->>'email', 160)), left(p->>'telefono', 40),
+          nullif(p->>'recibido', '')::date, left(p->>'comentario', 1000));
+  return jsonb_build_object('code', c);
+end $$;
+revoke all on function public.crear_arrepentimiento(jsonb) from public;
+grant execute on function public.crear_arrepentimiento(jsonb) to anon, authenticated;

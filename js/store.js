@@ -75,6 +75,7 @@
     OC.gifts = catalog.gifts || [];
     OC.dolar = dolar;
     if (DB) { DB.setProducts(catalog.products); DB.onChange(renderAccount); renderAccount(); }
+    renderBusiness();
     refreshDolarLive().then((changed) => { if (changed) { computeRate(); OC.dolar = dolar; renderDolarInfo(); OC.emit("currency"); } });
     return OC;
   })();
@@ -210,7 +211,14 @@
       </div>
       <div><h4>Tienda</h4><a href="tienda.html?cat=iphone">iPhone</a><a href="mac.html">MacBook</a><a href="tienda.html?cat=fundas">Fundas</a><a href="tienda.html?cat=vidrios">Vidrios templados</a><a href="tienda.html?cat=accesorios">Accesorios</a></div>
       <div><h4>One Club</h4><a href="canje.html">Plan Canje</a><a href="navidad.html">Guía de regalos</a><a href="empresas.html">Empresas</a><a href="ayuda.html#cuotas">Cuotas</a><a href="ayuda.html">Preguntas frecuentes</a><a href="cuenta.html">Mi cuenta</a><a href="privacidad.html">Privacidad</a></div>
-      <div><h4>Contacto</h4><a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a><a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mensaje directo</a><span>Córdoba, Argentina</span><a href="admin.html" class="footer__admin">Acceso vendedor</a></div>
+      <div><h4>Contacto</h4><a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a><a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mensaje directo</a><span id="footAddr">Córdoba, Argentina</span><span id="footHours"></span><a href="admin.html" class="footer__admin">Acceso vendedor</a></div>
+    </div>
+    <div class="container footer__legal">
+      <a class="footer__arrep" href="arrepentimiento.html">Botón de arrepentimiento</a>
+      <a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los Consumidores. Para reclamos ingresá acá</a>
+      <a href="privacidad.html">Privacidad</a>
+      <a href="ayuda.html#cambios">Cambios y devoluciones</a>
+      <span id="footFiscal"></span>
     </div>
     <div class="container footer__bottom">
       <span>© ${new Date().getFullYear()} One Club. Todos los derechos reservados.</span>
@@ -351,6 +359,7 @@
     if (ex) ex.qty = Math.min(10, ex.qty + qty);
     else cart.push({ key, id: p.id, name: p.name, opts, qty, price, color });
     saveCart(); renderCart(); flyToCart(fromEl);
+    OC.track("add_to_cart", price * qty, [{ id: p.id, name: p.name, price, qty }]);
     const btn = $("#cartOpen"); btn.classList.remove("is-bump"); void btn.offsetWidth; btn.classList.add("is-bump");
     toast(`${p.name} agregado al carrito`, "✓", { label: "Ver carrito", fn: OC.openCart });
   };
@@ -405,6 +414,51 @@
   $("#cartOpen").addEventListener("click", OC.openCart);
   drawer.addEventListener("click", (e) => { if (e.target.closest("[data-close-cart]")) closeCart(); });
 
+  /* ---------------- datos del negocio (footer y Google) ---------------- */
+  function renderBusiness() {
+    const n = (catalog.config && catalog.config.negocio) || {};
+    OC.negocio = n;
+    if (n.direccion) $("#footAddr").innerHTML = n.mapsUrl ? `<a href="${esc(n.mapsUrl)}" target="_blank" rel="noopener">${esc(n.direccion)}</a>` : esc(n.direccion);
+    if (n.horarios) $("#footHours").textContent = n.horarios;
+    const fiscal = [n.razonSocial, n.cuit && "CUIT " + n.cuit].filter(Boolean).join(" · ");
+    $("#footFiscal").innerHTML = (fiscal ? esc(fiscal) : "") + (n.dataFiscalUrl ? ` <a href="${esc(n.dataFiscalUrl)}" target="_blank" rel="noopener" class="footer__qr">Data fiscal</a>` : "");
+    // Datos estructurados para Google (tienda local)
+    const ld = { "@context": "https://schema.org", "@type": "Store", name: "One Club", url: new URL("index.html", location.href).href.replace(/index\.html$/, ""),
+      logo: new URL("assets/logo.svg", location.href).href, sameAs: [`https://www.instagram.com/${catalog.config.instagram || "oneclubtech"}/`],
+      address: { "@type": "PostalAddress", streetAddress: n.direccion || undefined, addressLocality: n.ciudad || "Córdoba", addressRegion: "Córdoba", addressCountry: "AR" },
+      telephone: catalog.config.whatsapp ? "+" + catalog.config.whatsapp : undefined, openingHours: n.horariosSchema || undefined };
+    OC.jsonLd("store", ld);
+  }
+  OC.jsonLd = (id, obj) => {
+    let s = document.getElementById("ld-" + id);
+    if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ld-" + id; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(obj);
+  };
+
+  /* ---------------- medición (Google Analytics / Píxel de Meta) ---------------- */
+  const cfgA = window.OC_CONFIG || {};
+  OC.track = () => {};
+  if (cfgA.googleAnalyticsId || cfgA.metaPixelId) {
+    if (cfgA.googleAnalyticsId) {
+      const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(cfgA.googleAnalyticsId); document.head.appendChild(g);
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+      gtag("js", new Date()); gtag("config", cfgA.googleAnalyticsId);
+    }
+    if (cfgA.metaPixelId) {
+      /* eslint-disable */
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+      /* eslint-enable */
+      fbq("init", cfgA.metaPixelId); fbq("track", "PageView");
+    }
+    // Eventos estándar: add_to_cart, begin_checkout, purchase
+    OC.track = (ev, value, items) => {
+      try {
+        if (window.gtag) gtag("event", ev, { currency: "USD", value, items: (items || []).map((i) => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty })) });
+        if (window.fbq) fbq("track", { add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", purchase: "Purchase" }[ev] || ev, { currency: "USD", value });
+      } catch { /* sin medición */ }
+    };
+  }
+
   /* ---------------- cuenta ---------------- */
   function renderAccount() {
     const b = $("#accountBtn"); if (!b || !window.DB) return;
@@ -423,6 +477,7 @@
   OC.checkout = () => {
     if (!cart.length) return;
     closeCart(); coStep(1);
+    OC.track("begin_checkout", cartTotal(), cart);
     const u = window.DB && window.DB.user;
     if (u) {
       const full = `${u.nombre || ""} ${u.apellido || ""}`.trim();
@@ -480,6 +535,7 @@
     $("#coWhatsapp").href = OC.waLink(msg);
     const ig = $("#coInstagram"); ig.href = `https://ig.me/m/${catalog.config.instagram || "oneclubtech"}`;
     ig.onclick = () => { try { navigator.clipboard.writeText(msg).then(() => toast("Pedido copiado. Pegalo en el chat.", "✓")); } catch { /* */ } };
+    OC.track("purchase", total, lines);
     coStep(3); cart = []; saveCart(); renderCart(); confetti();
   });
   OC.waLink = (text) => `https://wa.me/${(catalog.config.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;

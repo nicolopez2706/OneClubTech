@@ -944,3 +944,11 @@ a.gift { color: inherit; }
 .legal h2:first-child { margin-top: 0; }
 .legal p, .legal li { color: var(--muted); line-height: 1.65; }
 .legal__fine { font-size: 13px; color: var(--muted-2) !important; margin-top: 28px; }
+
+.footer__legal { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; }
+.footer__legal a, .footer__legal span { color: var(--muted); }
+.footer__legal a:hover { color: var(--text); }
+.footer__arrep { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--accent); color: var(--text) !important; font-weight: 600; }
+.footer__qr { margin-left: 6px; text-decoration: underline; }
+#footHours { display: block; color: var(--muted); font-size: 14px; }
+.arr { max-width: 720px; }

@@ -292,5 +292,25 @@ window.addEventListener("adm:ready", async () => {
     setTimeout(() => (document.title = "Panel del vendedor · One Club"), 1000);
   });
 
+  /* ---------- arrepentimientos ---------- */
+  const AR_EST = ["nueva", "en curso", "resuelta", "rechazada"];
+  async function renderArr() {
+    let list = [];
+    try { list = await DB.requests.list(); } catch (e) { list = []; }
+    const open_ = list.filter((r) => r.estado === "nueva" || r.estado === "en curso").length;
+    $("#arrCount").textContent = list.length ? `${open_} abiertas · ${list.length} en total` : "";
+    $("#arrRows").innerHTML = list.map((r) => `<tr>
+      <td>${esc(new Date(r.creado).toLocaleDateString("es-AR"))}</td><td><b>${esc(r.code)}</b></td><td>${esc(r.pedido)}</td>
+      <td>${esc(r.nombre)}<small>${r.dni ? "DNI " + esc(r.dni) : ""}${r.recibido ? " · recibido " + esc(String(r.recibido).split("-").reverse().join("/")) : ""}</small>${r.comentario ? `<small>${esc(r.comentario)}</small>` : ""}</td>
+      <td class="crm-contact">${r.email ? `<span>${esc(r.email)}</span>` : ""}${r.telefono ? `<span>${esc(r.telefono)}</span>` : ""}</td>
+      <td><select class="adm-input adm-state" data-arr="${esc(r.code)}">${AR_EST.map((e) => `<option ${e === r.estado ? "selected" : ""}>${e}</option>`).join("")}</select></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="adm-empty">No hay solicitudes.</td></tr>`;
+  }
+  $("#arrRows").addEventListener("change", async (e) => {
+    const s = e.target.closest("[data-arr]"); if (!s) return;
+    try { await DB.requests.update(s.dataset.arr, s.value); toast("Estado actualizado"); renderArr(); } catch (err) { toast(err.message, "!"); }
+  });
+  renderArr();
+
   fillProd(); setPreset("12");
 });

@@ -41,10 +41,24 @@ PAGES = {
   "navidad": ("Guía de regalos · One Club", "Este año, Papá Noel trae MacBook. Ideas de regalo para todos los presupuestos.", "navidad"),
   "empresas": ("Empresas · One Club", "Regalos empresariales, kits de bienvenida y merch personalizado con tu marca.", "empresas"),
   "cuenta": ("Mi cuenta · One Club", "Ingresá o creá tu cuenta para seguir tus pedidos y comprar más rápido.", "cuenta"),
+  "arrepentimiento": ("Botón de arrepentimiento · One Club", "Revocá tu compra dentro de los 10 días de recibida, sin costo.", "arrepentimiento"),
   "privacidad": ("Privacidad · One Club", "Qué datos guardamos, para qué los usamos y cómo pedir que los borremos.", "privacidad"),
   "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos y preguntas frecuentes.", "ayuda"),
 }
+import json, datetime
+SITE = "https://nicolopez2706.github.io/OneClubTech/"
 for name, (title, desc, page) in PAGES.items():
     main = (root / "tools" / "pages" / f"{name}.html").read_text()
     (root / f"{name}.html").write_text(HEAD.format(title=title, desc=desc, page=page, main=main))
     print("ok", name)
+
+# Mapa del sitio y robots para Google (se regenera con cada build)
+cat = json.loads((root / "data" / "catalog.json").read_text())
+today = datetime.date.today().isoformat()
+urls = [SITE] + [SITE + f"{n}.html" for n in PAGES if n not in ("index", "producto", "cuenta")]
+urls += [SITE + f"producto.html?id={p['id']}" for p in cat["products"] if p.get("stock", True) is not False]
+xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+xml += "".join(f"  <url><loc>{u.replace('&', '&amp;')}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+(root / "sitemap.xml").write_text(xml)
+(root / "robots.txt").write_text(f"User-agent: *\nDisallow: /admin.html\nDisallow: /cuenta.html\nSitemap: {SITE}sitemap.xml\n")
+print("ok sitemap", len(urls), "urls")
