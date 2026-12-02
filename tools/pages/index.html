@@ -1,6 +1,6 @@
     <!-- VIDRIERA -->
     <section class="vitrine" aria-label="Destacados">
-      <div class="hero__bg" aria-hidden="true"><div class="hero__orb hero__orb--a" id="vOrb"></div><div class="hero__orb hero__orb--b"></div></div>
+      <div class="hero__bg" aria-hidden="true"><div class="hero__orb hero__orb--a" id="vOrb"></div></div>
       <div class="container vitrine__inner">
         <div class="vitrine__copy">
           <span class="eyebrow"><span class="dot"></span> <span id="vEyebrow">Nuevo · En stock en Córdoba</span></span>
@@ -9,21 +9,12 @@
           <div class="vitrine__price"><strong id="vPrice"></strong><span id="vCuotas"></span></div>
           <div class="vitrine__colors" id="vColors"></div>
           <div class="hero__ctas">
-            <a id="vBuy" href="tienda.html" class="btn btn--primary magnetic">Comprar <span class="btn__arrow">→</span></a>
-            <a id="vAlt" href="canje.html" class="btn btn--ghost magnetic">Plan Canje</a>
+            <a id="vBuy" href="tienda.html" class="btn btn--primary">Comprar <span class="btn__arrow">→</span></a>
+            <a id="vAlt" href="canje.html" class="btn btn--ghost">Plan Canje</a>
           </div>
-          <ul class="vitrine__perks">
-            <li>✓ Nuevo en caja sellada</li><li>✓ Garantía oficial</li><li id="vGift">✓ Funda y vidrio de regalo</li>
-          </ul>
         </div>
         <div class="vitrine__stage" id="vStage">
-          <svg class="vitrine__ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="1.6" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/></svg>
           <div class="vitrine__art" id="vArt"></div>
-          <a class="float-card float-card--a" href="canje.html">
-            <span class="float-card__k">Plan Canje</span>
-            <span class="float-card__v">17 Pro → 18 Pro</span>
-            <span class="float-card__p">+USD 400</span>
-          </a>
         </div>
       </div>
       <div class="container">
@@ -31,45 +22,41 @@
       </div>
     </section>
 
-    <!-- COMPRÁ POR MODELO -->
-    <section class="models" aria-label="Comprá por modelo">
+    <!-- CATEGORÍAS -->
+    <section class="section section--tight" aria-labelledby="catTitle">
       <div class="container">
-        <div class="models__track" id="modelStrip"></div>
+        <h2 class="simple-title" id="catTitle">¿Qué estás buscando?</h2>
+        <div class="cats" id="cats"></div>
       </div>
     </section>
 
-    <!-- LINEUP -->
-    <section class="section" id="lineup">
+    <!-- MÁS VENDIDOS -->
+    <section class="section section--tight" aria-labelledby="bestTitle">
       <div class="container">
-        <div class="section__head section__head--row">
-          <div>
-            <span class="kicker reveal">iPhone</span>
-            <h2 class="section__title reveal">¿Cuál es tu iPhone?</h2>
-            <p class="section__sub reveal">Compará la línea completa lado a lado. Todos nuevos, sellados y con funda y vidrio de regalo.</p>
-          </div>
-          <a class="btn btn--ghost reveal" href="tienda.html?cat=iphone">Ver todos los iPhone</a>
+        <div class="simple-head">
+          <h2 class="simple-title" id="bestTitle">Los más vendidos</h2>
+          <a class="link-arrow" href="tienda.html">Ver todo →</a>
         </div>
-        <div class="lineup" id="lineup-track"></div>
+        <div class="products products--4" id="bestSellers"></div>
       </div>
     </section>
 
-    <!-- BANNERS -->
-    <section class="section section--tight">
+    <!-- PROMOS -->
+    <section class="section section--tight" aria-label="Promociones">
       <div class="container banners">
-        <a href="canje.html" class="banner banner--canje reveal tilt">
+        <a href="canje.html" class="banner banner--canje reveal">
           <div class="banner__text">
             <span class="badge-solid">PLAN CANJE</span>
             <h3>¿Tenés un 17 Pro?<br/>Pasate al 18.</h3>
-            <p>Entregá tu iPhone y pagá solo la diferencia.</p>
             <div class="banner__price">+USD 400 <small>en cuotas</small></div>
+            <span class="banner__link">Cotizá tu usado →</span>
           </div>
           <div class="banner__art" id="bannerCanje"></div>
         </a>
-        <a href="navidad.html" class="banner banner--xmas reveal tilt">
+        <a href="navidad.html" class="banner banner--xmas reveal">
           <div class="banner__text">
-            <span class="tag">Guía de regalos</span>
+            <span class="tag">Navidad</span>
             <h3>Este año, Papá Noel trae MacBook.</h3>
-            <p>Pedí antes del 20/12 y llega para el arbolito.</p>
             <span class="banner__link">Ver regalos →</span>
           </div>
           <div class="banner__art" id="bannerXmas"></div>
@@ -77,59 +64,15 @@
       </div>
     </section>
 
-    <!-- MÁS VENDIDOS -->
-    <section class="section section--tight">
+    <!-- CÓMO COMPRAR -->
+    <section class="section section--tight" aria-labelledby="howTitle">
       <div class="container">
-        <div class="section__head section__head--row">
-          <div><span class="kicker reveal">Lo más vendido</span><h2 class="section__title reveal">Los favoritos del club.</h2></div>
-          <a class="btn btn--ghost reveal" href="tienda.html">Ver toda la tienda</a>
-        </div>
-        <div class="products" id="bestSellers"></div>
-      </div>
-    </section>
-
-    <!-- CONFIANZA -->
-    <section class="trust">
-      <div class="container trust__grid">
-        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></div><h3>Caja sellada</h3><p>Equipos originales, sin activar.</p></article>
-        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M9 12.5 11 14.5 15.5 10"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Garantía oficial</h3><p>Y te acompañamos después de la compra.</p></article>
-        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8Zm0 0s2-5 4.5-3.5S15 8 12 8Z"/></svg></div><h3>Regalo con tu iPhone</h3><p>Funda y vidrio templado incluidos.</p></article>
-        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></div><h3>Pagalo en cuotas</h3><p>Tarjeta, transferencia o efectivo.</p></article>
-        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div><h3>Envíos a todo el país</h3><p>O retiralo en Córdoba.</p></article>
-      </div>
-    </section>
-
-    <!-- ACCESORIOS -->
-    <section class="section">
-      <div class="container">
-        <div class="section__head section__head--row">
-          <div><span class="kicker reveal">Accesorios</span><h2 class="section__title reveal">Completá tu iPhone.</h2><p class="section__sub reveal">Fundas, vidrios templados, carga y audio para cuidarlo desde el primer día.</p></div>
-          <div class="acc-links reveal">
-            <a class="chip-link" href="tienda.html?cat=fundas">Fundas</a><a class="chip-link" href="tienda.html?cat=vidrios">Vidrios</a><a class="chip-link" href="tienda.html?cat=accesorios">Carga y audio</a>
-          </div>
-        </div>
-        <div class="products" id="accRow"></div>
-      </div>
-    </section>
-
-    <!-- EMPRESAS + CTA -->
-    <section class="section section--tight">
-      <div class="container">
-        <a href="empresas.html" class="biz-strip reveal">
-          <div><span class="kicker">One Club Empresas</span><h3>Regalos empresariales y merch con tu marca.</h3></div>
-          <span class="btn btn--primary">Pedir presupuesto →</span>
-        </a>
-      </div>
-    </section>
-
-    <section class="cta">
-      <div class="container cta__inner reveal">
-        <svg class="cta__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="12" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/></svg>
-        <h2>Sumate al club.</h2>
-        <p>Promos, lanzamientos y stock nuevo, primero en Instagram.</p>
-        <div class="cta__actions">
-          <a class="btn btn--primary magnetic" href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Seguinos en @oneclubtech</a>
-          <a class="btn btn--ghost magnetic" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mandanos un mensaje</a>
-        </div>
+        <h2 class="simple-title" id="howTitle">Comprar es fácil</h2>
+        <ol class="how">
+          <li><span class="how__n">1</span><div><strong>Elegí tu equipo</strong><p>Nuevo, en caja sellada y con garantía oficial.</p></div></li>
+          <li><span class="how__n">2</span><div><strong>Pagalo como quieras</strong><p>Transferencia, efectivo o tarjeta en cuotas.</p></div></li>
+          <li><span class="how__n">3</span><div><strong>Recibilo en tu casa</strong><p>Envío asegurado a todo el país o retiro en Córdoba.</p></div></li>
+        </ol>
+        <p class="how__help">¿Dudas? <a class="link" href="ayuda.html">Mirá la ayuda</a> o <a class="link" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">escribinos</a>.</p>
       </div>
     </section>

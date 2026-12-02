@@ -24,6 +24,23 @@ OC.ready.then(() => {
     const [t, s] = TITLES[filter];
     $("#shopTitle").textContent = t; $("#shopSub").textContent = s; $("#crumbCat").textContent = t;
     document.title = `${t} · One Club`;
+    $("#compare").hidden = filter !== "iphone";
+    if (filter === "iphone") renderLineup();
+  }
+  const sizes = { '6,9"': 1, '6,5"': 0.95, '6,3"': 0.92, '6,1"': 0.88 };
+  function renderLineup() {
+    const phones = OC.products.filter((p) => p.cat === "iphone").sort((a, b) => b.price - a.price);
+    $("#lineup-track").innerHTML = phones.map((p) => {
+      const scr = (p.specs || []).find((s) => s[0] === "Pantalla");
+      const k = scr ? sizes[scr[1]] || 0.9 : 0.9;
+      return `<article class="lu">
+        <a class="lu__art" href="${OC.url(p)}" style="--k:${k};--tint:${OC.esc(OC.tint(p))}">${OC.art(p)}</a>
+        <h3 class="lu__name">${OC.esc(p.name)}</h3>
+        <div class="lu__price">Desde ${OC.fmt(p.price)}</div>
+        <div class="lu__actions"><a class="btn btn--primary btn--sm" href="${OC.url(p)}">Ver</a></div>
+        <dl class="lu__specs">${(p.specs || []).map(([k2, v]) => `<div><dt>${OC.esc(k2)}</dt><dd>${OC.esc(v)}</dd></div>`).join("")}</dl>
+      </article>`;
+    }).join("");
   }
   const pill = $("#filterPill");
   function movePill() { const a = $(".chip.is-active"); if (a) { pill.style.left = a.offsetLeft + "px"; pill.style.width = a.offsetWidth + "px"; } }

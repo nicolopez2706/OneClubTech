@@ -340,5 +340,6 @@
     data = structuredClone(published); b.dataset.confirm = ""; b.textContent = "Descartar cambios"; save(); renderAll(); toast("Volviste a la versión publicada");
   });
 
-  load();
+  window.ADM = { data: () => data, rate, toast, artOf, esc, ls, CATS, usd, ars };
+  load().then(() => window.dispatchEvent(new Event("adm:ready")));
 })();

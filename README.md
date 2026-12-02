@@ -34,6 +34,15 @@ Para publicar, el panel necesita una llave de GitHub (se configura una sola vez 
 
 > El panel es una página pública sin usuario y contraseña: cualquiera que entre puede jugar con un borrador en su propio navegador, pero **solo quien tiene la llave puede publicar cambios**.
 
+## Ventas y reportes (pestaña *Ventas* del admin)
+
+- **Cargar ventas:** cada pedido que llega por WhatsApp trae un código `OC-XXXXX`. Copiá el mensaje completo y pegalo en *Pegar pedido de WhatsApp*: el panel lo convierte en venta. También se puede cargar a mano con *+ Registrar venta* (ventas por Instagram o en persona).
+- **Ver resultados:** filtros por período, categoría, producto y forma de pago; total vendido, unidades, ticket promedio y comparación con el período anterior; gráfico mes a mes; productos más vendidos; ventas por categoría y por forma de pago; detalle de cada venta.
+- **Exportar:** *Excel* descarga un archivo con 4 hojas (Resumen, Por mes, Productos, Detalle) según los filtros elegidos. *PDF* arma un reporte listo para imprimir o guardar como PDF.
+- **Ejemplos:** al principio se muestran ventas de ejemplo para ver cómo funciona. *Borrar ejemplos* las elimina y deja solo las ventas reales.
+
+> Las ventas se guardan en el navegador donde se cargan (no hay servidor). Conviene usar siempre la misma computadora y descargar el Excel cada tanto como respaldo.
+
 ## Dólar automático
 
 `.github/workflows/dolar.yml` corre todos los días a las **8:00 de Argentina**, consulta [dolarapi.com](https://dolarapi.com) y actualiza `data/dolar.json`. La web toma de ahí la cotización elegida en el panel. Si un día la tarea no corre, la web intenta consultar la cotización en vivo. También se puede forzar desde el panel (*Dólar → Actualizar ahora*) o desde la pestaña *Actions* de GitHub.

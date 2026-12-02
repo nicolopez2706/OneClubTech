@@ -29,6 +29,7 @@
   <div class="adm-layout">
     <nav class="adm-nav" id="tabs" role="tablist">
       <button class="adm-tab is-active" data-tab="productos"><span>📦</span>Productos</button>
+      <button class="adm-tab" data-tab="ventas"><span>▤</span>Ventas</button>
       <button class="adm-tab" data-tab="precios"><span>％</span>Precios en masa</button>
       <button class="adm-tab" data-tab="dolar"><span>$</span>Dólar</button>
       <button class="adm-tab" data-tab="ajustes"><span>⚙</span>Ajustes</button>
@@ -61,6 +62,56 @@
           </table>
         </div>
         <p class="adm-hint">Tip: cambiá el precio directamente en la tabla. Los cambios quedan guardados en este navegador como borrador hasta que tocás <b>Publicar en la web</b>.</p>
+      </section>
+
+      <!-- VENTAS -->
+      <section class="adm-panel" data-panel="ventas">
+        <div class="adm-head">
+          <div><h1>Ventas</h1><p id="vSub">Cómo viene el negocio, mes a mes.</p></div>
+          <div class="adm-row">
+            <button class="btn btn--ghost btn--sm" id="vPaste">Pegar pedido de WhatsApp</button>
+            <button class="btn btn--primary btn--sm" id="vNew">+ Registrar venta</button>
+          </div>
+        </div>
+        <div class="adm-demo" id="vDemo" hidden>
+          <span>Estás viendo <b>ventas de ejemplo</b> para mostrar cómo funcionan los reportes.</span>
+          <button class="btn btn--text btn--sm" id="vClearDemo">Borrar ejemplos</button>
+        </div>
+        <div class="adm-filters">
+          <div class="seg" id="vPresets">
+            <button class="seg__btn" data-preset="3">Últimos 3 meses</button>
+            <button class="seg__btn is-active" data-preset="12">Últimos 12 meses</button>
+            <button class="seg__btn" data-preset="year">Este año</button>
+            <button class="seg__btn" data-preset="all">Todo</button>
+          </div>
+          <label class="adm-f"><span>Desde</span><input type="month" id="vFrom" class="adm-input" /></label>
+          <label class="adm-f"><span>Hasta</span><input type="month" id="vTo" class="adm-input" /></label>
+          <label class="adm-f"><span>Categoría</span><select id="vCat" class="adm-input"><option value="">Todas</option><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option></select></label>
+          <label class="adm-f"><span>Producto</span><select id="vProd" class="adm-input"><option value="">Todos</option></select></label>
+          <label class="adm-f"><span>Pago</span><select id="vPay" class="adm-input"><option value="">Todos</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta en cuotas</option></select></label>
+          <div class="adm-f adm-f--export">
+            <button class="btn btn--ghost btn--sm" id="vXlsx">Descargar Excel</button>
+            <button class="btn btn--ghost btn--sm" id="vPdf">Descargar PDF</button>
+          </div>
+        </div>
+        <div class="kpis" id="vKpis"></div>
+        <div class="adm-card chart-card">
+          <div class="chart-card__head"><h3 id="vChartTitle">Facturación por mes</h3><span class="adm-muted">USD · pasá el mouse por cada barra</span></div>
+          <div class="mchart" id="vChart"></div>
+        </div>
+        <div class="adm-grid2 adm-grid2--top">
+          <div class="adm-card"><h3>Productos más vendidos</h3><p class="adm-muted">Por facturación, con unidades vendidas.</p><div class="hbars" id="vTop"></div></div>
+          <div class="adm-card"><h3>Por categoría</h3><p class="adm-muted">Parte de la facturación del período.</p><div class="hbars" id="vCats"></div>
+            <h3 class="adm-mt">Medios de pago</h3><div class="hbars" id="vPays"></div></div>
+        </div>
+        <div class="adm-card adm-mt">
+          <div class="chart-card__head"><h3>Detalle de ventas</h3><span class="adm-muted" id="vCount"></span></div>
+          <div class="adm-table-wrap adm-table-wrap--flat">
+            <table class="adm-table"><thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody id="vRows"></tbody></table>
+          </div>
+          <button class="btn btn--text btn--sm" id="vMore" hidden>Ver más</button>
+        </div>
+        <p class="adm-hint">Las ventas se guardan en este navegador. Descargá el Excel una vez por mes como respaldo.</p>
       </section>
 
       <!-- PRECIOS EN MASA -->
@@ -195,8 +246,51 @@
     </div>
   </div>
 
+  <!-- Registrar venta -->
+  <div class="modal" id="saleModal" hidden role="dialog" aria-modal="true" aria-labelledby="saleTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow adm-sale">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <form id="saleForm" novalidate>
+        <h2 id="saleTitle">Registrar venta</h2>
+        <div class="form__grid">
+          <label class="field"><span>Fecha</span><input type="date" id="sDate" required /></label>
+          <label class="field"><span>Código de pedido (opcional)</span><input id="sCode" placeholder="OC-…" /></label>
+          <label class="field field--full"><span>Cliente</span><input id="sClient" placeholder="Nombre del cliente" /></label>
+        </div>
+        <div class="adm-sub">
+          <div class="adm-sub__head"><h3>Productos</h3><button type="button" class="btn btn--text btn--sm" id="sAddItem">+ Agregar producto</button></div>
+          <div id="sItems"></div>
+        </div>
+        <div class="form__grid adm-mt">
+          <label class="field"><span>Medio de pago</span><select class="select select--full" id="sPay"><option>Transferencia</option><option>Efectivo</option><option>Tarjeta en cuotas</option></select></label>
+          <label class="field"><span>Entrega</span><select class="select select--full" id="sShip"><option>Retiro en Córdoba</option><option>Envío a domicilio</option></select></label>
+        </div>
+        <div class="adm-sale__total"><span>Total</span><strong id="sTotal">USD 0</strong></div>
+        <button class="btn btn--primary btn--block" type="submit">Guardar venta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pegar pedido -->
+  <div class="modal" id="pasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow adm-sale">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <h2 id="pasteTitle">Pegar pedido de WhatsApp</h2>
+      <p class="adm-muted">Cuando un cliente compra en la web, te llega un mensaje que empieza con "¡Hola One Club! Quiero hacer este pedido". Copialo entero y pegalo acá: el panel completa la venta solo.</p>
+      <label class="field"><span>Mensaje</span><textarea id="pasteText" rows="9" placeholder="¡Hola One Club! Quiero hacer este pedido (OC-…):"></textarea></label>
+      <p class="adm-muted" id="pasteMsg"></p>
+      <button class="btn btn--primary btn--block" id="pasteGo">Leer pedido</button>
+    </div>
+  </div>
+
+  <!-- Reporte imprimible (PDF) -->
+  <div id="report" class="report" aria-hidden="true"></div>
+
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>
   <script src="js/art.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-ventas.js"></script>
 </body>
 </html>

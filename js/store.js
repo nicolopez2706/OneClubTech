@@ -119,21 +119,17 @@
   /* tarjeta de producto compartida */
   OC.card = (p, i = 0) => {
     const col = (p.options || []).find((o) => o.name === "Color");
-    const fav = OC.favs.has(p.id);
     return `<article class="card" style="animation-delay:${Math.min(i * 0.05, 0.5)}s;--tint:${esc(OC.tint(p))}">
       <a class="card__media" href="${OC.url(p)}" aria-label="Ver ${esc(p.name)}">
         ${OC.art(p)}
         ${p.tag ? `<span class="tag card__tag ${p.rank <= 3 ? "tag--hot" : ""}">${esc(p.tag)}</span>` : ""}
         ${p.stock === false ? `<span class="tag card__tag card__tag--out">Sin stock</span>` : ""}
       </a>
-      <button class="card__fav ${fav ? "is-on" : ""}" data-fav="${esc(p.id)}" aria-label="Guardar en favoritos" aria-pressed="${fav}">
-        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
-      </button>
       <div class="card__body">
         <a class="card__name" href="${OC.url(p)}">${esc(p.name)}</a>
         ${col ? `<div class="swatches">${col.values.slice(0, 6).map((v) => `<span class="swatch" style="background:${esc(v.swatch)}" title="${esc(v.label)}"></span>`).join("")}</div>` : `<div class="card__meta">${esc(OC.catLabel[p.cat] || "")}</div>`}
         <div class="card__foot">
-          <div class="price">${OC.hasRange(p) ? '<span class="price__from">Desde </span>' : ""}${OC.fmt(p.price)}<small>${OC.fmtAlt(p.price)}</small></div>
+          <div class="price">${OC.hasRange(p) ? '<span class="price__from">Desde </span>' : ""}${OC.fmt(p.price)}${p.price >= 100 && OC.bestPlan(p.price) ? `<small>${esc(OC.bestPlan(p.price))}</small>` : ""}</div>
           <button class="add-btn" data-quick="${esc(p.id)}" aria-label="Agregar ${esc(p.name)} al carrito">+</button>
         </div>
       </div>
@@ -168,8 +164,6 @@
     ["mac", "mac.html", "MacBook"],
     ["accesorios", "tienda.html?cat=accesorios", "Accesorios"],
     ["canje", "canje.html", "Plan Canje"],
-    ["navidad", "navidad.html", "Navidad"],
-    ["empresas", "empresas.html", "Empresas"],
     ["ayuda", "ayuda.html", "Ayuda"],
   ];
   const activeKey = page === "tienda" ? (params.get("cat") === "iphone" ? "iphone" : ["fundas", "vidrios", "accesorios"].includes(params.get("cat")) ? "accesorios" : "") : page;
@@ -178,7 +172,6 @@
 
   const headerHTML = `
   ${OC.preview ? `<div class="preview-bar">Estás viendo el <strong>borrador</strong> del panel. Los clientes todavía no lo ven. <a href="?borrador=0">Salir de la vista previa</a></div>` : ""}
-  <div class="promo-bar"><div class="promo-bar__track">${Array(2).fill(`<span>🎄 Este año, Papá Noel trae MacBook</span><span>•</span><span>Plan Canje: pasate al 18 Pro pagando solo la diferencia</span><span>•</span><span>Envíos a todo el país 🚚</span><span>•</span><span>Pagalo en cuotas</span><span>•</span>`).join("")}</div></div>
   <header class="header" id="header">
     <div class="container header__inner">
       <a href="index.html" class="brand" aria-label="One Club, inicio">${ring("brand__logo", "lgH")}<span class="brand__name">One Club</span></a>
@@ -288,8 +281,7 @@
 
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>
   <a class="fab" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener" aria-label="Escribinos por Instagram"><svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.6 9 8.2 0 4.6-4 8.2-9 8.2-1 0-2-.1-2.9-.4L4 20.5l1.2-3.8C3.8 15.3 3 13.4 3 11.2 3 6.6 7 3 12 3Z"/></svg><span>¿Consultas?</span></a>
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>`;
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>`;
 
   $("#oc-header").outerHTML = headerHTML;
   $("#oc-footer").outerHTML = footerHTML;
@@ -315,18 +307,6 @@
   }
 
   /* glow del cursor + botones magnéticos + reveal */
-  if (canHover && !reduceMotion) {
-    const glow = $("#cursorGlow"); let gx = 0, gy = 0, tx = 0, ty = 0;
-    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
-    (function loop() { gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12; glow.style.transform = `translate(${gx}px, ${gy}px)`; requestAnimationFrame(loop); })();
-    document.addEventListener("pointermove", (e) => {
-      const b = e.target.closest(".magnetic");
-      $$(".magnetic.is-mag").forEach((m) => { if (m !== b) { m.style.transform = ""; m.classList.remove("is-mag"); } });
-      if (!b) return;
-      const r = b.getBoundingClientRect(); b.classList.add("is-mag");
-      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.25}px)`;
-    });
-  }
   const revealObs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); revealObs.unobserve(e.target); } }), { threshold: 0.1 });
   OC.reveal = (root = document) => {
     const groups = new Map();
@@ -441,7 +421,8 @@
     const d = Object.fromEntries(new FormData(coForm));
     if (d.entrega === "Envío a domicilio" && !OC.validate([$("#coDir")])) return;
     const total = cartTotal();
-    const msg = ["¡Hola One Club! Quiero hacer este pedido:", "",
+    const code = "OC-" + Date.now().toString(36).slice(-5).toUpperCase();
+    const msg = [`¡Hola One Club! Quiero hacer este pedido (${code}):`, "",
       ...cart.map((i) => `• ${i.qty}× ${i.name}${i.opts.length ? " (" + i.opts.join(", ") + ")" : ""} — ${OC.fmtUSD(i.price * i.qty)}`), "",
       `Total: ${OC.fmtUSD(total)} (≈ ${OC.fmtARS(total)})`, `Nombre: ${d.nombre}`, `Tel: ${d.tel}`, `Email: ${d.email}`,
       `Entrega: ${d.entrega}${d.direccion ? " — " + d.direccion : ""}`, `Pago: ${d.pago}`].join("\n");

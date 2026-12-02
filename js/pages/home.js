@@ -30,7 +30,6 @@ OC.ready.then(() => {
     $("#vCuotas").textContent = OC.bestPlan(p.price) || OC.fmtAlt(p.price);
     $("#vBuy").href = OC.url(p);
     $("#vAlt").textContent = s.alt[0]; $("#vAlt").href = s.alt[1];
-    $("#vGift").hidden = p.cat !== "iphone";
     $("#vColors").innerHTML = col
       ? col.values.map((v, i) => `<button class="color-dot ${i === colorIdx ? "is-active" : ""}" style="background:${esc(v.swatch)}" data-vc="${i}" aria-label="${esc(v.label)}" title="${esc(v.label)}"></button>`).join("") + `<span class="color-name">${esc(col.values[colorIdx].label)}</span>`
       : "";
@@ -77,46 +76,23 @@ OC.ready.then(() => {
   }
   paint(false); restart();
 
-  /* ---------- comprá por modelo ---------- */
-  const strip = [
-    ...["ip18pm", "ip18p", "ipair", "ip17p", "ip17", "ip17e"].map((id) => OC.byId(id)).filter(Boolean).map((p) => ({ href: OC.url(p), art: OC.art(p), name: p.name.replace("iPhone ", "iPhone "), sub: p.id.startsWith("ip18") ? "Nuevo" : "" })),
-    { href: "mac.html", art: Art.render("laptop", "#c9ccd1"), name: "MacBook", sub: "M5" },
-    { href: "tienda.html?cat=fundas", art: Art.render("case", "#ff4a1c"), name: "Fundas" },
-    { href: "tienda.html?cat=vidrios", art: Art.render("glass"), name: "Vidrios" },
-    { href: "tienda.html?cat=accesorios", art: Art.render("earbuds"), name: "Audio" },
-    { href: "tienda.html?cat=accesorios", art: Art.render("charger"), name: "Carga" },
+  /* ---------- categorías ---------- */
+  const CATS = [
+    { href: "tienda.html?cat=iphone", art: Art.render("phone", "#6e2a32", "pro"), name: "iPhone", sub: "Desde " + OC.fmt(Math.min(...OC.products.filter((p) => p.cat === "iphone").map((p) => p.price))) },
+    { href: "mac.html", art: Art.render("laptop", "#c9ccd1"), name: "MacBook", sub: "Chip M5" },
+    { href: "tienda.html?cat=fundas", art: Art.render("case", "#ff4a1c"), name: "Fundas", sub: "MagSafe y más" },
+    { href: "tienda.html?cat=vidrios", art: Art.render("glass"), name: "Vidrios", sub: "Protección 9H" },
+    { href: "tienda.html?cat=accesorios", art: Art.render("earbuds"), name: "Accesorios", sub: "Audio y carga" },
   ];
-  $("#modelStrip").innerHTML = strip.map((m) => `<a class="model" href="${m.href}"><span class="model__art">${m.art}</span><span class="model__name">${esc(m.name)}</span>${m.sub ? `<span class="model__sub">${esc(m.sub)}</span>` : ""}</a>`).join("");
-
-  /* ---------- comparador ---------- */
-  const sizes = { "6,9\"": 1, "6,5\"": 0.95, "6,3\"": 0.92, "6,1\"": 0.88 };
-  const phones = OC.products.filter((p) => p.cat === "iphone").sort((a, b) => b.price - a.price);
-  function renderLineup() {
-    $("#lineup-track").innerHTML = phones.map((p) => {
-      const scr = (p.specs || []).find((s) => s[0] === "Pantalla");
-      const k = scr ? sizes[scr[1]] || 0.9 : 0.9;
-      const col = (p.options || []).find((o) => o.name === "Color");
-      return `<article class="lu reveal">
-        <a class="lu__art" href="${OC.url(p)}" style="--k:${k};--tint:${esc(OC.tint(p))}">${OC.art(p)}</a>
-        ${col ? `<div class="swatches swatches--center">${col.values.map((v) => `<span class="swatch" style="background:${esc(v.swatch)}" title="${esc(v.label)}"></span>`).join("")}</div>` : ""}
-        ${p.tag ? `<span class="lu__tag">${esc(p.tag)}</span>` : `<span class="lu__tag lu__tag--empty">&nbsp;</span>`}
-        <h3 class="lu__name">${esc(p.name)}</h3>
-        <div class="lu__price">Desde ${OC.fmt(p.price)}<small>${esc(OC.bestPlan(p.price))}</small></div>
-        <div class="lu__actions"><a class="btn btn--primary btn--sm" href="${OC.url(p)}">Comprar</a></div>
-        <dl class="lu__specs">${(p.specs || []).map(([k2, v]) => `<div><dt>${esc(k2)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      </article>`;
-    }).join("");
-    OC.reveal($("#lineup-track"));
-  }
+  $("#cats").innerHTML = CATS.map((c) => `<a class="cat" href="${c.href}"><span class="cat__art">${c.art}</span><span class="cat__name">${esc(c.name)}</span><span class="cat__sub">${esc(c.sub)}</span></a>`).join("");
 
   /* ---------- banners, destacados, accesorios ---------- */
   $("#bannerCanje").innerHTML = `<div class="banner__pair">${Art.render("phone", "#2d3a55", "pro")}${Art.render("phone", "#6e2a32", "pro")}</div>`;
   $("#bannerXmas").innerHTML = Art.render("laptop", "#cfd2d6");
   function renderGrids() {
-    $("#bestSellers").innerHTML = [...OC.products].sort((a, b) => a.rank - b.rank).slice(0, 8).map(OC.card).join("");
-    $("#accRow").innerHTML = OC.products.filter((p) => ["fundas", "vidrios", "accesorios"].includes(p.cat)).sort((a, b) => a.rank - b.rank).slice(0, 4).map(OC.card).join("");
+    $("#bestSellers").innerHTML = [...OC.products].sort((a, b) => a.rank - b.rank).slice(0, 4).map(OC.card).join("");
   }
-  renderLineup(); renderGrids();
-  OC.on("currency", () => { paint(false); renderLineup(); renderGrids(); $$(".vtab").forEach((t, i) => { const p = OC.byId(SLIDES[i].id); t.querySelector(".vtab__price").textContent = (OC.hasRange(p) ? "Desde " : "") + OC.fmt(p.price); }); });
+  renderGrids();
+  OC.on("currency", () => { paint(false); renderGrids(); $$(".vtab").forEach((t, i) => { const p = OC.byId(SLIDES[i].id); t.querySelector(".vtab__price").textContent = (OC.hasRange(p) ? "Desde " : "") + OC.fmt(p.price); }); });
   OC.reveal();
 });
