@@ -134,6 +134,17 @@ create policy "pedidos: admin edita"     on public.orders for update using (publ
 create policy "pedidos: admin borra"     on public.orders for delete using (public.is_admin());
 -- Los clientes crean pedidos solo con crear_pedido(), que recalcula los precios en el servidor.
 
+-- ───────── permisos de tablas ─────────
+-- Los proyectos nuevos de Supabase no dan acceso a las tablas automáticamente.
+-- Esto habilita el acceso; quién ve qué fila lo siguen decidiendo las reglas RLS de arriba.
+grant usage on schema public to anon, authenticated;
+grant select on public.catalog to anon, authenticated;
+grant insert, update, delete on public.catalog to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.admins to authenticated;
+grant select, insert, update, delete on public.orders to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- ───────────── funciones que llama la web ─────────────
 
 -- Crea un pedido desde el checkout. Los precios salen del catálogo, no del navegador.

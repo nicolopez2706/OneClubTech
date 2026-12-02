@@ -105,7 +105,7 @@
     DB.onChange((u) => { if (live() && !u) location.reload(); });
     if (live() && !(await DB.admin.isAdmin())) await requireLogin();
     try {
-      published = live() ? await DB.catalog.get() : null;
+      published = live() ? await DB.catalog.get().catch((e) => { console.error(e); return null; }) : null;
       if (!published) published = await (await fetch("data/catalog.json", { cache: "no-cache" })).json();
     }
     catch { published = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] }; toast("No se pudo leer el catálogo publicado", "!"); }
