@@ -8,6 +8,6 @@
  * La clave anon es pública a propósito: la seguridad la ponen las reglas de supabase/schema.sql.
  * NUNCA pegues acá la clave "service_role". */
 window.OC_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://anpuymupiifljhobyqyt.supabase.co",
+  supabaseAnonKey: "sb_publishable_NPlGgwi-7TUR5IgyWqwoaw_L8TL15gr",
 };
