@@ -1,0 +1,13 @@
+/* One Club · conexión con la base de datos (Supabase).
+ *
+ * Con estos dos datos vacíos la web funciona en MODO DEMO: cuentas, pedidos y ventas
+ * se guardan solo en el navegador de quien la está mirando (ideal para mostrarla).
+ *
+ * Para usar la base de datos real, copiá acá los datos de tu proyecto de Supabase
+ * (Project Settings → API): "Project URL" y la clave "anon public".
+ * La clave anon es pública a propósito: la seguridad la ponen las reglas de supabase/schema.sql.
+ * NUNCA pegues acá la clave "service_role". */
+window.OC_CONFIG = {
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+};

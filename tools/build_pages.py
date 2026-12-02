@@ -24,6 +24,8 @@ HEAD = """<!doctype html>
 {main}
   </main>
   <div id="oc-footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/backend.js"></script>
   <script src="js/art.js"></script>
   <script src="js/store.js"></script>
   <script src="js/pages/{page}.js"></script>
@@ -38,6 +40,7 @@ PAGES = {
   "canje": ("Plan Canje · One Club", "Entregá tu iPhone como parte de pago y pasate al 18 pagando solo la diferencia.", "canje"),
   "navidad": ("Guía de regalos · One Club", "Este año, Papá Noel trae MacBook. Ideas de regalo para todos los presupuestos.", "navidad"),
   "empresas": ("Empresas · One Club", "Regalos empresariales, kits de bienvenida y merch personalizado con tu marca.", "empresas"),
+  "cuenta": ("Mi cuenta · One Club", "Ingresá o creá tu cuenta para seguir tus pedidos y comprar más rápido.", "cuenta"),
   "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos y preguntas frecuentes.", "ayuda"),
 }
 for name, (title, desc, page) in PAGES.items():

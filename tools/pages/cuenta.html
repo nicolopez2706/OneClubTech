@@ -1,0 +1,93 @@
+    <section class="section section--tight acc">
+      <div class="container acc__wrap">
+        <p class="acc__demo" id="accDemo" hidden>Modo demo: las cuentas se guardan solo en este navegador. Con la base de datos conectada, quedan guardadas de verdad.</p>
+
+        <!-- INGRESAR / REGISTRARSE -->
+        <div id="vGuest" hidden>
+          <h1 class="simple-title">Tu cuenta One Club</h1>
+          <p class="acc__lead">Seguí tus pedidos, comprá más rápido y enterate primero de los lanzamientos.</p>
+          <div class="seg acc__tabs" role="tablist">
+            <button class="seg__btn is-active" data-view="login" role="tab">Ingresar</button>
+            <button class="seg__btn" data-view="registro" role="tab">Crear cuenta</button>
+          </div>
+
+          <form class="acc__card" id="fLogin" data-pane="login" novalidate>
+            <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+            <label class="field"><span>Contraseña</span><input name="password" type="password" required autocomplete="current-password" /></label>
+            <p class="acc__err" role="alert"></p>
+            <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+            <button class="btn btn--text btn--block" type="button" data-view="olvido">Me olvidé la contraseña</button>
+          </form>
+
+          <form class="acc__card" id="fRegistro" data-pane="registro" hidden novalidate>
+            <div class="form__grid">
+              <label class="field"><span>Nombre</span><input name="nombre" required autocomplete="given-name" /></label>
+              <label class="field"><span>Apellido</span><input name="apellido" required autocomplete="family-name" /></label>
+              <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+              <label class="field"><span>Celular</span><input name="telefono" required autocomplete="tel" inputmode="tel" placeholder="351 555-1234" /></label>
+              <label class="field"><span>DNI <small>(para factura y garantía)</small></span><input name="dni" inputmode="numeric" autocomplete="off" /></label>
+              <label class="field"><span>Ciudad</span><input name="ciudad" autocomplete="address-level2" /></label>
+              <label class="field field--full"><span>Contraseña <small>(mínimo 8 caracteres)</small></span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+              <label class="check field--full"><input type="checkbox" name="acepta_promos" checked /><span>Quiero recibir promos, lanzamientos y avisos de Plan Canje</span></label>
+            </div>
+            <p class="acc__err" role="alert"></p>
+            <button class="btn btn--primary btn--block" type="submit">Crear cuenta</button>
+            <p class="acc__fine">Tu contraseña se guarda encriptada: nadie de One Club puede verla. Si te la olvidás, la cambiás desde tu mail.</p>
+          </form>
+
+          <form class="acc__card" id="fOlvido" data-pane="olvido" hidden novalidate>
+            <h2 class="acc__h">Recuperar contraseña</h2>
+            <p class="acc__muted">Te mandamos un mail con un enlace para elegir una nueva.</p>
+            <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+            <p class="acc__err" role="alert"></p>
+            <button class="btn btn--primary btn--block" type="submit">Enviar enlace</button>
+            <button class="btn btn--text btn--block" type="button" data-view="login">Volver</button>
+          </form>
+
+          <div class="acc__card acc__ok" data-pane="ok" hidden><p id="okMsg"></p><button class="btn btn--ghost btn--block" type="button" data-view="login">Ir a ingresar</button></div>
+        </div>
+
+        <!-- NUEVA CONTRASEÑA -->
+        <form class="acc__card" id="fReset" hidden novalidate>
+          <h1 class="acc__h">Elegí tu nueva contraseña</h1>
+          <label class="field"><span>Nueva contraseña <small>(mínimo 8 caracteres)</small></span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <p class="acc__err" role="alert"></p>
+          <button class="btn btn--primary btn--block" type="submit">Guardar contraseña</button>
+        </form>
+
+        <!-- CUENTA -->
+        <div id="vUser" hidden>
+          <div class="acc__hello">
+            <div><h1 class="simple-title" id="hello">Hola</h1><p class="acc__muted" id="helloSub"></p></div>
+            <button class="btn btn--ghost btn--sm" id="logout">Cerrar sesión</button>
+          </div>
+          <div class="acc__grid">
+            <section>
+              <h2 class="acc__h">Mis pedidos</h2>
+              <div id="myOrders" class="orders"></div>
+            </section>
+            <section>
+              <h2 class="acc__h">Mis datos</h2>
+              <form class="acc__card" id="fPerfil" novalidate>
+                <div class="form__grid">
+                  <label class="field"><span>Nombre</span><input name="nombre" required /></label>
+                  <label class="field"><span>Apellido</span><input name="apellido" required /></label>
+                  <label class="field"><span>Celular</span><input name="telefono" inputmode="tel" /></label>
+                  <label class="field"><span>DNI</span><input name="dni" inputmode="numeric" /></label>
+                  <label class="field field--full"><span>Ciudad</span><input name="ciudad" /></label>
+                  <label class="check field--full"><input type="checkbox" name="acepta_promos" /><span>Quiero recibir promos y lanzamientos</span></label>
+                </div>
+                <p class="acc__err" role="alert"></p>
+                <button class="btn btn--primary btn--block" type="submit">Guardar cambios</button>
+              </form>
+              <form class="acc__card" id="fPass" novalidate>
+                <h3 class="acc__h acc__h--sm">Cambiar contraseña</h3>
+                <label class="field"><span>Nueva contraseña</span><input name="password" type="password" minlength="8" required autocomplete="new-password" /></label>
+                <p class="acc__err" role="alert"></p>
+                <button class="btn btn--ghost btn--block" type="submit">Cambiar contraseña</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>

@@ -57,8 +57,12 @@
   }
 
   OC.ready = (async () => {
+    const DB = window.DB;
+    if (DB) await DB.ready;
     try {
-      catalog = OC.preview ? store.get("draft") : await getJSON("data/catalog.json");
+      if (OC.preview) catalog = store.get("draft");
+      else if (DB && DB.mode === "supabase") catalog = (await DB.catalog.get().catch(() => null)) || (await getJSON("data/catalog.json"));
+      else catalog = await getJSON("data/catalog.json");
     } catch (e) {
       console.error("No se pudo cargar el catálogo", e);
       catalog = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] };
@@ -70,6 +74,7 @@
     OC.allProducts = catalog.products;
     OC.gifts = catalog.gifts || [];
     OC.dolar = dolar;
+    if (DB) { DB.setProducts(catalog.products); DB.onChange(renderAccount); renderAccount(); }
     refreshDolarLive().then((changed) => { if (changed) { computeRate(); OC.dolar = dolar; renderDolarInfo(); OC.emit("currency"); } });
     return OC;
   })();
@@ -184,6 +189,7 @@
           <button class="currency__btn ${currency === "ARS" ? "is-active" : ""}" data-currency="ARS">ARS</button>
         </div>
         <button class="icon-btn" id="searchOpen" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <a class="icon-btn account-btn" id="accountBtn" href="cuenta.html" aria-label="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="account-btn__dot" hidden></span></a>
         <button class="icon-btn cart-btn" id="cartOpen" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cart-btn__count" id="cartCount">0</span></button>
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
       </div>
@@ -243,10 +249,12 @@
         <form id="checkoutForm" novalidate>
           <div class="co-step is-active" data-step="1">
             <h3 id="coTitle">¿A quién se lo enviamos?</h3>
+            <p class="co-login" id="coLogin"></p>
             <div class="form__grid">
               <label class="field field--full"><span>Nombre y apellido</span><input id="coNombre" name="nombre" required autocomplete="name" /></label>
               <label class="field"><span>Teléfono</span><input id="coTel" name="tel" required autocomplete="tel" inputmode="tel" /></label>
               <label class="field"><span>Email</span><input id="coEmail" name="email" type="email" required autocomplete="email" /></label>
+              <label class="check field--full"><input type="checkbox" name="promos" id="coPromos" /><span>Quiero recibir promos y lanzamientos por mail o WhatsApp</span></label>
             </div>
             <button type="button" class="btn btn--primary btn--block" data-next>Continuar</button>
           </div>
@@ -269,6 +277,7 @@
           <svg class="co-done__ring" viewBox="0 0 100 100"><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#cdg)" stroke-width="8" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/><path d="m34 51 11 11 22-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <h3>¡Pedido armado!</h3>
           <p>Mandanos el resumen y te confirmamos stock, total y forma de pago en minutos.</p>
+          <p class="co-saved" id="coSaved" hidden></p>
           <pre class="co-summary" id="coSummary"></pre>
           <div class="co-actions co-actions--col">
             <a class="btn btn--primary btn--block" id="coWhatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -396,13 +405,38 @@
   $("#cartOpen").addEventListener("click", OC.openCart);
   drawer.addEventListener("click", (e) => { if (e.target.closest("[data-close-cart]")) closeCart(); });
 
+  /* ---------------- cuenta ---------------- */
+  function renderAccount() {
+    const b = $("#accountBtn"); if (!b || !window.DB) return;
+    const u = window.DB.user;
+    b.setAttribute("aria-label", u ? `Mi cuenta (${u.nombre || u.email})` : "Ingresar o crear cuenta");
+    b.title = u ? `Hola, ${u.nombre || u.email}` : "Ingresar";
+    $(".account-btn__dot", b).hidden = !u;
+  }
+
   /* ---------------- checkout ---------------- */
   const co = $("#checkoutModal"), coForm = $("#checkoutForm");
   const coStep = (n) => {
     $$(".co-step", co).forEach((s) => s.classList.toggle("is-active", +s.dataset.step === n));
     $$(".checkout__steps li", co).forEach((li, i) => { li.classList.toggle("is-active", i === n - 1); li.classList.toggle("is-done", i < n - 1); });
   };
-  OC.checkout = () => { if (!cart.length) return; closeCart(); coStep(1); OC.openModal(co); };
+  OC.checkout = () => {
+    if (!cart.length) return;
+    closeCart(); coStep(1);
+    const u = window.DB && window.DB.user;
+    if (u) {
+      const full = `${u.nombre || ""} ${u.apellido || ""}`.trim();
+      if (full && !$("#coNombre").value) $("#coNombre").value = full;
+      if (u.telefono && !$("#coTel").value) $("#coTel").value = u.telefono;
+      if (u.email && !$("#coEmail").value) $("#coEmail").value = u.email;
+      $("#coPromos").checked = !!u.acepta_promos;
+      $("#coLogin").innerHTML = `Comprando como <strong>${esc(full || u.email)}</strong>. El pedido queda en <a class="link" href="cuenta.html">tu cuenta</a>.`;
+    } else {
+      $("#coLogin").innerHTML = `¿Ya compraste antes? <a class="link" href="cuenta.html?volver=checkout">Ingresá a tu cuenta</a> y seguí tus pedidos. También podés comprar sin cuenta.`;
+    }
+    OC.openModal(co);
+  };
+  if (params.get("checkout") === "1") OC.ready.then(() => { history.replaceState(null, "", location.pathname); setTimeout(OC.checkout, 300); });
   $("#checkoutBtn").addEventListener("click", OC.checkout);
   OC.validate = (fields) => {
     let ok = true;
@@ -416,14 +450,30 @@
   $("[data-next]", co).addEventListener("click", () => { if (OC.validate($$('[data-step="1"] [required]', co))) coStep(2); });
   $("[data-prev]", co).addEventListener("click", () => coStep(1));
   coForm.addEventListener("change", (e) => { if (e.target.name === "entrega") $(".co-address", co).hidden = e.target.value !== "Envío a domicilio"; });
-  coForm.addEventListener("submit", (e) => {
+  coForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(coForm));
     if (d.entrega === "Envío a domicilio" && !OC.validate([$("#coDir")])) return;
-    const total = cartTotal();
-    const code = "OC-" + Date.now().toString(36).slice(-5).toUpperCase();
+    const submit = $('[type="submit"]', coForm), label = submit.textContent;
+    submit.disabled = true; submit.textContent = "Guardando pedido…";
+    let total = cartTotal(), code = "OC-" + Date.now().toString(36).slice(-5).toUpperCase(), lines = cart, saved = false;
+    try {
+      if (window.DB) {
+        const r = await window.DB.orders.create({ items: cart, contacto: { nombre: d.nombre, email: d.email, telefono: d.tel, acepta_promos: !!d.promos }, entrega: d.entrega, direccion: d.direccion, pago: d.pago, dolar: Math.round(rate) });
+        code = r.code; total = +r.total; saved = true;
+        lines = r.items.map((it) => ({ ...it, opts: (cart.find((c) => c.id === it.id) || {}).opts || it.opts }));
+      }
+    } catch (err) {
+      submit.disabled = false; submit.textContent = label;
+      toast(err.message || "No pudimos guardar el pedido. Probá de nuevo.", "!");
+      return;
+    }
+    submit.disabled = false; submit.textContent = label;
+    const sv = $("#coSaved");
+    sv.hidden = !saved;
+    sv.innerHTML = window.DB && window.DB.user ? `Guardamos el pedido <strong>${code}</strong> en <a class="link" href="cuenta.html">tu cuenta</a>.` : `Guardamos tu pedido con el código <strong>${code}</strong>. <a class="link" href="cuenta.html?registro=1">Creá una cuenta</a> con el mismo mail para seguirlo.`;
     const msg = [`¡Hola One Club! Quiero hacer este pedido (${code}):`, "",
-      ...cart.map((i) => `• ${i.qty}× ${i.name}${i.opts.length ? " (" + i.opts.join(", ") + ")" : ""} — ${OC.fmtUSD(i.price * i.qty)}`), "",
+      ...lines.map((i) => `• ${i.qty}× ${i.name}${i.opts.length ? " (" + i.opts.join(", ") + ")" : ""} — ${OC.fmtUSD(i.price * i.qty)}`), "",
       `Total: ${OC.fmtUSD(total)} (≈ ${OC.fmtARS(total)})`, `Nombre: ${d.nombre}`, `Tel: ${d.tel}`, `Email: ${d.email}`,
       `Entrega: ${d.entrega}${d.direccion ? " — " + d.direccion : ""}`, `Pago: ${d.pago}`].join("\n");
     $("#coSummary").textContent = msg;
