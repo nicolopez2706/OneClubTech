@@ -41,6 +41,7 @@ PAGES = {
   "navidad": ("Guía de regalos · One Club", "Este año, Papá Noel trae MacBook. Ideas de regalo para todos los presupuestos.", "navidad"),
   "empresas": ("Empresas · One Club", "Regalos empresariales, kits de bienvenida y merch personalizado con tu marca.", "empresas"),
   "cuenta": ("Mi cuenta · One Club", "Ingresá o creá tu cuenta para seguir tus pedidos y comprar más rápido.", "cuenta"),
+  "privacidad": ("Privacidad · One Club", "Qué datos guardamos, para qué los usamos y cómo pedir que los borremos.", "privacidad"),
   "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos y preguntas frecuentes.", "ayuda"),
 }
 for name, (title, desc, page) in PAGES.items():

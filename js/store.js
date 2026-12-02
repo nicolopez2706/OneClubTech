@@ -209,7 +209,7 @@
         <p class="footer__dolar" id="dolarInfo"></p>
       </div>
       <div><h4>Tienda</h4><a href="tienda.html?cat=iphone">iPhone</a><a href="mac.html">MacBook</a><a href="tienda.html?cat=fundas">Fundas</a><a href="tienda.html?cat=vidrios">Vidrios templados</a><a href="tienda.html?cat=accesorios">Accesorios</a></div>
-      <div><h4>One Club</h4><a href="canje.html">Plan Canje</a><a href="navidad.html">Guía de regalos</a><a href="empresas.html">Empresas</a><a href="ayuda.html#cuotas">Cuotas</a><a href="ayuda.html">Preguntas frecuentes</a></div>
+      <div><h4>One Club</h4><a href="canje.html">Plan Canje</a><a href="navidad.html">Guía de regalos</a><a href="empresas.html">Empresas</a><a href="ayuda.html#cuotas">Cuotas</a><a href="ayuda.html">Preguntas frecuentes</a><a href="cuenta.html">Mi cuenta</a><a href="privacidad.html">Privacidad</a></div>
       <div><h4>Contacto</h4><a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a><a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mensaje directo</a><span>Córdoba, Argentina</span><a href="admin.html" class="footer__admin">Acceso vendedor</a></div>
     </div>
     <div class="container footer__bottom">

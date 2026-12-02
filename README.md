@@ -34,6 +34,15 @@ Para publicar, el panel necesita una llave de GitHub (se configura una sola vez 
 
 > El panel es una página pública sin usuario y contraseña: cualquiera que entre puede jugar con un borrador en su propio navegador, pero **solo quien tiene la llave puede publicar cambios**.
 
+## Base de datos, cuentas y clientes
+
+La tienda tiene cuentas de clientes (`cuenta.html`): registro con nombre, apellido, mail, celular, DNI y ciudad, ingreso, recuperar contraseña, historial de pedidos y edición de datos. Cada compra queda guardada (con o sin cuenta) y en el panel aparecen las pestañas **Ventas** y **Clientes** con esa información.
+
+- **Modo demo (como está ahora):** todo se guarda en el navegador de quien mira la web. Sirve para mostrarla sin configurar nada.
+- **Modo real:** se activa conectando una base de datos gratuita de Supabase. Los pasos están en [`supabase/LEEME.md`](supabase/LEEME.md) y las tablas y reglas de seguridad en [`supabase/schema.sql`](supabase/schema.sql). Con la base conectada, el panel pide mail y contraseña, se abre desde cualquier compu y publica directo (ya no hace falta la llave de GitHub para los productos).
+
+Las contraseñas las guarda Supabase encriptadas: nadie puede verlas. Los precios de cada pedido se recalculan en la base, y cada cliente solo ve sus propios datos.
+
 ## Ventas y reportes (pestaña *Ventas* del admin)
 
 - **Cargar ventas:** cada pedido que llega por WhatsApp trae un código `OC-XXXXX`. Copiá el mensaje completo y pegalo en *Pegar pedido de WhatsApp*: el panel lo convierte en venta. También se puede cargar a mano con *+ Registrar venta* (ventas por Instagram o en persona).
@@ -41,7 +50,7 @@ Para publicar, el panel necesita una llave de GitHub (se configura una sola vez 
 - **Exportar:** *Excel* descarga un archivo con 4 hojas (Resumen, Por mes, Productos, Detalle) según los filtros elegidos. *PDF* arma un reporte listo para imprimir o guardar como PDF.
 - **Ejemplos:** al principio se muestran ventas de ejemplo para ver cómo funciona. *Borrar ejemplos* las elimina y deja solo las ventas reales.
 
-> Las ventas se guardan en el navegador donde se cargan (no hay servidor). Conviene usar siempre la misma computadora y descargar el Excel cada tanto como respaldo.
+> En modo demo las ventas se guardan en el navegador donde se cargan. Con la base de datos conectada quedan en la nube y los pedidos de la web entran solos.
 
 ## Dólar automático
 
