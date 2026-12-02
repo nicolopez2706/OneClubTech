@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Empresas · One Club</title>
+  <meta name="description" content="Regalos empresariales, kits de bienvenida y merch personalizado con tu marca." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta property="og:title" content="Empresas · One Club" />
+  <meta property="og:description" content="Regalos empresariales, kits de bienvenida y merch personalizado con tu marca." />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="empresas">
+  <div id="oc-header"></div>
+  <main>
+    <section class="section section--biz section--first" id="empresas">
+      <div class="container">
+        <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><span>Empresas</span></nav>
+      </div>
+      <div class="container biz">
+        <div class="biz__copy">
+          <span class="kicker">One Club Empresas</span>
+          <h1 class="section__title">Regalos empresariales y <span class="grad">merch con tu marca.</span></h1>
+          <p class="section__sub">Equipá a tu equipo o sorprendé a tus clientes. Tecnología, fundas grabadas, kits de bienvenida y merch personalizado, con facturación y entregas coordinadas.</p>
+          <ul class="biz__list">
+            <li class="reveal"><span>01</span> Kits de bienvenida con tu logo</li>
+            <li class="reveal"><span>02</span> Fundas y accesorios personalizados</li>
+            <li class="reveal"><span>03</span> Equipos para tu equipo de trabajo</li>
+            <li class="reveal"><span>04</span> Regalos de fin de año para clientes</li>
+          </ul>
+        </div>
+        <form class="form" id="bizForm" novalidate>
+          <h3>Pedí tu presupuesto</h3>
+          <div class="form__grid">
+            <label class="field"><span>Nombre</span><input id="bizNombre" name="nombre" required placeholder="Tu nombre" /></label>
+            <label class="field"><span>Empresa</span><input id="bizEmpresa" name="empresa" required placeholder="Nombre de la empresa" /></label>
+            <label class="field"><span>Email</span><input id="bizEmail" type="email" name="email" required placeholder="vos@empresa.com" /></label>
+            <label class="field"><span>Cantidad</span><input id="bizCant" type="number" min="1" name="cantidad" placeholder="Ej: 50" /></label>
+            <label class="field field--full"><span>¿Qué necesitás?</span><textarea id="bizMsg" name="mensaje" rows="3" placeholder="Contanos la idea: productos, fecha, presupuesto…"></textarea></label>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">Enviar consulta por WhatsApp</button>
+          <p class="form__ok" id="bizOk" hidden>¡Listo! Se abrió WhatsApp con tu consulta armada. Te respondemos dentro de las 24 h hábiles.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head"><span class="kicker reveal">Ideas</span><h2 class="section__title reveal">Lo que más piden las empresas.</h2></div>
+        <div class="kits">
+          <article class="kit reveal"><div class="kit__art" id="kit1"></div><h3>Kit bienvenida</h3><p>Funda One Club o con tu logo, cargador y cable, en caja personalizada.</p></article>
+          <article class="kit reveal"><div class="kit__art" id="kit2"></div><h3>Regalo premium</h3><p>Auriculares o reloj para clientes y equipos destacados.</p></article>
+          <article class="kit reveal"><div class="kit__art" id="kit3"></div><h3>Equipamiento</h3><p>MacBook y iPhone para tu equipo, con factura y garantía.</p></article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <div id="oc-footer"></div>
+  <script src="js/art.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/pages/empresas.js"></script>
+</body>
+</html>

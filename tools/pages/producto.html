@@ -1,0 +1,60 @@
+    <section class="pdp" id="pdp">
+      <div class="container">
+        <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><a id="pdCatLink" href="tienda.html">Tienda</a><span>/</span><span id="pdCrumb">Producto</span></nav>
+        <div class="pdp__grid">
+          <div class="pdp__media">
+            <div class="pdp__stage" id="pdStage"><div class="pdp__art" id="pdArt"></div></div>
+            <div class="pdp__thumbs" id="pdThumbs"></div>
+          </div>
+          <div class="pdp__info">
+            <span class="tag tag--hot" id="pdTag" hidden></span>
+            <h1 class="pdp__title" id="pdTitle">Cargando…</h1>
+            <p class="pdp__desc" id="pdDesc"></p>
+            <div class="pdp__price">
+              <strong id="pdPrice"></strong>
+              <span id="pdAlt"></span>
+            </div>
+            <p class="pdp__cuotas" id="pdCuotas"></p>
+            <div class="pm__opts" id="pdOpts"></div>
+            <div class="pm__actions">
+              <div class="qty"><button data-qty="-1" aria-label="Menos">−</button><span id="pdQty">1</span><button data-qty="1" aria-label="Más">+</button></div>
+              <button class="btn btn--primary btn--grow" id="pdAdd">Agregar al carrito</button>
+            </div>
+            <div class="pdp__secondary">
+              <button class="btn btn--ghost btn--grow" id="pdBuyNow">Comprar ahora</button>
+              <a class="btn btn--ghost btn--grow" id="pdAsk" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+            </div>
+            <ul class="pdp__perks" id="pdPerks"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="pdSpecsWrap" hidden>
+      <div class="container pdp__more">
+        <div>
+          <span class="kicker">Características</span>
+          <h2 class="section__title section__title--sm" id="pdSpecsTitle">Lo que tenés que saber</h2>
+        </div>
+        <dl class="specs" id="pdSpecs"></dl>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="pdCanje" hidden>
+      <div class="container">
+        <a href="canje.html" class="biz-strip biz-strip--dark">
+          <div><span class="kicker">Plan Canje</span><h3>Entregá tu iPhone actual y pagá solo la diferencia.</h3></div>
+          <span class="btn btn--primary">Cotizá tu usado →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div><span class="kicker">También te puede gustar</span><h2 class="section__title section__title--sm">Completá tu compra.</h2></div>
+          <a class="btn btn--ghost" href="tienda.html">Ver la tienda</a>
+        </div>
+        <div class="products" id="pdRelated"></div>
+      </div>
+    </section>

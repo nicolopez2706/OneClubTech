@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tienda · One Club</title>
+  <meta name="description" content="Todos los iPhone, MacBook, fundas, vidrios templados y accesorios de One Club." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta property="og:title" content="Tienda · One Club" />
+  <meta property="og:description" content="Todos los iPhone, MacBook, fundas, vidrios templados y accesorios de One Club." />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="tienda">
+  <div id="oc-header"></div>
+  <main>
+    <section class="page-hero page-hero--shop">
+      <div class="container">
+        <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span>/</span><span id="crumbCat">Tienda</span></nav>
+        <h1 class="page-hero__title" id="shopTitle">Tienda</h1>
+        <p class="page-hero__sub" id="shopSub">Todo nuevo, en caja sellada y con garantía oficial.</p>
+      </div>
+    </section>
+    <section class="section section--shop">
+      <div class="container">
+        <div class="shop-bar">
+          <div class="filters" id="filters" role="tablist">
+            <button class="chip" data-filter="all">Todo</button>
+            <button class="chip" data-filter="iphone">iPhone</button>
+            <button class="chip" data-filter="mac">MacBook</button>
+            <button class="chip" data-filter="fundas">Fundas</button>
+            <button class="chip" data-filter="vidrios">Vidrios</button>
+            <button class="chip" data-filter="accesorios">Accesorios</button>
+            <span class="filters__pill" id="filterPill" aria-hidden="true"></span>
+          </div>
+          <div class="shop__tools">
+            <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="shopSearch" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar producto" /></label>
+            <select id="shopSort" class="select" aria-label="Ordenar">
+              <option value="featured">Destacados</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+              <option value="name">Nombre A–Z</option>
+            </select>
+          </div>
+        </div>
+        <p class="shop-count" id="shopCount"></p>
+        <div class="products" id="products" aria-live="polite"></div>
+        <p class="products__empty" id="productsEmpty" hidden>No encontramos productos con esa búsqueda. ¿Lo buscás? <a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Escribinos</a> y lo conseguimos.</p>
+      </div>
+    </section>
+
+  </main>
+  <div id="oc-footer"></div>
+  <script src="js/art.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/pages/tienda.js"></script>
+</body>
+</html>

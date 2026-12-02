@@ -1,0 +1,82 @@
+/* Ficha de producto: producto.html?id=ip18p */
+OC.ready.then(() => {
+  const { $, $$, esc } = OC;
+  const p = OC.byId(OC.params.get("id")) || OC.products[0];
+  if (!p) { $("#pdTitle").textContent = "Producto no encontrado"; return; }
+  const state = { sel: (p.options || []).map(() => 0), qty: 1 };
+  const colorIdx = () => (p.options || []).findIndex((o) => o.name === "Color");
+  const color = () => { const i = colorIdx(); return i >= 0 ? p.options[i].values[state.sel[i]].swatch : null; };
+
+  document.title = `${p.name} · One Club`;
+  $("#pdCrumb").textContent = p.name;
+  $("#pdCatLink").textContent = OC.catLabel[p.cat] || "Tienda";
+  $("#pdCatLink").href = `tienda.html?cat=${p.cat}`;
+  if (p.tag) { $("#pdTag").hidden = false; $("#pdTag").textContent = p.tag; }
+  $("#pdTitle").textContent = p.name;
+  $("#pdDesc").textContent = p.desc || "";
+  if (p.stock === false) { $("#pdAdd").disabled = true; $("#pdAdd").textContent = "Sin stock por ahora"; $("#pdBuyNow").disabled = true; }
+
+  const perks = p.cat === "iphone"
+    ? ["Nuevo en caja sellada", "Garantía oficial", "Funda y vidrio templado de regalo", "Aceptamos tu usado en Plan Canje", "Envío asegurado a todo el país"]
+    : p.cat === "mac" ? ["Nueva en caja sellada", "Garantía oficial", "Envío asegurado a todo el país", "Factura A o B"]
+    : ["Producto original", "Envío a todo el país", "Cambios dentro de los 7 días"];
+  $("#pdPerks").innerHTML = perks.map((t) => `<li><span>✓</span>${esc(t)}</li>`).join("");
+
+  if (p.specs && p.specs.length) {
+    $("#pdSpecsWrap").hidden = false;
+    $("#pdSpecs").innerHTML = p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  }
+  $("#pdCanje").hidden = p.cat !== "iphone";
+
+  function renderOpts() {
+    $("#pdOpts").innerHTML = (p.options || []).map((o, oi) => {
+      if (o.name === "Color") {
+        return `<div><span class="mac__label">Color · <b class="opt-current">${esc(o.values[state.sel[oi]].label)}</b></span><div class="seg">${o.values.map((v, vi) =>
+          `<button class="color-dot ${state.sel[oi] === vi ? "is-active" : ""}" style="background:${esc(v.swatch)}" data-o="${oi}" data-v="${vi}" aria-label="${esc(v.label)}" title="${esc(v.label)}"></button>`).join("")}</div></div>`;
+      }
+      return `<div><span class="mac__label">${esc(o.name)}</span><div class="seg">${o.values.map((v, vi) =>
+        `<button class="seg__btn ${state.sel[oi] === vi ? "is-active" : ""}" data-o="${oi}" data-v="${vi}">${esc(v.label)}${v.delta ? `<small>+${OC.fmt(v.delta)}</small>` : ""}</button>`).join("")}</div></div>`;
+    }).join("");
+  }
+  function renderArt(anim) {
+    const c = color();
+    $("#pdStage").style.setProperty("--tint", c || "#ff4a1c");
+    const html = p.art[0] === "phone" ? `<div class="vitrine__pair">${Art.render("phoneFront", c)}${OC.art(p, c)}</div>` : OC.art(p, c);
+    $("#pdArt").innerHTML = html;
+    if (anim) { const a = $("#pdArt"); a.classList.remove("is-pop"); void a.offsetWidth; a.classList.add("is-pop"); }
+    const ci = colorIdx();
+    $("#pdThumbs").innerHTML = ci >= 0 ? p.options[ci].values.map((v, vi) => `<button class="thumb ${vi === state.sel[ci] ? "is-active" : ""}" data-o="${ci}" data-v="${vi}" aria-label="${esc(v.label)}">${OC.art(p, v.swatch)}</button>`).join("") : "";
+  }
+  function renderPrice() {
+    const u = OC.unitPrice(p, state.sel), t = u * state.qty;
+    $("#pdPrice").textContent = OC.fmt(t);
+    $("#pdAlt").textContent = OC.fmtAlt(t);
+    $("#pdCuotas").textContent = OC.bestPlan(t) ? "o " + OC.bestPlan(t) : "";
+    $("#pdQty").textContent = state.qty;
+    const labels = (p.options || []).map((o, i) => o.values[state.sel[i]].label);
+    $("#pdAsk").href = OC.waLink(`¡Hola One Club! Quiero consultar por ${p.name}${labels.length ? " (" + labels.join(", ") + ")" : ""}.`);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-o]");
+    if (b && b.closest(".pdp")) { state.sel[+b.dataset.o] = +b.dataset.v; renderOpts(); renderArt(true); renderPrice(); return; }
+    const q = e.target.closest("[data-qty]");
+    if (q && q.closest(".pdp")) { state.qty = Math.max(1, Math.min(10, state.qty + +q.dataset.qty)); renderPrice(); }
+  });
+  const add = (el) => OC.addToCart(p, (p.options || []).map((o, i) => o.values[state.sel[i]].label), state.qty, el, OC.unitPrice(p, state.sel), color());
+  $("#pdAdd").addEventListener("click", (e) => add(e.currentTarget));
+  $("#pdBuyNow").addEventListener("click", (e) => { add(e.currentTarget); setTimeout(OC.checkout, 300); });
+
+  const stage = $("#pdStage");
+  if (OC.canHover && !OC.reduceMotion) {
+    stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; $("#pdArt").style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 12}deg)`; });
+    stage.addEventListener("pointerleave", () => ($("#pdArt").style.transform = ""));
+  }
+
+  function related() {
+    const pool = p.cat === "iphone" ? OC.products.filter((x) => ["fundas", "vidrios", "accesorios"].includes(x.cat)) : OC.products.filter((x) => x.cat === p.cat && x.id !== p.id);
+    const list = (pool.length >= 4 ? pool : OC.products.filter((x) => x.id !== p.id)).sort((a, b) => a.rank - b.rank).slice(0, 4);
+    $("#pdRelated").innerHTML = list.map(OC.card).join("");
+  }
+  renderOpts(); renderArt(); renderPrice(); related();
+  OC.on("currency", () => { renderOpts(); renderPrice(); related(); });
+});

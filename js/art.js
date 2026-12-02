@@ -56,28 +56,24 @@
   }
 
   /** Frente de teléfono con pantalla animada (hero). */
-  function phoneFront() {
+  function phoneFront(tint = "#ff4a1c") {
     const w = id("wf"), w2 = id("wf2");
     return `<svg viewBox="0 0 200 400" class="art art--front" aria-hidden="true">
       <defs>
-        <radialGradient id="${w}" cx=".3" cy=".75" r=".9"><stop offset="0" stop-color="#ff6a00"/><stop offset=".35" stop-color="#ff2e12"/><stop offset=".7" stop-color="#3a0800"/><stop offset="1" stop-color="#050505"/></radialGradient>
-        <linearGradient id="${w2}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+        <radialGradient id="${w}" cx=".3" cy=".78" r=".95"><stop offset="0" stop-color="${shade(tint, 70)}"/><stop offset=".35" stop-color="${tint}"/><stop offset=".72" stop-color="${shade(tint, -110)}"/><stop offset="1" stop-color="#050505"/></radialGradient>
+        <linearGradient id="${w2}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(tint, 90)}"/><stop offset="1" stop-color="${tint}"/></linearGradient>
         <clipPath id="${w}c"><rect x="10" y="10" width="180" height="380" rx="30"/></clipPath>
       </defs>
-      <rect x="2" y="2" width="196" height="396" rx="38" fill="#2a2c31"/>
+      <rect x="2" y="2" width="196" height="396" rx="38" fill="${shade(tint, -60)}"/>
       <rect x="6" y="6" width="188" height="388" rx="34" fill="#050505"/>
       <g clip-path="url(#${w}c)">
         <rect x="10" y="10" width="180" height="380" fill="url(#${w})"/>
         <g class="art__swirl">
-          <circle cx="100" cy="250" r="120" fill="none" stroke="url(#${w2})" stroke-width="26" opacity=".55" stroke-dasharray="690 64" transform="rotate(-58 100 250)"/>
-          <circle cx="100" cy="250" r="70" fill="none" stroke="#ff8a3d" stroke-width="2" opacity=".5"/>
+          <circle cx="100" cy="250" r="120" fill="none" stroke="url(#${w2})" stroke-width="26" opacity=".5" stroke-dasharray="690 64" transform="rotate(-58 100 250)"/>
+          <circle cx="100" cy="250" r="70" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
         </g>
+        <text x="100" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="rgba(255,255,255,.85)">miércoles 24 de diciembre</text>
         <text x="100" y="112" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="54" font-weight="600" fill="#fff">9:41</text>
-        <text x="100" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="rgba(255,255,255,.8)">miércoles 24 de diciembre</text>
-        <rect x="26" y="300" width="148" height="44" rx="14" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.15)"/>
-        <circle cx="46" cy="322" r="9" fill="url(#${w2})"/>
-        <text x="62" y="318" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#fff">One Club</text>
-        <text x="62" y="331" font-family="Inter, sans-serif" font-size="7.5" fill="rgba(255,255,255,.75)">Tu pedido está en camino</text>
       </g>
       <rect x="72" y="18" width="56" height="16" rx="8" fill="#000"/>
     </svg>`;

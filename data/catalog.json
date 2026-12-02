@@ -1,0 +1,1001 @@
+{
+ "actualizado": "2026-12-02",
+ "config": {
+  "whatsapp": "",
+  "instagram": "oneclubtech",
+  "freeShippingUSD": 300,
+  "plans": {
+   "1": 0,
+   "3": 0,
+   "6": 0.12,
+   "12": 0.28
+  },
+  "dolar": {
+   "fuente": "blue",
+   "tipo": "venta",
+   "ajustePct": 0,
+   "manual": 1480
+  }
+ },
+ "products": [
+  {
+   "id": "ip18pm",
+   "cat": "iphone",
+   "name": "iPhone 18 Pro Max",
+   "tag": "Más vendido",
+   "rank": 1,
+   "desc": "La pantalla más grande, la mejor batería y el sistema de cámaras Pro más avanzado. Nuevo en caja sellada, con funda y vidrio de regalo.",
+   "art": [
+    "phone",
+    "pro"
+   ],
+   "price": 1650,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 250
+      },
+      {
+       "label": "1 TB",
+       "delta": 500
+      },
+      {
+       "label": "2 TB",
+       "delta": 800
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Grafito",
+       "swatch": "#3a3d44"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#d6d7da"
+      },
+      {
+       "label": "Borgoña",
+       "swatch": "#6e2a32"
+      },
+      {
+       "label": "Azul profundo",
+       "swatch": "#2d3a55"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,9\""
+    ],
+    [
+     "Cámaras",
+     "3 cámaras Pro de 48 MP"
+    ],
+    [
+     "Zoom",
+     "Óptico 8x"
+    ],
+    [
+     "Batería",
+     "La más duradera de la línea"
+    ],
+    [
+     "Ideal para",
+     "Fotos, video y pantalla grande"
+    ]
+   ]
+  },
+  {
+   "id": "ip18p",
+   "cat": "iphone",
+   "name": "iPhone 18 Pro",
+   "tag": "Plan Canje",
+   "rank": 2,
+   "desc": "Potencia Pro en un tamaño cómodo. Si tenés un 17 Pro, pasate pagando solo la diferencia con el Plan Canje.",
+   "art": [
+    "phone",
+    "pro"
+   ],
+   "price": 1450,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 250
+      },
+      {
+       "label": "1 TB",
+       "delta": 500
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Borgoña",
+       "swatch": "#6e2a32"
+      },
+      {
+       "label": "Grafito",
+       "swatch": "#3a3d44"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#d6d7da"
+      },
+      {
+       "label": "Azul profundo",
+       "swatch": "#2d3a55"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,3\""
+    ],
+    [
+     "Cámaras",
+     "3 cámaras Pro de 48 MP"
+    ],
+    [
+     "Zoom",
+     "Óptico 8x"
+    ],
+    [
+     "Batería",
+     "Todo el día, y más"
+    ],
+    [
+     "Ideal para",
+     "Potencia Pro en tamaño cómodo"
+    ]
+   ]
+  },
+  {
+   "id": "ipair",
+   "cat": "iphone",
+   "name": "iPhone Air",
+   "tag": "Ultra delgado",
+   "rank": 4,
+   "desc": "El iPhone más delgado. Liviano, elegante y con un rendimiento que sorprende.",
+   "art": [
+    "phone",
+    "air"
+   ],
+   "price": 1150,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 250
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Celeste",
+       "swatch": "#a9c8e0"
+      },
+      {
+       "label": "Dorado claro",
+       "swatch": "#e3d3b5"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#ececec"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,5\""
+    ],
+    [
+     "Cámaras",
+     "1 cámara de 48 MP"
+    ],
+    [
+     "Zoom",
+     "2x calidad óptica"
+    ],
+    [
+     "Batería",
+     "Todo el día"
+    ],
+    [
+     "Ideal para",
+     "Diseño ultra delgado"
+    ]
+   ]
+  },
+  {
+   "id": "ip17p",
+   "cat": "iphone",
+   "name": "iPhone 17 Pro",
+   "tag": "Oportunidad",
+   "rank": 5,
+   "desc": "Últimas unidades de la generación anterior a precio especial. Nuevo, sellado y con garantía oficial.",
+   "art": [
+    "phone",
+    "pro"
+   ],
+   "price": 1250,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 220
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Azul profundo",
+       "swatch": "#2d3a55"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#d6d7da"
+      },
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,3\""
+    ],
+    [
+     "Cámaras",
+     "3 cámaras Pro de 48 MP"
+    ],
+    [
+     "Zoom",
+     "Óptico 8x"
+    ],
+    [
+     "Batería",
+     "Todo el día, y más"
+    ],
+    [
+     "Ideal para",
+     "Pro a mejor precio"
+    ]
+   ]
+  },
+  {
+   "id": "ip17",
+   "cat": "iphone",
+   "name": "iPhone 17",
+   "rank": 6,
+   "desc": "Todo lo que necesitás en un iPhone, en colores que se notan.",
+   "art": [
+    "phone",
+    "base"
+   ],
+   "price": 950,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 250
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Lavanda",
+       "swatch": "#b7a8d6"
+      },
+      {
+       "label": "Salvia",
+       "swatch": "#a5b79d"
+      },
+      {
+       "label": "Celeste",
+       "swatch": "#a9c8e0"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#ececec"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,3\""
+    ],
+    [
+     "Cámaras",
+     "2 cámaras de 48 MP"
+    ],
+    [
+     "Zoom",
+     "2x calidad óptica"
+    ],
+    [
+     "Batería",
+     "Todo el día"
+    ],
+    [
+     "Ideal para",
+     "Uso diario y colores"
+    ]
+   ]
+  },
+  {
+   "id": "ip17e",
+   "cat": "iphone",
+   "name": "iPhone 17e",
+   "tag": "Primer iPhone",
+   "rank": 9,
+   "desc": "La puerta de entrada al ecosistema. Ideal para regalar.",
+   "art": [
+    "phone",
+    "air"
+   ],
+   "price": 720,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "128 GB",
+       "delta": 0
+      },
+      {
+       "label": "256 GB",
+       "delta": 120
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#ececec"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "specs": [
+    [
+     "Pantalla",
+     "6,1\""
+    ],
+    [
+     "Cámaras",
+     "1 cámara de 48 MP"
+    ],
+    [
+     "Zoom",
+     "2x calidad óptica"
+    ],
+    [
+     "Batería",
+     "Todo el día"
+    ],
+    [
+     "Ideal para",
+     "Primer iPhone o regalo"
+    ]
+   ]
+  },
+  {
+   "id": "fsil",
+   "cat": "fundas",
+   "name": "Funda de silicona MagSafe",
+   "rank": 7,
+   "desc": "Tacto suave, interior de microfibra e imanes alineados para carga MagSafe.",
+   "art": [
+    "case"
+   ],
+   "price": 49,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Lavanda",
+       "swatch": "#b7a8d6"
+      },
+      {
+       "label": "Salvia",
+       "swatch": "#a5b79d"
+      },
+      {
+       "label": "Celeste",
+       "swatch": "#a9c8e0"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "fclear",
+   "cat": "fundas",
+   "name": "Funda transparente MagSafe",
+   "rank": 11,
+   "desc": "Mostrá el color de tu iPhone. Policarbonato anti-amarilleo con anillo magnético.",
+   "art": [
+    "case",
+    "#c9d6e2"
+   ],
+   "price": 39,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "fone",
+   "cat": "fundas",
+   "name": "Funda One Club Edition",
+   "tag": "Exclusiva",
+   "rank": 8,
+   "desc": "Nuestra funda insignia con el anillo One Club. Edición limitada, ideal para regalar.",
+   "art": [
+    "case",
+    "#141414"
+   ],
+   "price": 29,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "fcuero",
+   "cat": "fundas",
+   "name": "Funda de cuero MagSafe",
+   "rank": 14,
+   "desc": "Cuero de alta calidad que se pone más lindo con el uso.",
+   "art": [
+    "case",
+    "#7a4a2a"
+   ],
+   "price": 59,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "v9h",
+   "cat": "vidrios",
+   "name": "Vidrio templado 9H",
+   "rank": 10,
+   "desc": "Protección de borde a borde, oleofóbico y con guía de colocación sin burbujas.",
+   "art": [
+    "glass"
+   ],
+   "price": 15,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "vpriv",
+   "cat": "vidrios",
+   "name": "Vidrio templado privacidad",
+   "rank": 13,
+   "desc": "Nadie más ve tu pantalla desde los costados. Misma dureza 9H.",
+   "art": [
+    "glass"
+   ],
+   "price": 19,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "vcam",
+   "cat": "vidrios",
+   "name": "Protector de cámara",
+   "rank": 16,
+   "desc": "Anillos de zafiro sintético que protegen cada lente sin afectar las fotos.",
+   "art": [
+    "lensguard"
+   ],
+   "price": 12,
+   "options": [
+    {
+     "name": "Modelo",
+     "values": [
+      {
+       "label": "iPhone 18 Pro"
+      },
+      {
+       "label": "iPhone 18 Pro Max"
+      },
+      {
+       "label": "iPhone Air"
+      },
+      {
+       "label": "iPhone 17"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "app3",
+   "cat": "accesorios",
+   "name": "AirPods Pro 3",
+   "tag": "Ideal regalo",
+   "rank": 3,
+   "desc": "Cancelación activa de ruido, audio espacial y estuche con carga USB-C.",
+   "art": [
+    "earbuds"
+   ],
+   "price": 279,
+   "stock": true
+  },
+  {
+   "id": "ap4",
+   "cat": "accesorios",
+   "name": "AirPods 4",
+   "rank": 12,
+   "desc": "Diseño abierto, sonido renovado y estuche más chico.",
+   "art": [
+    "earbuds"
+   ],
+   "price": 169,
+   "stock": true
+  },
+  {
+   "id": "aw11",
+   "cat": "accesorios",
+   "name": "Apple Watch Series 11",
+   "rank": 15,
+   "desc": "Salud, entrenamiento y notificaciones en tu muñeca.",
+   "art": [
+    "watch"
+   ],
+   "price": 469,
+   "options": [
+    {
+     "name": "Tamaño",
+     "values": [
+      {
+       "label": "42 mm",
+       "delta": 0
+      },
+      {
+       "label": "46 mm",
+       "delta": 30
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Celeste",
+       "swatch": "#a9c8e0"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "c20",
+   "cat": "accesorios",
+   "name": "Cargador USB-C 20W",
+   "rank": 17,
+   "desc": "Carga rápida: 50% en unos 30 minutos.",
+   "art": [
+    "charger"
+   ],
+   "price": 29,
+   "stock": true
+  },
+  {
+   "id": "cmag",
+   "cat": "accesorios",
+   "name": "Cargador MagSafe",
+   "rank": 18,
+   "desc": "Se alinea solo y carga hasta 25W en los modelos compatibles.",
+   "art": [
+    "mag"
+   ],
+   "price": 49,
+   "stock": true
+  },
+  {
+   "id": "bmag",
+   "cat": "accesorios",
+   "name": "Batería MagSafe",
+   "rank": 19,
+   "desc": "Más horas de uso pegada a la espalda de tu iPhone.",
+   "art": [
+    "powerbank"
+   ],
+   "price": 99,
+   "stock": true
+  },
+  {
+   "id": "atag",
+   "cat": "accesorios",
+   "name": "AirTag · pack x4",
+   "rank": 20,
+   "desc": "Encontrá llaves, mochila o valija desde tu iPhone.",
+   "art": [
+    "tracker"
+   ],
+   "price": 129,
+   "stock": true
+  },
+  {
+   "id": "cab",
+   "cat": "accesorios",
+   "name": "Cable USB-C trenzado 1 m",
+   "rank": 21,
+   "desc": "Resistente, carga y transferencia de datos.",
+   "art": [
+    "cable"
+   ],
+   "price": 19,
+   "stock": true
+  },
+  {
+   "id": "air13",
+   "cat": "mac",
+   "name": "MacBook Air 13\"",
+   "tag": "Papá Noel trae MacBook",
+   "rank": 2.5,
+   "desc": "Liviana, silenciosa y con batería para todo el día. Chip M5. Nueva en caja sellada, con garantía oficial.",
+   "art": [
+    "laptop",
+    "#cfd2d6"
+   ],
+   "price": 1529.5,
+   "options": [
+    {
+     "name": "Configuración",
+     "values": [
+      {
+       "label": "M5 · 16 GB · 512 GB",
+       "delta": 0
+      },
+      {
+       "label": "M5 · 16 GB · 1 TB",
+       "delta": 285.5
+      },
+      {
+       "label": "M5 · 24 GB · 1 TB",
+       "delta": 516.5
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "chip": "M5"
+  },
+  {
+   "id": "air15",
+   "cat": "mac",
+   "name": "MacBook Air 15\"",
+   "tag": "M5",
+   "rank": 7,
+   "desc": "Chip M5. Nuevo en caja sellada, con garantía oficial. Precio publicado en dólares.",
+   "art": [
+    "laptop",
+    "#2a3142"
+   ],
+   "price": 1699.5,
+   "options": [
+    {
+     "name": "Configuración",
+     "values": [
+      {
+       "label": "M5 · 16 GB · 512 GB",
+       "delta": 0
+      },
+      {
+       "label": "M5 · 16 GB · 1 TB",
+       "delta": 346.5
+      },
+      {
+       "label": "M5 · 24 GB · 1 TB",
+       "delta": 621.5
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "chip": "M5"
+  },
+  {
+   "id": "pro14",
+   "cat": "mac",
+   "name": "MacBook Pro 14\"",
+   "tag": "M5 · M5 Pro",
+   "rank": 8,
+   "desc": "Chip M5 · M5 Pro. Nuevo en caja sellada, con garantía oficial. Precio publicado en dólares.",
+   "art": [
+    "laptop",
+    "#3b3d42"
+   ],
+   "price": 2310,
+   "options": [
+    {
+     "name": "Configuración",
+     "values": [
+      {
+       "label": "M5 · 16 GB · 1 TB",
+       "delta": 0
+      },
+      {
+       "label": "M5 · 24 GB · 1 TB",
+       "delta": 242
+      },
+      {
+       "label": "M5 Pro · 24 GB · 1 TB",
+       "delta": 506
+      },
+      {
+       "label": "M5 Pro · 24 GB · 2 TB",
+       "delta": 1133
+      },
+      {
+       "label": "M5 Pro · OLED táctil · 24 GB · 1 TB",
+       "delta": 1463,
+       "badge": "Nuevo"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "chip": "M5 · M5 Pro"
+  },
+  {
+   "id": "pro16",
+   "cat": "mac",
+   "name": "MacBook Pro 16\"",
+   "tag": "M5 Pro · M5 Max",
+   "rank": 9,
+   "desc": "Chip M5 Pro · M5 Max. Nuevo en caja sellada, con garantía oficial. Precio publicado en dólares.",
+   "art": [
+    "laptop",
+    "#2f3034"
+   ],
+   "price": 3223,
+   "options": [
+    {
+     "name": "Configuración",
+     "values": [
+      {
+       "label": "M5 Pro · 24 GB · 1 TB",
+       "delta": 0
+      },
+      {
+       "label": "M5 Pro · OLED · 24 GB · 1 TB",
+       "delta": 1155,
+       "badge": "OLED"
+      },
+      {
+       "label": "M5 Max · 36 GB · 2 TB",
+       "delta": 1485,
+       "badge": "Tope de gama"
+      }
+     ]
+    }
+   ],
+   "stock": true,
+   "chip": "M5 Pro · M5 Max"
+  }
+ ],
+ "gifts": [
+  {
+   "title": "Para quien estudia",
+   "pid": "air13",
+   "note": "Liviana y con batería para todo el día."
+  },
+  {
+   "title": "Para quien crea",
+   "pid": "pro14",
+   "note": "Edición, diseño y código sin esperas."
+  },
+  {
+   "title": "Para quien vive con música",
+   "pid": "app3",
+   "note": "Silencio total o sonido envolvente."
+  },
+  {
+   "title": "Amigo invisible",
+   "pid": "fone",
+   "note": "Menos de USD 50, cero chances de fallar."
+  }
+ ]
+}

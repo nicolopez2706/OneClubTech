@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel del vendedor · One Club</title>
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="adm">
+  <header class="adm-top">
+    <a href="index.html" class="brand" aria-label="Ir a la tienda">
+      <svg class="brand__logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#lgA)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>
+      <span class="brand__name">One Club <small>Panel</small></span>
+    </a>
+    <div class="adm-status" id="status"></div>
+    <div class="adm-top__actions">
+      <a class="btn btn--ghost btn--sm" id="previewBtn" href="index.html?borrador=1" target="_blank" rel="noopener">Vista previa</a>
+      <button class="btn btn--primary btn--sm" id="publishBtn">Publicar en la web</button>
+    </div>
+  </header>
+
+  <div class="adm-layout">
+    <nav class="adm-nav" id="tabs" role="tablist">
+      <button class="adm-tab is-active" data-tab="productos"><span>📦</span>Productos</button>
+      <button class="adm-tab" data-tab="precios"><span>％</span>Precios en masa</button>
+      <button class="adm-tab" data-tab="dolar"><span>$</span>Dólar</button>
+      <button class="adm-tab" data-tab="ajustes"><span>⚙</span>Ajustes</button>
+      <button class="adm-tab" data-tab="github"><span>☁</span>Conexión</button>
+      <div class="adm-nav__foot">
+        <button class="btn btn--text btn--sm" id="exportBtn">Descargar copia (.json)</button>
+        <label class="btn btn--text btn--sm adm-file">Importar copia<input type="file" id="importFile" accept="application/json,.json" /></label>
+        <button class="btn btn--text btn--sm" id="discardBtn">Descartar cambios</button>
+      </div>
+    </nav>
+
+    <main class="adm-main">
+      <!-- PRODUCTOS -->
+      <section class="adm-panel is-active" data-panel="productos">
+        <div class="adm-head">
+          <div><h1>Productos</h1><p id="prodCount"></p></div>
+          <button class="btn btn--primary" id="newProduct">+ Nuevo producto</button>
+        </div>
+        <div class="adm-toolbar">
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="admSearch" placeholder="Buscar por nombre…" aria-label="Buscar" /></label>
+          <select class="select" id="admCat" aria-label="Categoría">
+            <option value="">Todas las categorías</option>
+            <option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option>
+          </select>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th></th><th>Producto</th><th>Precio base (USD)</th><th>En pesos</th><th>Stock</th><th>Orden</th><th></th></tr></thead>
+            <tbody id="prodRows"></tbody>
+          </table>
+        </div>
+        <p class="adm-hint">Tip: cambiá el precio directamente en la tabla. Los cambios quedan guardados en este navegador como borrador hasta que tocás <b>Publicar en la web</b>.</p>
+      </section>
+
+      <!-- PRECIOS EN MASA -->
+      <section class="adm-panel" data-panel="precios">
+        <div class="adm-head"><div><h1>Precios en masa</h1><p>Subí o bajá todos los precios de una categoría de una vez.</p></div></div>
+        <div class="adm-card adm-form">
+          <label class="field"><span>Categoría</span><select class="select select--full" id="bulkCat"><option value="">Todas</option><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option></select></label>
+          <label class="field"><span>Porcentaje (ej. 5 o -3)</span><input type="number" step="0.1" id="bulkPct" value="5" /></label>
+          <label class="field"><span>Redondear a</span><select class="select select--full" id="bulkRound"><option value="0.01">Sin redondeo</option><option value="1">1 dólar</option><option value="5">5 dólares</option><option value="10">10 dólares</option></select></label>
+          <label class="adm-check"><input type="checkbox" id="bulkOpts" checked /> Aplicar también a los adicionales (capacidad, configuración)</label>
+          <div class="adm-preview" id="bulkPreview"></div>
+          <button class="btn btn--primary" id="bulkApply">Aplicar</button>
+        </div>
+      </section>
+
+      <!-- DÓLAR -->
+      <section class="adm-panel" data-panel="dolar">
+        <div class="adm-head"><div><h1>Cotización del dólar</h1><p>Los precios se cargan en USD. Para mostrarlos en pesos se usa esta cotización.</p></div></div>
+        <div class="adm-grid2">
+          <div class="adm-card adm-form">
+            <label class="field"><span>¿Qué dólar usar?</span>
+              <select class="select select--full" id="dFuente">
+                <option value="blue">Dólar blue (automático)</option>
+                <option value="oficial">Dólar oficial (automático)</option>
+                <option value="bolsa">Dólar MEP (automático)</option>
+                <option value="tarjeta">Dólar tarjeta (automático)</option>
+                <option value="manual">Manual (lo cargo yo)</option>
+              </select>
+            </label>
+            <label class="field"><span>Valor</span><select class="select select--full" id="dTipo"><option value="venta">Venta</option><option value="compra">Compra</option></select></label>
+            <label class="field"><span>Ajuste % (ej. 2 para sumar un 2%)</span><input type="number" step="0.1" id="dAjuste" /></label>
+            <label class="field"><span>Valor manual ($ por dólar)</span><input type="number" step="1" id="dManual" /></label>
+            <div class="adm-big" id="dResult"></div>
+          </div>
+          <div class="adm-card">
+            <h3>Actualización automática</h3>
+            <p class="adm-muted">Todos los días a las <b>8:00</b> (hora de Argentina) GitHub consulta la cotización en dolarapi.com y actualiza la web sola. No tenés que hacer nada.</p>
+            <div class="adm-rates" id="dRates"></div>
+            <p class="adm-muted" id="dUpdated"></p>
+            <div class="adm-row">
+              <button class="btn btn--ghost btn--sm" id="dLive">Ver cotización en vivo</button>
+              <button class="btn btn--ghost btn--sm" id="dRun">Actualizar ahora</button>
+            </div>
+            <p class="adm-muted" id="dMsg"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="adm-panel" data-panel="ajustes">
+        <div class="adm-head"><div><h1>Ajustes de la tienda</h1><p>Contacto, envíos y cuotas.</p></div></div>
+        <div class="adm-card adm-form">
+          <label class="field"><span>WhatsApp (con código de país, sin espacios)</span><input id="cWhatsapp" placeholder="5493511234567" inputmode="tel" /></label>
+          <label class="field"><span>Usuario de Instagram</span><input id="cInstagram" placeholder="oneclubtech" /></label>
+          <label class="field"><span>Envío sin cargo desde (USD, 0 para desactivar)</span><input id="cFree" type="number" min="0" /></label>
+          <div class="field"><span>Planes de cuotas (recargo %)</span><div id="cPlans" class="adm-plans"></div><button class="btn btn--text btn--sm" id="cAddPlan" type="button">+ Agregar plan</button></div>
+        </div>
+      </section>
+
+      <!-- GITHUB -->
+      <section class="adm-panel" data-panel="github">
+        <div class="adm-head"><div><h1>Conexión para publicar</h1><p>La web vive en GitHub. Para que el botón <b>Publicar</b> funcione, el panel necesita una llave de acceso.</p></div></div>
+        <div class="adm-grid2">
+          <div class="adm-card adm-form">
+            <label class="field"><span>Usuario u organización</span><input id="gOwner" /></label>
+            <label class="field"><span>Repositorio</span><input id="gRepo" /></label>
+            <label class="field"><span>Rama</span><input id="gBranch" /></label>
+            <label class="field"><span>Llave de acceso (token)</span><input id="gToken" type="password" autocomplete="off" placeholder="github_pat_…" /></label>
+            <div class="adm-row"><button class="btn btn--primary btn--sm" id="gSave">Guardar y probar</button><button class="btn btn--text btn--sm" id="gForget">Olvidar llave</button></div>
+            <p class="adm-muted" id="gMsg"></p>
+          </div>
+          <div class="adm-card">
+            <h3>Cómo crear la llave (una sola vez)</h3>
+            <ol class="adm-steps">
+              <li>En GitHub, entrá a <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> y tocá <b>Generate new token</b>.</li>
+              <li>En <b>Repository access</b> elegí <b>Only select repositories</b> y marcá este repositorio.</li>
+              <li>En <b>Permissions</b> poné <b>Contents: Read and write</b> y <b>Actions: Read and write</b>.</li>
+              <li>Copiá la llave y pegala acá. Queda guardada solo en este navegador.</li>
+            </ol>
+            <p class="adm-muted">Sin la llave el panel igual funciona: podés editar, ver la vista previa y descargar la copia para subirla a mano.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Editor de producto -->
+  <div class="modal" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel adm-editor">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <form id="edForm" novalidate>
+        <div class="adm-editor__grid">
+          <div class="adm-editor__preview">
+            <div class="adm-editor__art" id="edArt"></div>
+            <label class="field"><span>Foto del producto (opcional)</span><input id="edImage" placeholder="assets/productos/foto.webp o URL" /></label>
+            <label class="btn btn--ghost btn--sm adm-file">Subir foto<input type="file" id="edImageFile" accept="image/*" /></label>
+            <p class="adm-muted">Sin foto se usa la ilustración. Para subir fotos hace falta la conexión.</p>
+          </div>
+          <div class="adm-editor__fields">
+            <h2 id="edTitle">Producto</h2>
+            <div class="form__grid">
+              <label class="field field--full"><span>Nombre</span><input id="edName" required /></label>
+              <label class="field"><span>Categoría</span><select class="select select--full" id="edCat"><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option></select></label>
+              <label class="field"><span>Precio base (USD)</span><input id="edPrice" type="number" step="0.01" min="0" required /></label>
+              <label class="field"><span>Etiqueta (opcional)</span><input id="edTag" placeholder="Más vendido, Nuevo, Oferta…" /></label>
+              <label class="field"><span>Orden (1 = primero)</span><input id="edRank" type="number" step="0.5" min="0" /></label>
+              <label class="field field--full"><span>Descripción</span><textarea id="edDesc" rows="3"></textarea></label>
+              <label class="field"><span>Ilustración</span><select class="select select--full" id="edArtType">
+                <option value="phone:pro">iPhone Pro</option><option value="phone:air">iPhone Air / e</option><option value="phone:base">iPhone base</option>
+                <option value="laptop">MacBook</option><option value="case">Funda</option><option value="glass">Vidrio</option><option value="lensguard">Protector de cámara</option>
+                <option value="earbuds">Auriculares</option><option value="charger">Cargador</option><option value="mag">Cargador MagSafe</option><option value="watch">Reloj</option><option value="powerbank">Batería</option><option value="tracker">Localizador</option><option value="cable">Cable</option>
+              </select></label>
+              <label class="field"><span>Color de ilustración</span><input id="edArtColor" type="color" value="#ff4a1c" /></label>
+              <label class="adm-check field--full"><input type="checkbox" id="edStock" checked /> Hay stock (si lo destildás, no aparece en la tienda)</label>
+            </div>
+            <div class="adm-sub">
+              <div class="adm-sub__head"><h3>Opciones</h3><div><button type="button" class="btn btn--text btn--sm" data-addopt="Capacidad">+ Capacidad</button><button type="button" class="btn btn--text btn--sm" data-addopt="Color">+ Colores</button><button type="button" class="btn btn--text btn--sm" data-addopt="Modelo">+ Otra opción</button></div></div>
+              <div id="edOptions"></div>
+            </div>
+            <div class="adm-sub">
+              <div class="adm-sub__head"><h3>Características</h3><button type="button" class="btn btn--text btn--sm" id="edAddSpec">+ Agregar</button></div>
+              <div id="edSpecs"></div>
+            </div>
+            <div class="adm-editor__actions">
+              <button type="button" class="btn btn--text" id="edDelete">Eliminar producto</button>
+              <button type="submit" class="btn btn--primary">Guardar producto</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <script src="js/art.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+"""Genera las páginas HTML con la misma cabecera. Uso: python3 tools/build_pages.py
+Cada página tiene su contenido propio en tools/pages/<nombre>.html."""
+import pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+HEAD = """<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content="{desc}" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{desc}" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="{page}">
+  <div id="oc-header"></div>
+  <main>
+{main}
+  </main>
+  <div id="oc-footer"></div>
+  <script src="js/art.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/pages/{page}.js"></script>
+</body>
+</html>
+"""
+PAGES = {
+  "index": ("One Club · iPhone, MacBook y accesorios en Córdoba", "iPhone, MacBook y accesorios nuevos en caja sellada, con garantía oficial. Plan Canje, cuotas y envíos a todo el país desde Córdoba.", "home"),
+  "tienda": ("Tienda · One Club", "Todos los iPhone, MacBook, fundas, vidrios templados y accesorios de One Club.", "tienda"),
+  "producto": ("Producto · One Club", "Elegí capacidad y color, pagalo en cuotas y recibilo en todo el país.", "producto"),
+  "mac": ("MacBook · One Club", "MacBook Air y Pro con chip M5. Configurá la tuya y mirá el precio al instante.", "mac"),
+  "canje": ("Plan Canje · One Club", "Entregá tu iPhone como parte de pago y pasate al 18 pagando solo la diferencia.", "canje"),
+  "navidad": ("Guía de regalos · One Club", "Este año, Papá Noel trae MacBook. Ideas de regalo para todos los presupuestos.", "navidad"),
+  "empresas": ("Empresas · One Club", "Regalos empresariales, kits de bienvenida y merch personalizado con tu marca.", "empresas"),
+  "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos y preguntas frecuentes.", "ayuda"),
+}
+for name, (title, desc, page) in PAGES.items():
+    main = (root / "tools" / "pages" / f"{name}.html").read_text()
+    (root / f"{name}.html").write_text(HEAD.format(title=title, desc=desc, page=page, main=main))
+    print("ok", name)

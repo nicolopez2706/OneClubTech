@@ -3,426 +3,147 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>One Club · Tecnología de primera en Córdoba</title>
-  <meta name="description" content="One Club: iPhone, MacBook y accesorios nuevos en caja sellada, con garantía oficial. Plan Canje, cuotas y envíos a todo el país desde Córdoba." />
+  <title>One Club · iPhone, MacBook y accesorios en Córdoba</title>
+  <meta name="description" content="iPhone, MacBook y accesorios nuevos en caja sellada, con garantía oficial. Plan Canje, cuotas y envíos a todo el país desde Córdoba." />
   <meta name="theme-color" content="#0a0a0a" />
-  <meta property="og:title" content="One Club · Tecnología de primera" />
-  <meta property="og:description" content="iPhone, MacBook y accesorios. Caja sellada, garantía oficial, cuotas y envíos a todo el país." />
-  <meta property="og:type" content="website" />
+  <meta property="og:title" content="One Club · iPhone, MacBook y accesorios en Córdoba" />
+  <meta property="og:description" content="iPhone, MacBook y accesorios nuevos en caja sellada, con garantía oficial. Plan Canje, cuotas y envíos a todo el país desde Córdoba." />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <!-- Preloader -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <svg class="preloader__ring" viewBox="0 0 100 100">
-      <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
-      <circle cx="50" cy="50" r="27" fill="none" stroke="url(#pg)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/>
-    </svg>
-    <span class="preloader__word">One Club</span>
-  </div>
-
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <!-- Promo bar -->
-  <div class="promo-bar">
-    <div class="promo-bar__track">
-      <span>🎄 Este año, Papá Noel trae MacBook</span><span>•</span>
-      <span>Plan Canje: pasate al 18 Pro pagando solo la diferencia</span><span>•</span>
-      <span>Envíos a todo el país 🚚</span><span>•</span>
-      <span>Pagalo en cuotas</span><span>•</span>
-      <span>🎄 Este año, Papá Noel trae MacBook</span><span>•</span>
-      <span>Plan Canje: pasate al 18 Pro pagando solo la diferencia</span><span>•</span>
-      <span>Envíos a todo el país 🚚</span><span>•</span>
-      <span>Pagalo en cuotas</span><span>•</span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="header" id="header">
-    <div class="container header__inner">
-      <a href="#inicio" class="brand" aria-label="One Club, inicio">
-        <svg class="brand__logo" viewBox="0 0 100 100" aria-hidden="true">
-          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
-          <circle cx="50" cy="50" r="27" fill="none" stroke="url(#lg)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/>
-        </svg>
-        <span class="brand__name">One Club</span>
-      </a>
-      <nav class="nav" id="nav" aria-label="Principal">
-        <a href="#tienda">Tienda</a>
-        <a href="#mac">MacBook</a>
-        <a href="#canje">Plan Canje</a>
-        <a href="#navidad">Navidad</a>
-        <a href="#empresas">Empresas</a>
-        <a href="#faq">Ayuda</a>
-      </nav>
-      <div class="header__actions">
-        <div class="currency" role="group" aria-label="Moneda">
-          <button class="currency__btn is-active" data-currency="USD">USD</button>
-          <button class="currency__btn" data-currency="ARS">ARS</button>
-        </div>
-        <button class="icon-btn" id="searchOpen" aria-label="Buscar">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        </button>
-        <button class="icon-btn cart-btn" id="cartOpen" aria-label="Abrir carrito">
-          <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
-          <span class="cart-btn__count" id="cartCount">0</span>
-        </button>
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false">
-          <span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="inicio">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero__bg" aria-hidden="true">
-        <div class="hero__orb hero__orb--a"></div>
-        <div class="hero__orb hero__orb--b"></div>
-        <div class="hero__grid"></div>
-      </div>
-      <div class="container hero__inner">
-        <div class="hero__copy">
-          <span class="eyebrow reveal"><span class="dot"></span> Córdoba, Argentina · Envíos a todo el país</span>
-          <h1 class="hero__title">
-            <span class="line reveal">Tecnología</span>
-            <span class="line reveal">de <em class="grad">primera</em>,</span>
-            <span class="line reveal">sin vueltas.</span>
-          </h1>
-          <p class="hero__lead reveal">iPhone, MacBook y accesorios <strong>nuevos en caja sellada</strong>, con garantía oficial y accesorios de regalo. Elegí, pagalo en cuotas y lo recibís donde estés.</p>
-          <div class="hero__ctas reveal">
-            <a href="#tienda" class="btn btn--primary magnetic">Ver la tienda <span class="btn__arrow">→</span></a>
-            <a href="#canje" class="btn btn--ghost magnetic">Cotizá tu usado</a>
+<body data-page="home">
+  <div id="oc-header"></div>
+  <main>
+    <!-- VIDRIERA -->
+    <section class="vitrine" aria-label="Destacados">
+      <div class="hero__bg" aria-hidden="true"><div class="hero__orb hero__orb--a" id="vOrb"></div><div class="hero__orb hero__orb--b"></div></div>
+      <div class="container vitrine__inner">
+        <div class="vitrine__copy">
+          <span class="eyebrow"><span class="dot"></span> <span id="vEyebrow">Nuevo · En stock en Córdoba</span></span>
+          <h1 class="vitrine__name" id="vName">iPhone 18 Pro</h1>
+          <p class="vitrine__tag" id="vTag">Potencia Pro en un tamaño cómodo.</p>
+          <div class="vitrine__price"><strong id="vPrice"></strong><span id="vCuotas"></span></div>
+          <div class="vitrine__colors" id="vColors"></div>
+          <div class="hero__ctas">
+            <a id="vBuy" href="tienda.html" class="btn btn--primary magnetic">Comprar <span class="btn__arrow">→</span></a>
+            <a id="vAlt" href="canje.html" class="btn btn--ghost magnetic">Plan Canje</a>
           </div>
-          <dl class="hero__stats reveal">
-            <div><dt data-count="18.8" data-suffix=" mil">0</dt><dd>personas en la comunidad</dd></div>
-            <div><dt data-count="100" data-suffix="%">0</dt><dd>equipos sellados</dd></div>
-            <div><dt data-count="24" data-suffix=" h">0</dt><dd>despacho a todo el país</dd></div>
-          </dl>
+          <ul class="vitrine__perks">
+            <li>✓ Nuevo en caja sellada</li><li>✓ Garantía oficial</li><li id="vGift">✓ Funda y vidrio de regalo</li>
+          </ul>
         </div>
-        <div class="hero__visual" id="heroVisual" aria-hidden="true">
-          <svg class="hero__ring" viewBox="0 0 100 100">
-            <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="2.2" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/>
-          </svg>
-          <div class="hero__orbit"><span></span><span></span><span></span></div>
-          <div class="hero__device" id="heroDevice"></div>
-          <div class="float-card float-card--a">
+        <div class="vitrine__stage" id="vStage">
+          <svg class="vitrine__ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="1.6" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/></svg>
+          <div class="vitrine__art" id="vArt"></div>
+          <a class="float-card float-card--a" href="canje.html">
             <span class="float-card__k">Plan Canje</span>
             <span class="float-card__v">17 Pro → 18 Pro</span>
             <span class="float-card__p">+USD 400</span>
-          </div>
-          <div class="float-card float-card--b">
-            <span class="float-card__icon">✓</span>
-            <span><strong>Caja sellada</strong><br/><small>Garantía oficial</small></span>
-          </div>
+          </a>
         </div>
       </div>
-      <a href="#beneficios" class="hero__scroll" aria-label="Bajar"><span></span></a>
-    </section>
-
-    <!-- TRUST -->
-    <section class="trust" id="beneficios">
-      <div class="container trust__grid">
-        <article class="trust__item reveal">
-          <div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></div>
-          <h3>Nuevo en caja sellada</h3><p>Equipos originales, sin activar, directo de importación.</p>
-        </article>
-        <article class="trust__item reveal">
-          <div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
-          <h3>Garantía oficial</h3><p>Cobertura oficial del fabricante. Te acompañamos en todo.</p>
-        </article>
-        <article class="trust__item reveal">
-          <div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8Zm0 0s2-5 4.5-3.5S15 8 12 8Z"/></svg></div>
-          <h3>Accesorios de regalo</h3><p>Funda y vidrio templado de regalo con tu iPhone.</p>
-        </article>
-        <article class="trust__item reveal">
-          <div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></div>
-          <h3>Pagalo en cuotas</h3><p>Con tarjeta, transferencia, efectivo o USD.</p>
-        </article>
-        <article class="trust__item reveal">
-          <div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
-          <h3>Envíos a todo el país</h3><p>Retiro en Córdoba o envío asegurado a tu puerta.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- CATEGORIES (bento) -->
-    <section class="section" id="categorias">
       <div class="container">
-        <div class="section__head">
-          <span class="kicker reveal">Explorá</span>
-          <h2 class="section__title reveal">Todo lo que tu equipo necesita, <span class="grad">en un solo club.</span></h2>
-        </div>
-        <div class="bento">
-          <a href="#tienda" data-filter="iphone" class="bento__card bento__card--xl reveal tilt">
-            <div class="bento__text"><span class="tag">Lo más vendido</span><h3>iPhone</h3><p>Toda la línea 18 Pro, Air y 17. Con Plan Canje.</p><span class="bento__link">Ver modelos →</span></div>
-            <div class="bento__art" data-art="phone-hero"></div>
-          </a>
-          <a href="#mac" class="bento__card bento__card--lg reveal tilt">
-            <div class="bento__text"><span class="tag tag--hot">Precios publicados</span><h3>MacBook</h3><p>Air y Pro con chip M5. Configurá la tuya.</p><span class="bento__link">Configurar →</span></div>
-            <div class="bento__art" data-art="laptop-hero"></div>
-          </a>
-          <a href="#tienda" data-filter="fundas" class="bento__card reveal tilt">
-            <div class="bento__text"><h3>Fundas</h3><p>MagSafe, silicona y cuero.</p></div>
-            <div class="bento__art bento__art--sm" data-art="case"></div>
-          </a>
-          <a href="#tienda" data-filter="vidrios" class="bento__card reveal tilt">
-            <div class="bento__text"><h3>Vidrios templados</h3><p>9H, bordes curvos, privacidad.</p></div>
-            <div class="bento__art bento__art--sm" data-art="glass"></div>
-          </a>
-          <a href="#tienda" data-filter="accesorios" class="bento__card reveal tilt">
-            <div class="bento__text"><h3>Accesorios</h3><p>Carga, audio y más.</p></div>
-            <div class="bento__art bento__art--sm" data-art="earbuds"></div>
-          </a>
-          <a href="#empresas" class="bento__card bento__card--accent bento__card--wide reveal tilt">
-            <svg class="bento__deco" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="none" stroke="#000" stroke-width="18" stroke-dasharray="207 19" transform="rotate(-58 50 50)"/></svg>
-            <div class="bento__text"><h3>Regalos empresariales</h3><p>Merch personalizado para tu equipo.</p><span class="bento__link">Pedir presupuesto →</span></div>
-          </a>
-        </div>
+        <div class="vitrine__tabs" id="vTabs" role="tablist" aria-label="Productos destacados"></div>
       </div>
     </section>
 
-    <!-- SHOP -->
-    <section class="section section--shop" id="tienda">
+    <!-- COMPRÁ POR MODELO -->
+    <section class="models" aria-label="Comprá por modelo">
+      <div class="container">
+        <div class="models__track" id="modelStrip"></div>
+      </div>
+    </section>
+
+    <!-- LINEUP -->
+    <section class="section" id="lineup">
       <div class="container">
         <div class="section__head section__head--row">
           <div>
-            <span class="kicker reveal">Tienda</span>
-            <h2 class="section__title reveal">Elegí tu próximo equipo.</h2>
+            <span class="kicker reveal">iPhone</span>
+            <h2 class="section__title reveal">¿Cuál es tu iPhone?</h2>
+            <p class="section__sub reveal">Compará la línea completa lado a lado. Todos nuevos, sellados y con funda y vidrio de regalo.</p>
           </div>
-          <div class="shop__tools reveal">
-            <label class="search">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input type="search" id="shopSearch" placeholder="Buscar producto…" autocomplete="off" />
-            </label>
-            <select id="shopSort" class="select" aria-label="Ordenar">
-              <option value="featured">Destacados</option>
-              <option value="price-asc">Menor precio</option>
-              <option value="price-desc">Mayor precio</option>
-              <option value="name">Nombre A–Z</option>
-            </select>
-          </div>
+          <a class="btn btn--ghost reveal" href="tienda.html?cat=iphone">Ver todos los iPhone</a>
         </div>
-        <div class="filters reveal" id="filters" role="tablist">
-          <button class="chip is-active" data-filter="all">Todo</button>
-          <button class="chip" data-filter="iphone">iPhone</button>
-          <button class="chip" data-filter="mac">MacBook</button>
-          <button class="chip" data-filter="fundas">Fundas</button>
-          <button class="chip" data-filter="vidrios">Vidrios</button>
-          <button class="chip" data-filter="accesorios">Accesorios</button>
-          <span class="filters__pill" id="filterPill" aria-hidden="true"></span>
-        </div>
-        <div class="products" id="products" aria-live="polite"></div>
-        <p class="products__empty" id="productsEmpty" hidden>No encontramos productos con esa búsqueda. ¿Lo buscás? <a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Escribinos</a> y lo conseguimos.</p>
+        <div class="lineup" id="lineup-track"></div>
       </div>
     </section>
 
-    <!-- MAC CONFIGURATOR -->
-    <section class="section section--mac" id="mac">
+    <!-- BANNERS -->
+    <section class="section section--tight">
+      <div class="container banners">
+        <a href="canje.html" class="banner banner--canje reveal tilt">
+          <div class="banner__text">
+            <span class="badge-solid">PLAN CANJE</span>
+            <h3>¿Tenés un 17 Pro?<br/>Pasate al 18.</h3>
+            <p>Entregá tu iPhone y pagá solo la diferencia.</p>
+            <div class="banner__price">+USD 400 <small>en cuotas</small></div>
+          </div>
+          <div class="banner__art" id="bannerCanje"></div>
+        </a>
+        <a href="navidad.html" class="banner banner--xmas reveal tilt">
+          <div class="banner__text">
+            <span class="tag">Guía de regalos</span>
+            <h3>Este año, Papá Noel trae MacBook.</h3>
+            <p>Pedí antes del 20/12 y llega para el arbolito.</p>
+            <span class="banner__link">Ver regalos →</span>
+          </div>
+          <div class="banner__art" id="bannerXmas"></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- MÁS VENDIDOS -->
+    <section class="section section--tight">
       <div class="container">
-        <div class="section__head">
-          <span class="kicker reveal">MacBook · chip M5</span>
-          <h2 class="section__title reveal">Armá tu MacBook. <span class="grad">Precio al instante.</span></h2>
-          <p class="section__sub reveal">Precios publicados en dólares. Equipos nuevos en caja sellada, con garantía oficial.</p>
+        <div class="section__head section__head--row">
+          <div><span class="kicker reveal">Lo más vendido</span><h2 class="section__title reveal">Los favoritos del club.</h2></div>
+          <a class="btn btn--ghost reveal" href="tienda.html">Ver toda la tienda</a>
         </div>
-        <div class="mac">
-          <div class="mac__stage reveal">
-            <div class="mac__glow"></div>
-            <div class="mac__device" id="macDevice"></div>
-            <div class="mac__badge" id="macBadge">MacBook Air 13"</div>
-          </div>
-          <div class="mac__panel reveal">
-            <div class="mac__step">
-              <span class="mac__label">1. Modelo</span>
-              <div class="seg" id="macModels"></div>
-            </div>
-            <div class="mac__step">
-              <span class="mac__label">2. Configuración</span>
-              <div class="configs" id="macConfigs"></div>
-            </div>
-            <div class="mac__total">
-              <div>
-                <span class="mac__label">Total</span>
-                <div class="mac__price" id="macPrice">USD 0</div>
-                <div class="mac__installments" id="macInstallments"></div>
-              </div>
-              <button class="btn btn--primary magnetic" id="macAdd">Agregar al carrito</button>
-            </div>
-            <ul class="mac__perks">
-              <li>✓ Caja sellada</li><li>✓ Garantía oficial</li><li>✓ Envío asegurado</li>
-            </ul>
-          </div>
-        </div>
+        <div class="products" id="bestSellers"></div>
       </div>
     </section>
 
-    <!-- PLAN CANJE -->
-    <section class="section section--canje" id="canje">
-      <div class="container canje">
-        <div class="canje__copy">
-          <span class="badge-solid reveal">PLAN CANJE</span>
-          <h2 class="section__title reveal">¿Tenés un <span class="grad">17 Pro</span>?<br/>Pasate al 18 pagando solo la diferencia.</h2>
-          <p class="section__sub reveal">Entregás tu iPhone como parte de pago y te llevás el nuevo, sellado y con garantía. La diferencia también la podés pagar en cuotas.</p>
-          <div class="canje__picker reveal">
-            <span class="mac__label">Tu equipo actual</span>
-            <div class="seg" id="canjeFrom">
-              <button class="seg__btn is-active" data-canje="pro">iPhone 17 Pro</button>
-              <button class="seg__btn" data-canje="max">iPhone 17 Pro Max</button>
-              <button class="seg__btn" data-canje="other">Otro modelo</button>
-            </div>
-          </div>
-          <div class="canje__result reveal" id="canjeResult"></div>
-        </div>
-        <div class="canje__visual reveal" aria-hidden="true">
-          <div class="canje__phone canje__phone--old" id="canjeOld"></div>
-          <div class="canje__arrow"><svg viewBox="0 0 120 24"><path d="M2 12h110M100 3l12 9-12 9"/></svg></div>
-          <div class="canje__phone canje__phone--new" id="canjeNew"></div>
-        </div>
+    <!-- CONFIANZA -->
+    <section class="trust">
+      <div class="container trust__grid">
+        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg></div><h3>Caja sellada</h3><p>Equipos originales, sin activar.</p></article>
+        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M9 12.5 11 14.5 15.5 10"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Garantía oficial</h3><p>Y te acompañamos después de la compra.</p></article>
+        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8Zm0 0s2-5 4.5-3.5S15 8 12 8Z"/></svg></div><h3>Regalo con tu iPhone</h3><p>Funda y vidrio templado incluidos.</p></article>
+        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></div><h3>Pagalo en cuotas</h3><p>Tarjeta, transferencia o efectivo.</p></article>
+        <article class="trust__item reveal"><div class="trust__icon"><svg viewBox="0 0 24 24"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div><h3>Envíos a todo el país</h3><p>O retiralo en Córdoba.</p></article>
       </div>
     </section>
 
-    <!-- XMAS -->
-    <section class="section section--xmas" id="navidad">
-      <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+    <!-- ACCESORIOS -->
+    <section class="section">
       <div class="container">
-        <div class="xmas">
-          <div class="xmas__head">
-            <span class="kicker reveal">Guía de regalos 2026</span>
-            <h2 class="xmas__title reveal">Este año,<br/>Papá Noel trae <span class="grad">MacBook.</span></h2>
-            <p class="section__sub reveal">Pedí antes del 20/12 y llega a tiempo para el arbolito, en cualquier punto del país.</p>
-            <div class="countdown reveal" id="countdown" aria-label="Cuenta regresiva a Navidad">
-              <div><span data-cd="d">00</span><small>días</small></div>
-              <div><span data-cd="h">00</span><small>horas</small></div>
-              <div><span data-cd="m">00</span><small>min</small></div>
-              <div><span data-cd="s">00</span><small>seg</small></div>
-            </div>
+        <div class="section__head section__head--row">
+          <div><span class="kicker reveal">Accesorios</span><h2 class="section__title reveal">Completá tu iPhone.</h2><p class="section__sub reveal">Fundas, vidrios templados, carga y audio para cuidarlo desde el primer día.</p></div>
+          <div class="acc-links reveal">
+            <a class="chip-link" href="tienda.html?cat=fundas">Fundas</a><a class="chip-link" href="tienda.html?cat=vidrios">Vidrios</a><a class="chip-link" href="tienda.html?cat=accesorios">Carga y audio</a>
           </div>
-          <div class="gift-guide" id="giftGuide"></div>
         </div>
+        <div class="products" id="accRow"></div>
       </div>
     </section>
 
-    <!-- CUOTAS -->
-    <section class="section" id="cuotas">
-      <div class="container cuotas">
-        <div>
-          <span class="kicker reveal">Financiación</span>
-          <h2 class="section__title reveal">Pagalo en cuotas. <span class="grad">Hacé la cuenta.</span></h2>
-          <p class="section__sub reveal">Simulá cuánto pagarías por mes. Valores de referencia: te confirmamos el plan exacto por mensaje.</p>
-        </div>
-        <div class="calc reveal">
-          <label class="calc__row">
-            <span class="mac__label">Producto</span>
-            <select id="calcProduct" class="select select--full"></select>
-          </label>
-          <div class="calc__row">
-            <span class="mac__label">Cuotas</span>
-            <div class="seg" id="calcPlans">
-              <button class="seg__btn is-active" data-plan="1">1</button>
-              <button class="seg__btn" data-plan="3">3</button>
-              <button class="seg__btn" data-plan="6">6</button>
-              <button class="seg__btn" data-plan="12">12</button>
-            </div>
-          </div>
-          <div class="calc__out">
-            <div><small>Por mes</small><strong id="calcMonthly">—</strong></div>
-            <div><small>Total</small><strong id="calcTotal">—</strong></div>
-          </div>
-          <p class="calc__note" id="calcNote"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- EMPRESAS -->
-    <section class="section section--biz" id="empresas">
-      <div class="container biz">
-        <div class="biz__copy">
-          <span class="kicker reveal">One Club Empresas</span>
-          <h2 class="section__title reveal">Regalos empresariales y <span class="grad">merch con tu marca.</span></h2>
-          <p class="section__sub reveal">Equipá a tu equipo o sorprendé a tus clientes. Tecnología, fundas grabadas, kits de bienvenida y merch personalizado, con facturación y entregas coordinadas.</p>
-          <ul class="biz__list">
-            <li class="reveal"><span>01</span> Kits de bienvenida con tu logo</li>
-            <li class="reveal"><span>02</span> Fundas y accesorios personalizados</li>
-            <li class="reveal"><span>03</span> Equipos para tu equipo de trabajo</li>
-            <li class="reveal"><span>04</span> Regalos de fin de año para clientes</li>
-          </ul>
-        </div>
-        <form class="form reveal" id="bizForm" novalidate>
-          <h3>Pedí tu presupuesto</h3>
-          <div class="form__grid">
-            <label class="field"><span>Nombre</span><input name="nombre" required placeholder="Tu nombre" /></label>
-            <label class="field"><span>Empresa</span><input name="empresa" required placeholder="Nombre de la empresa" /></label>
-            <label class="field"><span>Email</span><input type="email" name="email" required placeholder="vos@empresa.com" /></label>
-            <label class="field"><span>Cantidad</span><input type="number" min="1" name="cantidad" placeholder="Ej: 50" /></label>
-            <label class="field field--full"><span>¿Qué necesitás?</span><textarea name="mensaje" rows="3" placeholder="Contanos la idea: productos, fecha, presupuesto…"></textarea></label>
-          </div>
-          <button class="btn btn--primary btn--block magnetic" type="submit">Enviar consulta</button>
-          <p class="form__ok" id="bizOk" hidden>¡Listo! Recibimos tu consulta. Te respondemos dentro de las 24 h hábiles.</p>
-        </form>
-      </div>
-    </section>
-
-    <!-- HOW -->
-    <section class="section" id="como-comprar">
+    <!-- EMPRESAS + CTA -->
+    <section class="section section--tight">
       <div class="container">
-        <div class="section__head">
-          <span class="kicker reveal">Cómo comprar</span>
-          <h2 class="section__title reveal">Tres pasos y lo tenés en la mano.</h2>
-        </div>
-        <ol class="steps">
-          <li class="step reveal"><span class="step__n">1</span><h3>Elegí</h3><p>Armá tu carrito en la web o escribinos por Instagram con lo que buscás.</p></li>
-          <li class="step reveal"><span class="step__n">2</span><h3>Pagá como quieras</h3><p>Transferencia, efectivo, USD o tarjeta en cuotas. Te confirmamos stock al instante.</p></li>
-          <li class="step reveal"><span class="step__n">3</span><h3>Recibilo</h3><p>Retiralo en Córdoba o te lo enviamos asegurado a cualquier punto del país.</p></li>
-        </ol>
+        <a href="empresas.html" class="biz-strip reveal">
+          <div><span class="kicker">One Club Empresas</span><h3>Regalos empresariales y merch con tu marca.</h3></div>
+          <span class="btn btn--primary">Pedir presupuesto →</span>
+        </a>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="section" id="faq">
-      <div class="container faq">
-        <div>
-          <span class="kicker reveal">Ayuda</span>
-          <h2 class="section__title reveal">Preguntas frecuentes</h2>
-          <p class="section__sub reveal">¿No encontrás tu respuesta? <a class="link" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Escribinos por Instagram</a>.</p>
-        </div>
-        <div class="faq__list" id="faqList">
-          <details class="faq__item reveal" open>
-            <summary>¿Los equipos son nuevos y originales?</summary>
-            <p>Sí. Todos los equipos son nuevos, originales y vienen en caja sellada, sin activar. Podés verificar el número de serie al recibirlo.</p>
-          </details>
-          <details class="faq__item reveal">
-            <summary>¿Qué garantía tienen?</summary>
-            <p>Garantía oficial del fabricante, válida en servicios técnicos autorizados. Además te acompañamos en cualquier consulta postventa.</p>
-          </details>
-          <details class="faq__item reveal">
-            <summary>¿Cómo funciona el Plan Canje?</summary>
-            <p>Nos mandás fotos y datos de tu equipo por mensaje, te lo cotizamos y lo tomamos como parte de pago. Vos pagás solo la diferencia, también en cuotas.</p>
-          </details>
-          <details class="faq__item reveal">
-            <summary>¿Hacen envíos? ¿Cuánto tardan?</summary>
-            <p>Enviamos a todo el país con seguro. En Córdoba capital podés retirar o recibir en el día; al resto del país llega en 24 a 72 h hábiles según la zona.</p>
-          </details>
-          <details class="faq__item reveal">
-            <summary>¿Qué medios de pago aceptan?</summary>
-            <p>Transferencia, efectivo en pesos o dólares, y tarjeta de crédito en cuotas. Los precios están publicados en USD y se pueden abonar en pesos a la cotización del día.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
     <section class="cta">
       <div class="container cta__inner reveal">
-        <svg class="cta__ring" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="12" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/>
-        </svg>
+        <svg class="cta__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="12" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/></svg>
         <h2>Sumate al club.</h2>
         <p>Promos, lanzamientos y stock nuevo, primero en Instagram.</p>
         <div class="cta__actions">
@@ -431,156 +152,11 @@
         </div>
       </div>
     </section>
+
   </main>
-
-  <footer class="footer">
-    <div class="container footer__grid">
-      <div class="footer__brand">
-        <a href="#inicio" class="brand">
-          <svg class="brand__logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="27" fill="none" stroke="url(#lg)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>
-          <span class="brand__name">One Club</span>
-        </a>
-        <p>Tecnología de primera en Córdoba 🇦🇷<br/>Regalos empresariales y merch personalizado.<br/>Envíos a todo el país.</p>
-      </div>
-      <div>
-        <h4>Tienda</h4>
-        <a href="#tienda" data-filter="iphone">iPhone</a>
-        <a href="#mac">MacBook</a>
-        <a href="#tienda" data-filter="fundas">Fundas</a>
-        <a href="#tienda" data-filter="accesorios">Accesorios</a>
-      </div>
-      <div>
-        <h4>One Club</h4>
-        <a href="#canje">Plan Canje</a>
-        <a href="#empresas">Empresas</a>
-        <a href="#cuotas">Cuotas</a>
-        <a href="#faq">Ayuda</a>
-      </div>
-      <div>
-        <h4>Contacto</h4>
-        <a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a>
-        <a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mensaje directo</a>
-        <span>Córdoba, Argentina</span>
-      </div>
-    </div>
-    <div class="container footer__bottom">
-      <span>© <span id="year"></span> One Club. Todos los derechos reservados.</span>
-      <span class="footer__note">iPhone, MacBook y demás nombres de productos son marcas de sus respectivos dueños. One Club es un revendedor independiente. Precios en USD de referencia, sujetos a stock.</span>
-    </div>
-  </footer>
-
-  <!-- Search overlay -->
-  <div class="search-overlay" id="searchOverlay" hidden>
-    <div class="search-overlay__box">
-      <label class="search search--big">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="globalSearch" placeholder="¿Qué estás buscando?" autocomplete="off" />
-        <kbd>Esc</kbd>
-      </label>
-      <div class="search-overlay__results" id="globalResults"></div>
-    </div>
-  </div>
-
-  <!-- Product modal -->
-  <div class="modal" id="productModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__panel">
-      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
-      <div class="pm">
-        <div class="pm__art" id="pmArt"></div>
-        <div class="pm__info">
-          <span class="tag" id="pmTag"></span>
-          <h3 id="pmTitle"></h3>
-          <p class="pm__desc" id="pmDesc"></p>
-          <div class="pm__opts" id="pmOpts"></div>
-          <div class="pm__price"><strong id="pmPrice"></strong><small id="pmInst"></small></div>
-          <div class="pm__actions">
-            <div class="qty"><button data-qty="-1" aria-label="Menos">−</button><span id="pmQty">1</span><button data-qty="1" aria-label="Más">+</button></div>
-            <button class="btn btn--primary btn--grow" id="pmAdd">Agregar al carrito</button>
-          </div>
-          <ul class="pm__perks" id="pmPerks"></ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cart drawer -->
-  <aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Carrito">
-    <div class="drawer__backdrop" data-close-cart></div>
-    <div class="drawer__panel">
-      <div class="drawer__head">
-        <h3>Tu carrito</h3>
-        <button class="modal__close" data-close-cart aria-label="Cerrar carrito">✕</button>
-      </div>
-      <div class="drawer__ship" id="shipBar"></div>
-      <div class="drawer__items" id="cartItems"></div>
-      <div class="drawer__foot">
-        <div class="drawer__row"><span>Subtotal</span><strong id="cartSubtotal">USD 0</strong></div>
-        <div class="drawer__row drawer__row--muted"><span>En pesos (ref.)</span><span id="cartArs">—</span></div>
-        <button class="btn btn--primary btn--block" id="checkoutBtn">Finalizar compra</button>
-        <button class="btn btn--text btn--block" data-close-cart>Seguir comprando</button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Checkout modal -->
-  <div class="modal" id="checkoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="coTitle">
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__panel modal__panel--narrow">
-      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
-      <div class="checkout" id="checkoutBody">
-        <ol class="checkout__steps"><li class="is-active">Datos</li><li>Entrega y pago</li><li>Confirmación</li></ol>
-        <form id="checkoutForm" novalidate>
-          <div class="co-step is-active" data-step="1">
-            <h3 id="coTitle">¿A quién se lo enviamos?</h3>
-            <div class="form__grid">
-              <label class="field field--full"><span>Nombre y apellido</span><input name="nombre" required autocomplete="name" /></label>
-              <label class="field"><span>Teléfono</span><input name="tel" required autocomplete="tel" inputmode="tel" /></label>
-              <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
-            </div>
-            <button type="button" class="btn btn--primary btn--block" data-next>Continuar</button>
-          </div>
-          <div class="co-step" data-step="2">
-            <h3>Entrega y pago</h3>
-            <div class="radio-cards">
-              <label class="radio-card"><input type="radio" name="entrega" value="Retiro en Córdoba" checked /><span><strong>Retiro en Córdoba</strong><small>Sin cargo · coordinamos horario</small></span></label>
-              <label class="radio-card"><input type="radio" name="entrega" value="Envío a domicilio" /><span><strong>Envío a domicilio</strong><small>Asegurado, a todo el país</small></span></label>
-            </div>
-            <label class="field field--full co-address" hidden><span>Dirección, ciudad y provincia</span><input name="direccion" autocomplete="street-address" /></label>
-            <div class="radio-cards radio-cards--3">
-              <label class="radio-card"><input type="radio" name="pago" value="Transferencia" checked /><span><strong>Transferencia</strong><small>Pesos o USD</small></span></label>
-              <label class="radio-card"><input type="radio" name="pago" value="Efectivo" /><span><strong>Efectivo</strong><small>ARS o USD</small></span></label>
-              <label class="radio-card"><input type="radio" name="pago" value="Tarjeta en cuotas" /><span><strong>Tarjeta</strong><small>En cuotas</small></span></label>
-            </div>
-            <div class="co-actions">
-              <button type="button" class="btn btn--ghost" data-prev>Volver</button>
-              <button type="submit" class="btn btn--primary btn--grow">Confirmar pedido</button>
-            </div>
-          </div>
-        </form>
-        <div class="co-step co-done" data-step="3">
-          <svg class="co-done__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#hg)" stroke-width="8" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/><path d="m34 51 11 11 22-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h3>¡Pedido armado!</h3>
-          <p>Mandanos el resumen y te confirmamos stock, total y forma de pago en minutos.</p>
-          <pre class="co-summary" id="coSummary"></pre>
-          <div class="co-actions co-actions--col">
-            <a class="btn btn--primary btn--block" id="coWhatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-            <button class="btn btn--ghost btn--block" id="coInstagram">Copiar y abrir Instagram</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
-
-  <a class="fab" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener" aria-label="Escribinos por Instagram">
-    <svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.6 9 8.2 0 4.6-4 8.2-9 8.2-1 0-2-.1-2.9-.4L4 20.5l1.2-3.8C3.8 15.3 3 13.4 3 11.2 3 6.6 7 3 12 3Z"/></svg>
-    <span>¿Consultas?</span>
-  </a>
-
+  <div id="oc-footer"></div>
   <script src="js/art.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/pages/home.js"></script>
 </body>
 </html>

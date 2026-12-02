@@ -1,0 +1,34 @@
+# Actualiza data/dolar.json todos los días a las 8:00 de Argentina (11:00 UTC).
+# También se puede correr a mano desde la pestaña Actions o desde el panel del vendedor.
+name: Actualizar dólar
+
+on:
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dolar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar dolarapi.com
+        run: |
+          set -e
+          curl -fsSL --retry 3 https://dolarapi.com/v1/dolares -o /tmp/dolares.json
+          jq --arg now "$(TZ=America/Argentina/Cordoba date -Iseconds)" '
+            (map({key: .casa, value: {compra, venta}}) | from_entries) as $d
+            | { actualizado: $now, fuente: "dolarapi.com" }
+              + { blue: $d.blue, oficial: $d.oficial, bolsa: $d.bolsa, tarjeta: $d.tarjeta }
+          ' /tmp/dolares.json > data/dolar.json
+          cat data/dolar.json
+      - name: Guardar si cambió
+        run: |
+          git config user.name "one-club-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dolar.json
+          git diff --cached --quiet || git commit -m "Dólar del día $(TZ=America/Argentina/Cordoba date +%d/%m/%Y)"
+          git push

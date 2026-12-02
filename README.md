@@ -1,47 +1,64 @@
-# One Club · Tienda online (demo)
+# One Club · Tienda online
 
-Sitio e-commerce para **One Club** ([@oneclubtech](https://www.instagram.com/oneclubtech/)) — tecnología de primera en Córdoba, Argentina.
+Tienda online de **One Club** ([@oneclubtech](https://www.instagram.com/oneclubtech/)): iPhone, MacBook y accesorios en Córdoba, con envíos a todo el país.
 
-Sitio estático (HTML + CSS + JavaScript, sin dependencias ni build). Se abre con doble clic en `index.html` o se publica tal cual en GitHub Pages, Netlify o cualquier hosting.
+Sitio estático (HTML, CSS y JavaScript, sin dependencias). Se publica gratis con GitHub Pages.
 
-## Qué incluye
+## Páginas
 
-- **Hero animado** con dispositivo 3D que sigue al mouse, anillo de marca girando y contadores.
-- **Catálogo** de iPhone, MacBook, fundas, vidrios templados y accesorios, con filtros, búsqueda, orden y favoritos.
-- **Ficha de producto** con capacidad, color (la ilustración cambia de color), cantidad y precio en vivo.
-- **Configurador de MacBook** con los precios publicados en las historias (Air 13"/15", Pro 14"/16", chip M5).
-- **Plan Canje** interactivo: 17 Pro → 18 Pro +USD 400, 17 Pro Max → 18 Pro Max +USD 500, y cotización por DM.
-- **Campaña de Navidad** "Este año, Papá Noel trae MacBook": guía de regalos, cuenta regresiva y nieve animada.
-- **USD / ARS**: cambia todos los precios a pesos con una cotización de referencia.
-- **Simulador de cuotas**, formulario de **regalos empresariales**, pasos de compra y preguntas frecuentes.
-- **Carrito** persistente con barra de envío gratis y **checkout en 3 pasos** que arma el pedido y lo manda por WhatsApp o Instagram.
-- Responsive (celular, tablet, escritorio), accesible con teclado y respeta "reducir movimiento".
-
-## Cómo editar
-
-Todo el catálogo y la configuración están en **`js/data.js`**:
-
-| Qué | Dónde |
+| Página | Archivo |
 | --- | --- |
-| Cotización del dólar | `CONFIG.arsRate` |
-| Número de WhatsApp | `CONFIG.whatsapp` (ej. `"5493510000000"`) |
-| Monto para envío gratis | `CONFIG.freeShippingUSD` |
-| Recargo por cuotas | `CONFIG.plans` |
-| Precios de MacBook | `MACS` |
-| Productos, colores, capacidades | `PRODUCTS` |
-| Guía de regalos | `GIFTS` |
+| Inicio: vidriera de productos, comparador de iPhone, destacados | `index.html` |
+| Tienda con filtros (`tienda.html?cat=iphone`, `mac`, `fundas`, `vidrios`, `accesorios`) | `tienda.html` |
+| Ficha de producto (`producto.html?id=ip18p`) | `producto.html` |
+| Configurador de MacBook | `mac.html` |
+| Plan Canje | `canje.html` |
+| Guía de regalos de Navidad | `navidad.html` |
+| Regalos empresariales | `empresas.html` |
+| Cómo comprar, cuotas, envíos y preguntas | `ayuda.html` |
+| **Panel del vendedor** | `admin.html` |
 
-> Los precios de MacBook y del Plan Canje son los publicados por One Club. Los de iPhone y accesorios son valores de referencia para la demo y hay que reemplazarlos por los reales.
+## Panel del vendedor (`admin.html`)
 
-## Estructura
+Desde el panel se puede, sin tocar código:
+
+- Cargar productos nuevos, editarlos, duplicarlos o eliminarlos (nombre, precio, etiqueta, descripción, capacidades con su precio extra, colores, características y foto).
+- Cambiar precios directo en la tabla y marcar productos sin stock.
+- Subir o bajar precios en masa por categoría (ej. +5% a todos los iPhone).
+- Elegir qué dólar usar para mostrar precios en pesos (blue, oficial, MEP, tarjeta o manual) y sumarle un ajuste %.
+- Cambiar WhatsApp, Instagram, envío gratis y planes de cuotas.
+
+**Cómo se guarda:** los cambios quedan como borrador en el navegador y se pueden ver con **Vista previa** antes de que los vean los clientes. Al tocar **Publicar en la web**, el panel guarda `data/catalog.json` en este repositorio y la web se actualiza sola en 1 o 2 minutos.
+
+Para publicar, el panel necesita una llave de GitHub (se configura una sola vez en la pestaña *Conexión*, con permisos *Contents* y *Actions* de lectura y escritura sobre este repositorio). La llave queda guardada solo en el navegador de quien la carga. Sin llave se puede descargar la copia `.json` y subirla a mano.
+
+> El panel es una página pública sin usuario y contraseña: cualquiera que entre puede jugar con un borrador en su propio navegador, pero **solo quien tiene la llave puede publicar cambios**.
+
+## Dólar automático
+
+`.github/workflows/dolar.yml` corre todos los días a las **8:00 de Argentina**, consulta [dolarapi.com](https://dolarapi.com) y actualiza `data/dolar.json`. La web toma de ahí la cotización elegida en el panel. Si un día la tarea no corre, la web intenta consultar la cotización en vivo. También se puede forzar desde el panel (*Dólar → Actualizar ahora*) o desde la pestaña *Actions* de GitHub.
+
+## Datos
+
+- `data/catalog.json`: productos, ajustes y guía de regalos (lo edita el panel).
+- `data/dolar.json`: cotizaciones del día (lo actualiza la tarea automática).
+
+Los precios de MacBook y del Plan Canje son los publicados por One Club. Los de iPhone y accesorios son de referencia y se reemplazan desde el panel.
+
+## Estructura del código
 
 ```
-index.html      página
-css/styles.css  estilos y animaciones
-js/art.js       ilustraciones de producto en SVG (originales)
-js/data.js      catálogo y configuración
-js/app.js       lógica: tienda, carrito, checkout, configurador
-assets/logo.svg logo
+css/styles.css     estilos de la tienda
+css/admin.css      estilos del panel
+js/art.js          ilustraciones de producto en SVG (originales, sin logos de marcas)
+js/store.js        núcleo: datos, moneda, carrito, checkout, header y footer
+js/pages/*.js      lógica de cada página
+js/admin.js        panel del vendedor
+tools/             plantillas para regenerar las páginas (python3 tools/build_pages.py)
 ```
 
-Las ilustraciones son vectoriales y originales: no usan logos ni fotos de marcas. Para producción se pueden reemplazar por fotos reales de los productos.
+## Publicar con GitHub Pages
+
+1. *Settings → General*: el repositorio tiene que ser público (o tener un plan pago de GitHub).
+2. *Settings → Pages*: *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
+3. La web queda en `https://<usuario>.github.io/OneClubTech/`.
