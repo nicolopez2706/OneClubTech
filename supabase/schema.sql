@@ -110,6 +110,8 @@ alter table public.orders   enable row level security;
 
 drop policy if exists "perfil propio o admin: ver"    on public.profiles;
 drop policy if exists "perfil propio o admin: editar" on public.profiles;
+drop policy if exists "perfil propio: crear"          on public.profiles;
+create policy "perfil propio: crear" on public.profiles for insert with check (id = auth.uid());
 create policy "perfil propio o admin: ver"    on public.profiles for select using (id = auth.uid() or public.is_admin());
 create policy "perfil propio o admin: editar" on public.profiles for update using (id = auth.uid() or public.is_admin()) with check (id = auth.uid() or public.is_admin());
 

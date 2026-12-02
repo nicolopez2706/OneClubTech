@@ -59,17 +59,40 @@
 
   /* ---------- carga ---------- */
   /* ---------- ingreso (con base de datos) ---------- */
+  // Explica por qué una cuenta con sesión no puede entrar y cómo habilitarla.
+  function notAdminHelp(email) {
+    const sql = "insert into public.admins (user_id)\nselect id from auth.users where lower(email) = lower('" + email + "')\non conflict do nothing;";
+    return `<div class="adm-login__help">
+      <p>Entraste como <b>${esc(email)}</b>, pero esa cuenta todavía no figura como vendedor.</p>
+      ${DB.adminError ? `<p class="adm-login__err">La base respondió: ${esc(DB.adminError)}</p>` : ""}
+      <p>En Supabase abrí <b>SQL Editor</b>, pegá esto y tocá <b>Run</b>. Abajo tiene que decir <b>1 row</b>; si dice 0, ese mail no coincide con el de la cuenta:</p>
+      <pre>${esc(sql)}</pre>
+      <div class="adm-row"><button type="button" class="btn btn--primary btn--sm" data-retry>Ya lo corrí, probar de nuevo</button><button type="button" class="btn btn--text btn--sm" data-other>Entrar con otra cuenta</button></div>
+    </div>`;
+  }
   function requireLogin() {
     return new Promise((resolve) => {
       const box = $("#admLogin"), form = $("#admLoginForm"), err = $("#admLoginErr");
       box.hidden = false; document.body.classList.add("is-locked");
-      setTimeout(() => form.elements.email.focus(), 50);
+      const help = document.createElement("div"); form.appendChild(help);
+      const showHelp = (email) => { help.innerHTML = notAdminHelp(email); $$(".field, [type=submit], a.btn", form).forEach((el) => (el.style.display = "none")); };
+      help.addEventListener("click", async (e) => {
+        const retry = e.target.closest("[data-retry]");
+        if (retry) {
+          retry.textContent = "Revisando…";
+          if (await DB.admin.isAdmin()) { box.hidden = true; document.body.classList.remove("is-locked"); resolve(); }
+          else showHelp(DB.user ? DB.user.email : "");
+        }
+        if (e.target.closest("[data-other]")) await DB.admin.signOut();
+      });
+      if (DB.user) showHelp(DB.user.email);
+      else setTimeout(() => form.elements.email.focus(), 50);
       form.addEventListener("submit", async (e) => {
         e.preventDefault(); err.textContent = "";
         const btn = $('[type="submit"]', form); btn.disabled = true; btn.textContent = "Ingresando…";
         try {
           const ok = await DB.admin.signIn(form.elements.email.value, form.elements.password.value);
-          if (!ok) { await DB.admin.signOut(); throw new Error("Esta cuenta no está habilitada como vendedor. Pedile al dueño que la habilite."); }
+          if (!ok) { showHelp(form.elements.email.value.trim()); btn.disabled = false; btn.textContent = "Ingresar"; return; }
           box.hidden = true; document.body.classList.remove("is-locked"); resolve();
         } catch (ex) { err.textContent = ex.message; }
         btn.disabled = false; btn.textContent = "Ingresar";

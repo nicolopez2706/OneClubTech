@@ -148,7 +148,14 @@
   });
   async function loadProfile(session) {
     if (!session) { DB.user = null; return; }
-    const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+    let { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+    if (!data && !error) {
+      // Cuenta creada antes de que existieran las tablas: se crea el perfil con los datos del registro.
+      const m = session.user.user_metadata || {};
+      const row = { id: session.user.id, email: session.user.email, nombre: m.nombre || "", apellido: m.apellido || "", dni: m.dni || null, telefono: m.telefono || null, ciudad: m.ciudad || null, acepta_promos: !!m.acepta_promos };
+      const r = await sb.from("profiles").insert(row).select().maybeSingle();
+      data = r.data || row;
+    }
     DB.user = { ...(data || {}), id: session.user.id, email: session.user.email };
   }
   const here = (page) => new URL(page, location.href).href.split("#")[0];
@@ -235,7 +242,13 @@
     },
     admin: {
       async signIn(email, password) { unwrap(await sb.auth.signInWithPassword({ email: email.trim(), password })); return supaApi.admin.isAdmin(); },
-      async isAdmin() { const { data } = await sb.auth.getSession(); if (!data.session) return false; const r = await sb.rpc("is_admin"); return !r.error && r.data === true; },
+      async isAdmin() {
+        DB.adminError = "";
+        const { data } = await sb.auth.getSession(); if (!data.session) return false;
+        const r = await sb.rpc("is_admin");
+        if (r.error) { DB.adminError = r.error.message || String(r.error); console.error("is_admin", r.error); return false; }
+        return r.data === true;
+      },
       async signOut() { await sb.auth.signOut(); DB.user = null; emit(); },
     },
     storage: {

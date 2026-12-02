@@ -15,16 +15,17 @@ Supabase es gratis para este tamaño de tienda (hasta 50.000 usuarios por mes y 
 2. **Crear las tablas.** En el menú de la izquierda entrá a **SQL Editor → New query**, pegá todo el contenido de [`schema.sql`](schema.sql) y tocá **Run**. Tiene que decir *Success*.
 3. **Avisarle a Supabase dónde está la web.** En **Authentication → URL Configuration**:
    - *Site URL*: la dirección de la web (por ejemplo `https://nicolopez2706.github.io/OneClubTech/`).
-   - *Redirect URLs*: agregá `https://nicolopez2706.github.io/OneClubTech/cuenta.html`.
+   - *Redirect URLs*: agregá `https://nicolopez2706.github.io/OneClubTech/**` (con los dos asteriscos). Sin esto, el enlace del mail de confirmación no vuelve a la web.
 4. **Copiar las dos claves públicas.** En **Project Settings → API** copiá *Project URL* y la clave **anon public**. Pegalas en [`js/config.js`](../js/config.js) (o mandáselas a Claude y lo hace). La clave `service_role` **no** se pega nunca en la web.
 5. **Crear tu usuario de vendedor.** Entrá a la web, andá a *Mi cuenta → Crear cuenta*, registrate y confirmá el mail. Después, en **SQL Editor**, corré esto con tu mail:
 
    ```sql
    insert into public.admins (user_id)
-   select id from auth.users where email = 'TU_MAIL@ejemplo.com';
+   select id from auth.users where lower(email) = lower('TU_MAIL@ejemplo.com')
+   on conflict do nothing;
    ```
 
-   Repetilo con el mail de cada persona que tenga que entrar al panel.
+   Abajo tiene que decir **1 row**. Si dice *Success. No rows returned*, el mail no coincide con el de la cuenta (revisá en **Authentication → Users**). Repetilo con el mail de cada persona que tenga que entrar al panel.
 6. **Subir el catálogo a la base.** Entrá a `admin.html`, ingresá con tu mail y contraseña, cambiá cualquier cosa (por ejemplo un precio y volvelo a dejar igual) y tocá **Publicar en la web**. Desde ahí la tienda lee el catálogo de la base.
 
 ## Recomendado antes de lanzar

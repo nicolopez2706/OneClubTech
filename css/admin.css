@@ -171,7 +171,7 @@
 /* PDF (imprimir) */
 
 /* ───────── v4: ingreso, base de datos y clientes ───────── */
-.adm-login { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 16px; background: radial-gradient(600px 400px at 50% 0%, rgba(255, 74, 28, 0.18), transparent 70%), var(--bg); }
+.adm-login { position: fixed; inset: 0; z-index: 400; overflow-y: auto; display: grid; place-items: center; padding: 16px; background: radial-gradient(600px 400px at 50% 0%, rgba(255, 74, 28, 0.18), transparent 70%), var(--bg); }
 .adm-login[hidden] { display: none; }
 .adm-login__card { width: min(420px, 100%); display: grid; gap: 14px; padding: 32px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
 .adm-login__card h1 { font-family: var(--font-display); font-size: 28px; letter-spacing: -0.02em; margin: 0; }
@@ -229,3 +229,7 @@
   .report th { color: #666; font-weight: 600; }
 }
 .crm-table td b, .crm-table td:nth-child(3) { white-space: nowrap; }
+.adm-login__help { display: grid; gap: 12px; font-size: 14px; }
+.adm-login__help p { margin: 0; color: var(--muted); }
+.adm-login__help b { color: var(--text); }
+.adm-login__help pre { margin: 0; padding: 12px; border-radius: 10px; background: #0e0e0e; border: 1px solid var(--line-2); font-size: 12.5px; white-space: pre-wrap; word-break: break-all; user-select: all; }
