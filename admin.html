@@ -14,6 +14,19 @@
   <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body class="adm">
+  <!-- Ingreso del vendedor (solo con base de datos conectada) -->
+  <div class="adm-login" id="admLogin" hidden>
+    <form class="adm-login__card" id="admLoginForm" novalidate>
+      <svg class="adm-login__logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#lgL)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>
+      <h1>Panel del vendedor</h1>
+      <p class="adm-muted">Ingresá con tu cuenta de One Club. Solo las cuentas habilitadas como vendedor pueden entrar.</p>
+      <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+      <label class="field"><span>Contraseña</span><input name="password" type="password" required autocomplete="current-password" /></label>
+      <p class="adm-login__err" id="admLoginErr" role="alert"></p>
+      <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+      <a class="btn btn--text btn--block" href="cuenta.html">Me olvidé la contraseña</a>
+    </form>
+  </div>
   <header class="adm-top">
     <a href="index.html" class="brand" aria-label="Ir a la tienda">
       <svg class="brand__logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#lgA)" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>
@@ -30,10 +43,11 @@
     <nav class="adm-nav" id="tabs" role="tablist">
       <button class="adm-tab is-active" data-tab="productos"><span>📦</span>Productos</button>
       <button class="adm-tab" data-tab="ventas"><span>▤</span>Ventas</button>
+      <button class="adm-tab" data-tab="clientes"><span>☺</span>Clientes</button>
       <button class="adm-tab" data-tab="precios"><span>％</span>Precios en masa</button>
       <button class="adm-tab" data-tab="dolar"><span>$</span>Dólar</button>
       <button class="adm-tab" data-tab="ajustes"><span>⚙</span>Ajustes</button>
-      <button class="adm-tab" data-tab="github"><span>☁</span>Conexión</button>
+      <button class="adm-tab" data-tab="github"><span>☁</span>Cuenta y conexión</button>
       <div class="adm-nav__foot">
         <button class="btn btn--text btn--sm" id="exportBtn">Descargar copia (.json)</button>
         <label class="btn btn--text btn--sm adm-file">Importar copia<input type="file" id="importFile" accept="application/json,.json" /></label>
@@ -107,11 +121,44 @@
         <div class="adm-card adm-mt">
           <div class="chart-card__head"><h3>Detalle de ventas</h3><span class="adm-muted" id="vCount"></span></div>
           <div class="adm-table-wrap adm-table-wrap--flat">
-            <table class="adm-table"><thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody id="vRows"></tbody></table>
+            <table class="adm-table"><thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="vRows"></tbody></table>
           </div>
           <button class="btn btn--text btn--sm" id="vMore" hidden>Ver más</button>
         </div>
-        <p class="adm-hint">Las ventas se guardan en este navegador. Descargá el Excel una vez por mes como respaldo.</p>
+        <p class="adm-hint" id="vHint">Las ventas se guardan en este navegador. Descargá el Excel una vez por mes como respaldo.</p>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="adm-panel" data-panel="clientes">
+        <div class="adm-head">
+          <div><h1>Clientes</h1><p>Todos los que compraron o se registraron, con lo que compraron y cuándo. Filtrá para escribirles.</p></div>
+          <div class="adm-row"><button class="btn btn--ghost btn--sm" id="cXlsx">Descargar Excel</button><button class="btn btn--ghost btn--sm" id="cCopy">Copiar mails</button></div>
+        </div>
+        <div class="seg crm-presets" id="cPresets">
+          <button class="seg__btn is-active" data-preset="todos">Todos</button>
+          <button class="seg__btn" data-preset="canje">Candidatos a Plan Canje<small>iPhone hace +12 meses</small></button>
+          <button class="seg__btn" data-preset="frecuentes">Frecuentes<small>3 compras o más</small></button>
+          <button class="seg__btn" data-preset="dormidos">Hace mucho que no compran<small>+6 meses</small></button>
+          <button class="seg__btn" data-preset="nuevos">Nuevos<small>últimos 30 días</small></button>
+          <button class="seg__btn" data-preset="sincompra">Registrados sin compra</button>
+        </div>
+        <div class="adm-filters">
+          <label class="adm-f adm-f--grow"><span>Buscar</span><input class="adm-input" id="cSearch" placeholder="Nombre, mail, teléfono o DNI" /></label>
+          <label class="adm-f"><span>Compró</span><select class="adm-input" id="cBought"></select></label>
+          <label class="adm-f"><span>Última compra</span><select class="adm-input" id="cAgo"><option value="">Cuando sea</option><option value="-1">Último mes</option><option value="6">Hace +6 meses</option><option value="12">Hace +12 meses</option><option value="18">Hace +18 meses</option><option value="24">Hace +24 meses</option></select></label>
+          <label class="adm-check adm-f--check"><input type="checkbox" id="cPromo" /> Solo los que aceptan promos</label>
+        </div>
+        <div class="kpis kpis--3" id="cKpis"></div>
+        <div class="adm-card adm-mt">
+          <div class="crm-msg">
+            <label class="field"><span>Mensaje para WhatsApp <small>({nombre} y {producto} se completan solos)</small></span><textarea id="cMsg" rows="2"></textarea></label>
+          </div>
+          <div class="adm-table-wrap adm-table-wrap--flat">
+            <table class="adm-table crm-table"><thead><tr><th>Cliente</th><th>Contacto</th><th>Compras</th><th>Total</th><th>Última compra</th><th></th></tr></thead><tbody id="cRows"></tbody></table>
+          </div>
+          <button class="btn btn--text btn--sm" id="cMore" hidden>Ver más</button>
+        </div>
+        <p class="adm-hint">Solo escribí con promos a quienes marcaron que aceptan recibirlas (columna ✉). Es lo que pide la ley de datos personales.</p>
       </section>
 
       <!-- PRECIOS EN MASA -->
@@ -173,7 +220,10 @@
 
       <!-- GITHUB -->
       <section class="adm-panel" data-panel="github">
-        <div class="adm-head"><div><h1>Conexión para publicar</h1><p>La web vive en GitHub. Para que el botón <b>Publicar</b> funcione, el panel necesita una llave de acceso.</p></div></div>
+        <div class="adm-head"><div><h1>Cuenta y conexión</h1><p>Con qué cuenta estás y dónde se guardan los datos.</p></div></div>
+        <div class="adm-card adm-db" id="dbCard"></div>
+        <h2 class="adm-h2" id="ghTitle">Conexión con GitHub</h2>
+        <p class="adm-muted" id="ghSub">La web vive en GitHub. Para que el botón <b>Publicar</b> funcione, el panel necesita una llave de acceso.</p>
         <div class="adm-grid2">
           <div class="adm-card adm-form">
             <label class="field"><span>Usuario u organización</span><input id="gOwner" /></label>
@@ -256,7 +306,11 @@
         <div class="form__grid">
           <label class="field"><span>Fecha</span><input type="date" id="sDate" required /></label>
           <label class="field"><span>Código de pedido (opcional)</span><input id="sCode" placeholder="OC-…" /></label>
-          <label class="field field--full"><span>Cliente</span><input id="sClient" placeholder="Nombre del cliente" /></label>
+          <label class="field field--full"><span>Cliente</span><input id="sClient" placeholder="Nombre y apellido" /></label>
+          <label class="field"><span>Celular</span><input id="sTel" inputmode="tel" placeholder="351 555-1234" /></label>
+          <label class="field"><span>Email</span><input id="sEmail" type="email" placeholder="opcional" /></label>
+          <label class="field"><span>Canal</span><select class="select select--full" id="sCanal"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="local">En persona</option><option value="web">Web</option><option value="otro">Otro</option></select></label>
+          <label class="adm-check"><input type="checkbox" id="sPromos" /> Acepta recibir promos</label>
         </div>
         <div class="adm-sub">
           <div class="adm-sub__head"><h3>Productos</h3><button type="button" class="btn btn--text btn--sm" id="sAddItem">+ Agregar producto</button></div>
@@ -285,12 +339,21 @@
     </div>
   </div>
 
+  <!-- Ficha de cliente -->
+  <div class="modal" id="custModal" hidden role="dialog" aria-modal="true" aria-labelledby="custName">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow adm-sale" id="custBody"></div>
+  </div>
+
   <!-- Reporte imprimible (PDF) -->
   <div id="report" class="report" aria-hidden="true"></div>
 
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <script src="js/config.js"></script>
+  <script src="js/backend.js"></script>
   <script src="js/art.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/admin-ventas.js"></script>
+  <script src="js/admin-clientes.js"></script>
 </body>
 </html>

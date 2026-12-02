@@ -1,7 +1,7 @@
 /* One Club · ventas y reportes del panel
- * Las ventas se guardan en este navegador (localStorage "oc_sales2").
- * Se cargan a mano o pegando el pedido que llega por WhatsApp desde el checkout. */
-window.addEventListener("adm:ready", () => {
+ * Los pedidos vienen de la base de datos (o del navegador en modo demo, ver js/backend.js).
+ * Los de la web entran solos; los de WhatsApp, Instagram o en persona se cargan a mano o pegando el mensaje. */
+window.addEventListener("adm:ready", async () => {
   "use strict";
   const { ls, esc, toast, CATS } = window.ADM;
   const $ = (s, el = document) => el.querySelector(s);
@@ -17,55 +17,17 @@ window.addEventListener("adm:ready", () => {
   const thisMonth = () => today().slice(0, 7);
 
   /* ---------- datos ---------- */
-  let sales = ls.get("sales2", null);
-  if (!sales) { sales = demoSales(); ls.set("sales2", sales); }
-  const saveSales = () => ls.set("sales2", sales);
-
-  function demoSales() {
-    // Ventas de ejemplo: 24 meses con pico en diciembre y crecimiento suave.
-    let seed = 20261202;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-    const ps = products();
-    const by = (cat) => ps.filter((p) => p.cat === cat);
-    const weights = [["iphone", 0.5], ["accesorios", 0.2], ["mac", 0.12], ["fundas", 0.12], ["vidrios", 0.06]];
-    const pickCat = () => { let r = rnd(); for (const [c, w] of weights) { if ((r -= w) <= 0) return c; } return "iphone"; };
-    const names = ["Lucía G.", "Martín R.", "Sofía P.", "Juan Cruz M.", "Valentina S.", "Tomás A.", "Camila F.", "Agustín L.", "Micaela D.", "Franco B.", "Julieta C.", "Nicolás V.", "Rocío T.", "Facundo H.", "Florencia N.", "Ignacio Q.", "Empresa Andina SRL", "Estudio Norte"];
-    const season = [1, 0.75, 0.95, 0.9, 0.95, 1.05, 1, 0.9, 0.95, 1.1, 1.35, 2.1];
-    const out = [];
-    const end = thisMonth();
-    let k = addMonths(end, -23), i = 0;
-    while (k <= end) {
-      const [y, m] = k.split("-").map(Number);
-      const growth = 1 + i * 0.03;
-      const daysIn = new Date(y, m, 0).getDate();
-      const lastDay = k === end ? new Date().getDate() : daysIn;
-      const n = Math.round(14 * season[m - 1] * growth * (k === end ? lastDay / daysIn : 1) * (0.9 + rnd() * 0.2));
-      for (let j = 0; j < n; j++) {
-        const items = [];
-        const main = pick(by(pickCat()));
-        if (!main) continue;
-        const line = (p) => {
-          const opts = (p.options || []).map((o) => o.values[Math.floor(rnd() * Math.min(o.values.length, o.name === "Color" ? o.values.length : 2))]);
-          return { id: p.id, name: p.name, cat: p.cat, opts: opts.map((v) => v.label), qty: 1, price: p.price + opts.reduce((s, v) => s + (+v.delta || 0), 0) };
-        };
-        items.push(line(main));
-        if (main.cat === "iphone" && rnd() < 0.45) items.push(line(pick(by(rnd() < 0.5 ? "accesorios" : "fundas"))));
-        if (main.cat !== "iphone" && main.price < 60 && rnd() < 0.3) items[0].qty = 2 + Math.floor(rnd() * 3);
-        if (items[0].price < 100 && rnd() < 0.08) { items[0].qty = 10 + Math.floor(rnd() * 20); }
-        const day = 1 + Math.floor(rnd() * lastDay);
-        out.push({
-          id: "OC-" + (100000 + out.length * 7).toString(36).toUpperCase(), fecha: `${k}-${String(day).padStart(2, "0")}`,
-          cliente: items[0].qty >= 10 ? pick(names.slice(-2)) : pick(names.slice(0, -2)),
-          items, total: items.reduce((s, it) => s + it.price * it.qty, 0),
-          pago: rnd() < 0.45 ? "Transferencia" : rnd() < 0.6 ? "Tarjeta en cuotas" : "Efectivo",
-          entrega: rnd() < 0.55 ? "Envío a domicilio" : "Retiro en Córdoba", demo: true,
-        });
-      }
-      k = addMonths(k, 1); i++;
-    }
-    return out.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const DB = window.ADM.DB;
+  DB.setProducts(products());
+  let sales = [];
+  const ESTADOS = ["pendiente", "confirmado", "entregado", "cancelado"];
+  async function reload() {
+    try { sales = await DB.orders.list(); } catch (e) { toast("No se pudieron leer las ventas: " + e.message, "!"); sales = []; }
+    window.ADM.sales = () => sales;
+    window.dispatchEvent(new Event("adm:sales"));
   }
+  await reload();
+  if (DB.mode === "supabase") $("#vHint").textContent = "Los pedidos de la web entran solos. Los de WhatsApp, Instagram o en persona cargalos con los botones de arriba.";
 
   /* ---------- filtros ---------- */
   const f = { from: addMonths(thisMonth(), -11), to: thisMonth(), cat: "", prod: "", pay: "" };
@@ -96,7 +58,7 @@ window.addEventListener("adm:ready", () => {
     const out = [];
     sales.forEach((s) => {
       const k = ym(s.fecha);
-      if (k < from || k > to || (f.pay && s.pago !== f.pay)) return;
+      if (k < from || k > to || s.estado === "cancelado" || (f.pay && s.pago !== f.pay)) return;
       s.items.forEach((it) => { if ((!f.cat || it.cat === f.cat) && (!f.prod || it.id === f.prod)) out.push({ s, it, k, amount: it.price * it.qty }); });
     });
     return out;
@@ -167,7 +129,8 @@ window.addEventListener("adm:ready", () => {
     $("#vRows").innerHTML = orders.slice(0, shown).map((s) => `<tr>
       <td>${esc(s.fecha.split("-").reverse().join("/"))}</td><td>${esc(s.id)}${s.demo ? ' <small class="adm-pill">ejemplo</small>' : ""}</td><td>${esc(s.cliente || "—")}</td>
       <td>${s.items.map((it) => `${it.qty}× ${esc(it.name)}`).join("<br/>")}</td><td>${esc(s.pago)}</td><td><b>${money(s.total)}</b></td>
-      <td><button class="adm-x" data-del="${esc(s.id)}" aria-label="Borrar venta">✕</button></td></tr>`).join("") || `<tr><td colspan="7" class="adm-empty">No hay ventas con estos filtros.</td></tr>`;
+      <td><select class="adm-input adm-state adm-state--${esc(s.estado || "entregado")}" data-state="${esc(s.id)}" aria-label="Estado">${ESTADOS.map((e) => `<option value="${e}" ${e === (s.estado || "entregado") ? "selected" : ""}>${e[0].toUpperCase() + e.slice(1)}</option>`).join("")}</select></td>
+      <td><button class="adm-x" data-del="${esc(s.id)}" aria-label="Borrar venta">✕</button></td></tr>`).join("") || `<tr><td colspan="8" class="adm-empty">No hay ventas con estos filtros.</td></tr>`;
     $("#vMore").hidden = orders.length <= shown;
     return { L, S, months, byM, top, orders };
   }
@@ -181,9 +144,14 @@ window.addEventListener("adm:ready", () => {
   $("#vRows").addEventListener("click", (e) => {
     const b = e.target.closest("[data-del]"); if (!b) return;
     if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "¿Borrar?"; b.classList.add("is-confirm"); setTimeout(() => { b.dataset.confirm = ""; b.textContent = "✕"; b.classList.remove("is-confirm"); }, 3000); return; }
-    sales = sales.filter((s) => s.id !== b.dataset.del); saveSales(); render(); toast("Venta borrada");
+    DB.orders.remove(b.dataset.del).then(reload).then(() => { render(); toast("Venta borrada"); }, (err) => toast(err.message, "!"));
   });
-  $("#vClearDemo").addEventListener("click", () => { sales = sales.filter((s) => !s.demo); saveSales(); render(); toast("Ejemplos borrados. Ahora ves solo tus ventas."); });
+  $("#vRows").addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-state]"); if (!sel) return;
+    try { await DB.orders.update(sel.dataset.state, { estado: sel.value }); const s = sales.find((x) => x.id === sel.dataset.state); if (s) s.estado = sel.value; render(); window.dispatchEvent(new Event("adm:sales")); toast("Estado actualizado"); }
+    catch (err) { toast(err.message, "!"); }
+  });
+  $("#vClearDemo").addEventListener("click", async () => { await DB.orders.clearDemo(); await reload(); render(); toast("Ejemplos borrados. Ahora ves solo tus ventas."); });
 
   // tooltip del gráfico
   const chart = $("#vChart");
@@ -207,8 +175,8 @@ window.addEventListener("adm:ready", () => {
 
   let draft = null;
   function openSale(pre) {
-    draft = pre || { fecha: today(), id: "", cliente: "", items: [{ id: products()[0].id, opts: [], qty: 1, price: products()[0].price }], pago: "Transferencia", entrega: "Retiro en Córdoba" };
-    $("#sDate").value = draft.fecha; $("#sCode").value = draft.id || ""; $("#sClient").value = draft.cliente || "";
+    draft = pre || { fecha: today(), id: "", cliente: "", tel: "", email: "", canal: "whatsapp", items: [{ id: products()[0].id, opts: [], qty: 1, price: products()[0].price }], pago: "Transferencia", entrega: "Retiro en Córdoba" };
+    $("#sDate").value = draft.fecha; $("#sCode").value = draft.id || ""; $("#sClient").value = draft.cliente || ""; $("#sTel").value = draft.tel || ""; $("#sEmail").value = draft.email || ""; $("#sCanal").value = draft.canal || "whatsapp"; $("#sPromos").checked = !!draft.promos;
     $("#sPay").value = draft.pago; $("#sShip").value = draft.entrega;
     renderItems(); open($("#saleModal"));
   }
@@ -233,13 +201,17 @@ window.addEventListener("adm:ready", () => {
   });
   $("#sItems").addEventListener("click", (e) => { const b = e.target.closest("[data-idel]"); if (b) { draft.items.splice(+b.dataset.idel, 1); renderItems(); } });
   $("#sAddItem").addEventListener("click", () => { const p = products()[0]; draft.items.push({ id: p.id, opts: [], qty: 1, price: p.price }); renderItems(); });
-  $("#saleForm").addEventListener("submit", (e) => {
+  $("#saleForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const items = draft.items.map((it) => { const p = products().find((x) => x.id === it.id) || {}; return { id: it.id, name: p.name || it.name, cat: p.cat || "accesorios", opts: it.opts || [], qty: it.qty, price: it.price }; });
     const code = $("#sCode").value.trim() || "OC-" + Date.now().toString(36).slice(-5).toUpperCase();
     if (sales.some((s) => s.id === code)) { toast("Ya hay una venta con ese código", "!"); return; }
-    sales.unshift({ id: code, fecha: $("#sDate").value || today(), cliente: $("#sClient").value.trim(), items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value });
-    saveSales(); close($("#saleModal")); render(); toast("Venta registrada");
+    const sale = { id: code, fecha: $("#sDate").value || today(), cliente: $("#sClient").value.trim(), tel: $("#sTel").value.trim(), email: $("#sEmail").value.trim().toLowerCase(), promos: $("#sPromos").checked,
+      canal: $("#sCanal").value, estado: "confirmado", items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value };
+    const btn = $('#saleForm [type="submit"]'); btn.disabled = true;
+    try { await DB.orders.add(sale); await reload(); close($("#saleModal")); render(); toast("Venta registrada"); }
+    catch (err) { toast(err.message, "!"); }
+    btn.disabled = false;
   });
   $("#vNew").addEventListener("click", () => openSale());
 
@@ -260,8 +232,15 @@ window.addEventListener("adm:ready", () => {
     const get = (label) => { const m = txt.match(new RegExp(label + ":\\s*(.+)")); return m ? m[1].trim() : ""; };
     const code = (txt.match(/\((OC-[A-Z0-9]+)\)/) || [])[1] || "";
     const pago = get("Pago"), entrega = get("Entrega");
+    const existing = code && sales.find((s) => s.id === code);
+    if (existing) {
+      close($("#pasteModal"));
+      if (existing.estado === "pendiente") { DB.orders.update(code, { estado: "confirmado" }).then(reload).then(() => { render(); toast(`El pedido ${code} ya estaba cargado desde la web. Lo marcamos como confirmado.`); }); }
+      else toast(`El pedido ${code} ya está cargado (${existing.estado}).`);
+      return;
+    }
     close($("#pasteModal"));
-    openSale({ fecha: today(), id: code, cliente: get("Nombre"), items, pago: ["Transferencia", "Efectivo", "Tarjeta en cuotas"].includes(pago) ? pago : "Transferencia", entrega: entrega.startsWith("Envío") ? "Envío a domicilio" : "Retiro en Córdoba" });
+    openSale({ fecha: today(), id: code, cliente: get("Nombre"), tel: get("Tel"), email: get("Email"), canal: "whatsapp", items, pago: ["Transferencia", "Efectivo", "Tarjeta en cuotas"].includes(pago) ? pago : "Transferencia", entrega: entrega.startsWith("Envío") ? "Envío a domicilio" : "Retiro en Córdoba" });
     toast("Revisá los datos y guardá la venta");
   });
 
@@ -285,9 +264,9 @@ window.addEventListener("adm:ready", () => {
       const ws3 = XLSX.utils.aoa_to_sheet([["Producto", "Categoría", "Unidades", "Facturación (USD)"], ...Object.values(byP).sort((a, b) => b.r - a.r).map((o) => [o.n, o.c, o.u, Math.round(o.r)])]);
       ws3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 10 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws3, "Productos");
-      const ws4 = XLSX.utils.aoa_to_sheet([["Fecha", "Pedido", "Cliente", "Producto", "Variante", "Categoría", "Cantidad", "Precio unitario (USD)", "Subtotal (USD)", "Pago", "Entrega"],
-        ...R.L.sort((a, b) => b.s.fecha.localeCompare(a.s.fecha)).map((l) => [l.s.fecha, l.s.id, l.s.cliente || "", l.it.name, (l.it.opts || []).join(", "), CATS[l.it.cat] || l.it.cat, l.it.qty, l.it.price, l.amount, l.s.pago, l.s.entrega])]);
-      ws4["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 9 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
+      const ws4 = XLSX.utils.aoa_to_sheet([["Fecha", "Pedido", "Cliente", "Email", "Teléfono", "Producto", "Variante", "Categoría", "Cantidad", "Precio unitario (USD)", "Subtotal (USD)", "Pago", "Entrega", "Canal", "Estado"],
+        ...R.L.sort((a, b) => b.s.fecha.localeCompare(a.s.fecha)).map((l) => [l.s.fecha, l.s.id, l.s.cliente || "", l.s.email || "", l.s.tel || "", l.it.name, (l.it.opts || []).join(", "), CATS[l.it.cat] || l.it.cat, l.it.qty, l.it.price, l.amount, l.s.pago, l.s.entrega, l.s.canal || "", l.s.estado || ""])]);
+      ws4["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 20 }, { wch: 26 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 9 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws4, "Detalle");
       XLSX.writeFile(wb, `ventas-oneclub-${f.from}-a-${f.to}.xlsx`);
       toast("Excel descargado");

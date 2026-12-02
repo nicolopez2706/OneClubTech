@@ -13,6 +13,8 @@
   const DEFAULT_GH = { owner: "nicolopez2706", repo: "OneClubTech", branch: "main", token: "" };
 
   let data = null, published = null, dolar = null, dirty = false;
+  const DB = window.DB;
+  const live = () => DB.mode === "supabase";
   let gh = { ...DEFAULT_GH, ...ls.get("gh", {}) };
 
   /* ---------- utilidades ---------- */
@@ -56,8 +58,33 @@
   }
 
   /* ---------- carga ---------- */
+  /* ---------- ingreso (con base de datos) ---------- */
+  function requireLogin() {
+    return new Promise((resolve) => {
+      const box = $("#admLogin"), form = $("#admLoginForm"), err = $("#admLoginErr");
+      box.hidden = false; document.body.classList.add("is-locked");
+      setTimeout(() => form.elements.email.focus(), 50);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); err.textContent = "";
+        const btn = $('[type="submit"]', form); btn.disabled = true; btn.textContent = "Ingresando…";
+        try {
+          const ok = await DB.admin.signIn(form.elements.email.value, form.elements.password.value);
+          if (!ok) { await DB.admin.signOut(); throw new Error("Esta cuenta no está habilitada como vendedor. Pedile al dueño que la habilite."); }
+          box.hidden = true; document.body.classList.remove("is-locked"); resolve();
+        } catch (ex) { err.textContent = ex.message; }
+        btn.disabled = false; btn.textContent = "Ingresar";
+      });
+    });
+  }
+
   async function load() {
-    try { published = await (await fetch("data/catalog.json", { cache: "no-cache" })).json(); }
+    await DB.ready;
+    DB.onChange((u) => { if (live() && !u) location.reload(); });
+    if (live() && !(await DB.admin.isAdmin())) await requireLogin();
+    try {
+      published = live() ? await DB.catalog.get() : null;
+      if (!published) published = await (await fetch("data/catalog.json", { cache: "no-cache" })).json();
+    }
     catch { published = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] }; toast("No se pudo leer el catálogo publicado", "!"); }
     try { dolar = await (await fetch("data/dolar.json", { cache: "no-cache" })).json(); } catch { dolar = null; }
     const draft = ls.get("draft", null);
@@ -65,7 +92,23 @@
     save(); renderAll();
     if (draft) toast("Recuperamos tus cambios sin publicar", "↺");
   }
-  function renderAll() { renderProducts(); renderBulk(); renderDolar(); renderConfig(); renderGh(); }
+  function renderAll() { renderProducts(); renderBulk(); renderDolar(); renderConfig(); renderGh(); renderDb(); }
+
+  /* ---------- cuenta y conexión ---------- */
+  function renderDb() {
+    const u = DB.user;
+    $("#dbCard").innerHTML = live()
+      ? `<div><h3><span class="adm-dot"></span> Conectado a la base de datos</h3>
+          <p class="adm-muted">Productos, precios, pedidos y clientes se guardan en la nube. Podés entrar a este panel desde cualquier computadora o celular con tu mail y contraseña, y lo que publicás lo ven los clientes al instante.</p>
+          <p>Sesión iniciada como <b>${esc(u ? u.email : "")}</b></p></div>
+          <button class="btn btn--ghost btn--sm" id="admLogout">Cerrar sesión</button>`
+      : `<div><h3><span class="adm-dot adm-dot--warn"></span> Modo demo</h3>
+          <p class="adm-muted">La base de datos todavía no está conectada: las ventas, los clientes y las cuentas de ejemplo viven solo en este navegador. Para usarla de verdad hay que crear el proyecto en Supabase y completar <code>js/config.js</code> (instrucciones en <code>supabase/LEEME.md</code>). Mientras tanto, se publica a través de GitHub con la llave de abajo.</p></div>`;
+    const b = $("#admLogout"); if (b) b.addEventListener("click", () => DB.admin.signOut());
+    $("#ghTitle").textContent = live() ? "GitHub (opcional)" : "Conexión con GitHub";
+    $("#ghSub").innerHTML = live() ? "Solo hace falta para el botón <b>Actualizar ahora</b> del dólar. Los productos se publican directo en la base." : "La web vive en GitHub. Para que el botón <b>Publicar</b> funcione, el panel necesita una llave de acceso.";
+    document.body.classList.toggle("adm--demo", !live());
+  }
 
   /* ---------- pestañas ---------- */
   $("#tabs").addEventListener("click", (e) => {
@@ -206,8 +249,14 @@
   /* subir foto al repositorio */
   $("#edImageFile").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    if (!gh.token) { toast("Conectá GitHub en la pestaña Conexión para subir fotos", "!"); return; }
     if (f.size > 3e6) { toast("La foto pesa más de 3 MB. Achicala antes de subirla.", "!"); return; }
+    if (live()) {
+      toast("Subiendo foto…", "↑");
+      try { const url = await DB.storage.upload(f, slug($("#edName").value || "producto")); $("#edImage").value = url; renderEdArt(); toast("Foto subida. Se ve en la web después de publicar."); }
+      catch (err) { toast("No se pudo subir la foto: " + err.message, "!"); }
+      return;
+    }
+    if (!gh.token) { toast("Conectá GitHub en la pestaña Cuenta y conexión para subir fotos", "!"); return; }
     const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
     const path = `assets/productos/${slug($("#edName").value || "producto")}-${Date.now().toString(36)}.${ext}`;
     toast("Subiendo foto…", "↑");
@@ -260,7 +309,7 @@
     } catch { $("#dMsg").textContent = "No se pudo consultar en vivo. Probá de nuevo en un rato."; }
   });
   $("#dRun").addEventListener("click", async () => {
-    if (!gh.token) { $("#dMsg").textContent = "Para forzar la actualización conectá GitHub en la pestaña Conexión."; return; }
+    if (!gh.token) { $("#dMsg").textContent = "Para forzar la actualización conectá GitHub en la pestaña Cuenta y conexión."; return; }
     try {
       await ghApi(`actions/workflows/dolar.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: gh.branch }) });
       $("#dMsg").textContent = "Listo. En uno o dos minutos la web tiene la cotización nueva.";
@@ -313,7 +362,14 @@
   /* ---------- publicar / exportar ---------- */
   $("#publishBtn").addEventListener("click", async () => {
     if (!dirty) { toast("No hay cambios para publicar"); return; }
-    if (!gh.token) { toast("Primero conectá GitHub (pestaña Conexión), o descargá la copia y subila a mano", "!"); $('[data-tab="github"]').click(); return; }
+    if (live()) {
+      const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "Publicando…";
+      try { data.actualizado = new Date().toISOString().slice(0, 10); await DB.catalog.save(data); published = structuredClone(data); save(); toast("¡Publicado! Los clientes ya ven los cambios."); }
+      catch (err) { toast("No se pudo publicar: " + err.message, "!"); }
+      btn.disabled = false; btn.textContent = "Publicar en la web";
+      return;
+    }
+    if (!gh.token) { toast("Primero conectá GitHub (pestaña Cuenta y conexión), o descargá la copia y subila a mano", "!"); $('[data-tab="github"]').click(); return; }
     const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "Publicando…";
     try {
       data.actualizado = new Date().toISOString().slice(0, 10);
@@ -340,6 +396,6 @@
     data = structuredClone(published); b.dataset.confirm = ""; b.textContent = "Descartar cambios"; save(); renderAll(); toast("Volviste a la versión publicada");
   });
 
-  window.ADM = { data: () => data, rate, toast, artOf, esc, ls, CATS, usd, ars };
+  window.ADM = { data: () => data, rate, toast, artOf, esc, ls, CATS, usd, ars, DB };
   load().then(() => window.dispatchEvent(new Event("adm:ready")));
 })();
