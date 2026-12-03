@@ -52,7 +52,7 @@ create table if not exists public.orders (
   direccion     text,
   pago          text,
   canal         text not null default 'web' check (canal in ('web','whatsapp','instagram','local','otro')),
-  estado        text not null default 'pendiente' check (estado in ('pendiente','confirmado','enviado','entregado','cancelado')),
+  estado        text not null default 'pendiente' check (estado in ('pendiente','confirmado','enviado','entregado','cancelado','borrado')),
   notas         text,
   created_at    timestamptz not null default now()
 );
@@ -61,9 +61,11 @@ alter table public.orders add column if not exists provincia text;
 -- cancelados: motivo (opcional) y en qué estado estaba, para poder reactivarlo
 alter table public.orders add column if not exists motivo_cancelacion text;
 alter table public.orders add column if not exists estado_previo text;
+-- borrados (papelera): no cuentan en ningún lado, pero se pueden recuperar
+alter table public.orders add column if not exists motivo_borrado text;
 -- estado "enviado" (o listo para retirar): manda el mail "tu pedido salió"
 alter table public.orders drop constraint if exists orders_estado_check;
-alter table public.orders add constraint orders_estado_check check (estado in ('pendiente','confirmado','enviado','entregado','cancelado'));
+alter table public.orders add constraint orders_estado_check check (estado in ('pendiente','confirmado','enviado','entregado','cancelado','borrado'));
 create index if not exists orders_user_idx    on public.orders (user_id);
 create index if not exists orders_email_idx   on public.orders (lower(email));
 create index if not exists orders_created_idx on public.orders (created_at desc);
@@ -136,7 +138,7 @@ drop policy if exists "pedidos: propios o admin"   on public.orders;
 drop policy if exists "pedidos: admin carga"       on public.orders;
 drop policy if exists "pedidos: admin edita"       on public.orders;
 drop policy if exists "pedidos: admin borra"       on public.orders;
-create policy "pedidos: propios o admin" on public.orders for select using (user_id = auth.uid() or public.is_admin());
+create policy "pedidos: propios o admin" on public.orders for select using ((user_id = auth.uid() and estado <> 'borrado') or public.is_admin());
 create policy "pedidos: admin carga"     on public.orders for insert with check (public.is_admin());
 create policy "pedidos: admin edita"     on public.orders for update using (public.is_admin()) with check (public.is_admin());
 create policy "pedidos: admin borra"     on public.orders for delete using (public.is_admin());
@@ -187,7 +189,7 @@ revoke all on function public.mover_stock(jsonb, int) from public, anon, authent
 -- Stock según el estado del pedido:
 --   pendiente                       → reserva las unidades (la web no las ofrece, el stock no cambia)
 --   confirmado / enviado / entregado → descuenta las unidades del stock
---   cancelado                       → devuelve las unidades al stock
+--   cancelado o borrado              → devuelve las unidades al stock
 -- La web muestra disponible = stock − reservado, así dos clientes no compran la misma última unidad.
 create or replace function public.orders_stock() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -717,7 +719,7 @@ language plpgsql security definer set search_path = public as $$
 declare pid text;
 begin
   if (tg_op = 'DELETE' and old.estado = 'pendiente')
-     or (tg_op = 'UPDATE' and old.estado = 'pendiente' and new.estado = 'cancelado') then
+     or (tg_op = 'UPDATE' and old.estado = 'pendiente' and new.estado in ('cancelado', 'borrado')) then
     for pid in select distinct x->>'id' from jsonb_array_elements(old.items) x loop
       begin perform public.avisar_stock(pid);
       exception when others then raise warning 'aviso de stock: %', sqlerrm; end;
@@ -729,15 +731,15 @@ drop trigger if exists orders_libera_avisos on public.orders;
 create trigger orders_libera_avisos after update of estado or delete on public.orders
   for each row execute function public.orders_libera_avisos();
 
--- Al cancelar se guarda el estado anterior (para "Reactivar"); al reactivar se limpia el motivo.
+-- Al cancelar o borrar se guarda el estado anterior (para "Reactivar" / "Recuperar"); al volver se limpia el motivo.
 create or replace function public.orders_cancelacion() returns trigger
 language plpgsql as $$
 begin
-  if new.estado = 'cancelado' and old.estado is distinct from 'cancelado' then
+  if new.estado in ('cancelado', 'borrado') and old.estado is distinct from new.estado then
     new.estado_previo := old.estado;
-  elsif old.estado = 'cancelado' and new.estado <> 'cancelado' then
-    new.motivo_cancelacion := null;
   end if;
+  if old.estado = 'cancelado' and new.estado not in ('cancelado', 'borrado') then new.motivo_cancelacion := null; end if;
+  if old.estado = 'borrado' and new.estado <> 'borrado' then new.motivo_borrado := null; end if;
   return new;
 end $$;
 drop trigger if exists orders_cancelacion on public.orders;

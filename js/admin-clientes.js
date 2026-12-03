@@ -20,7 +20,7 @@ window.addEventListener("adm:ready", () => {
 
   /* ---------- armar clientes ---------- */
   function build() {
-    const sales = (window.ADM.sales ? window.ADM.sales() : []).filter((s) => s.estado !== "cancelado").slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const sales = (window.ADM.sales ? window.ADM.sales() : []).filter((s) => s.estado !== "cancelado" && s.estado !== "borrado").slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
     const byKey = new Map(), byEmail = new Map(), byTel = new Map();
     const add = (c) => { byKey.set(c.key, c); if (c.email) byEmail.set(c.email, c); if (digits(c.tel).length >= 8) byTel.set(digits(c.tel).slice(-8), c); return c; };
     profiles.forEach((p) => add({ key: p.id, nombre: `${p.nombre || ""} ${p.apellido || ""}`.trim(), email: (p.email || "").toLowerCase(), tel: p.telefono || "", dni: p.dni || "", ciudad: p.ciudad || "", cuenta: true, promos: !!p.acepta_promos, alta: (p.created_at || "").slice(0, 10), orders: [], demo: !!p.demo }));

@@ -200,21 +200,22 @@
         if (sale.email) demoMail(sale.email, `Recibimos tu pedido ${sale.id}`, "pedido");
         return { code: sale.id, total: sale.total, envio, items: lines };
       },
-      async mine() { if (!DB.user) return []; const me = DB.user; return demo.sales().filter((s) => s.userId === me.id || (s.email && s.email === me.email)); },
+      async mine() { if (!DB.user) return []; const me = DB.user; return demo.sales().filter((s) => s.estado !== "borrado" && (s.userId === me.id || (s.email && s.email === me.email))); },
       async list() { return demo.sales(); },
       async add(sale) { const all = demo.sales(); if (all.some((s) => s.id === sale.id)) throw new Error("Ya hay una venta con ese código"); demo.saveSales([sale, ...all]); if (DESCUENTA.includes(sale.estado)) demoMove(sale.items, -1); return sale; },
       async update(id, patch) {
         const all = demo.sales(); const s = all.find((x) => x.id === id);
         if (s && !s.demo && patch.estado && patch.estado !== s.estado) { const a = DESCUENTA.includes(s.estado), b = DESCUENTA.includes(patch.estado); if (!a && b) demoMove(s.items, -1); else if (a && !b) demoMove(s.items, 1); }
-        const freed = s && !s.demo && patch.estado === "cancelado" && s.estado !== "cancelado";
+        const freed = s && !s.demo && ["cancelado", "borrado"].includes(patch.estado) && s.estado !== patch.estado;
         if (s && patch.estado === "enviado" && s.estado !== "enviado" && s.email && !s.demo) demoMail(s.email, /^retiro/i.test(s.entrega || "") ? `Tu pedido ${s.id} está listo para retirar` : `Tu pedido ${s.id} está en camino`, "enviado");
-        if (s && patch.estado === "cancelado" && s.estado !== "cancelado") s.estadoPrevio = s.estado;
-        if (s && s.estado === "cancelado" && patch.estado && patch.estado !== "cancelado") s.motivo = "";
+        if (s && ["cancelado", "borrado"].includes(patch.estado) && s.estado !== patch.estado) s.estadoPrevio = s.estado;
+        if (s && s.estado === "cancelado" && patch.estado && !["cancelado", "borrado"].includes(patch.estado)) s.motivo = "";
+        if (s && s.estado === "borrado" && patch.estado && patch.estado !== "borrado") s.motivoBorrado = "";
         if (s) Object.assign(s, patch); demo.saveSales(all);
         if (freed) [...new Set(s.items.map((it) => it.id))].forEach(demoNotify);
         return s;
       },
-      async remove(id) { const s = demo.sales().find((x) => x.id === id); if (s && !s.demo && DESCUENTA.includes(s.estado)) demoMove(s.items, 1); demo.saveSales(demo.sales().filter((x) => x.id !== id)); },
+      async remove(id, motivo) { return demoApi.orders.update(id, { estado: "borrado", motivoBorrado: motivo || "" }); },
       async clearDemo() { demo.saveSales(demo.sales().filter((s) => !s.demo)); ls.set("demo_profiles_off", true); ls.set("demo_reviews", demoReviews().filter((r) => !r.demo)); },
     },
     customers: {
@@ -287,7 +288,7 @@
     id: r.code, dbId: r.id, fecha: localDate(r.created_at), creado: r.created_at, cliente: r.nombre, email: r.email || "", tel: r.telefono || "", dni: r.dni || "",
     userId: r.user_id, promos: r.acepta_promos, items: r.items || [], total: +r.total_usd, pago: r.pago || "", entrega: r.entrega || "", direccion: r.direccion || "",
     estado: r.estado, canal: r.canal, notas: r.notas || "", envio: +r.envio_usd || 0, provincia: r.provincia || "",
-    motivo: r.motivo_cancelacion || "", estadoPrevio: r.estado_previo || "", 
+    motivo: r.motivo_cancelacion || "", estadoPrevio: r.estado_previo || "", motivoBorrado: r.motivo_borrado || "", 
   });
   async function loadProfile(session) {
     if (!session) { DB.user = null; return; }
@@ -350,7 +351,7 @@
       async create({ items, contacto, entrega, direccion, pago, dolar, provincia }) {
         return unwrap(await sb.rpc("crear_pedido", { p_items: items.map((i) => ({ id: i.id, qty: i.qty, opts: i.opts })), p_contacto: contacto, p_entrega: entrega, p_direccion: direccion || "", p_pago: pago, p_dolar: dolar || null, p_provincia: provincia || null }));
       },
-      async mine() { if (!DB.user) return []; return unwrap(await sb.from("orders").select("*").eq("user_id", DB.user.id).order("created_at", { ascending: false })).map(fromRow); },
+      async mine() { if (!DB.user) return []; return unwrap(await sb.from("orders").select("*").eq("user_id", DB.user.id).neq("estado", "borrado").order("created_at", { ascending: false })).map(fromRow); },
       async list() {
         const out = [];
         for (let from = 0; from < 50000; from += 1000) {
@@ -366,11 +367,12 @@
         return fromRow(r.data);
       },
       async update(id, patch) {
-        const map = { estado: "estado", notas: "notas", pago: "pago", entrega: "entrega", motivo: "motivo_cancelacion" }, row = {};
+        const map = { estado: "estado", notas: "notas", pago: "pago", entrega: "entrega", motivo: "motivo_cancelacion", motivoBorrado: "motivo_borrado" }, row = {};
         Object.keys(patch).forEach((k) => { if (map[k]) row[map[k]] = patch[k]; });
         return fromRow(unwrap(await sb.from("orders").update(row).eq("code", id).select().single()));
       },
-      async remove(id) { unwrap(await sb.from("orders").delete().eq("code", id)); },
+      // Borrar = mandar a la papelera (se puede recuperar). No cuenta en reportes ni lo ve el cliente.
+      async remove(id, motivo) { unwrap(await sb.from("orders").update({ estado: "borrado", motivo_borrado: motivo || null }).eq("code", id)); },
       async clearDemo() {},
     },
     customers: {
