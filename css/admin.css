@@ -143,7 +143,8 @@
 .mchart__col:hover i, .mchart__col:focus-visible i { background: #ff8a5c; }
 .mchart__col span { position: absolute; bottom: -24px; font-size: 12px; color: var(--muted-2); white-space: nowrap; }
 .mchart__tip { position: absolute; top: 0; width: 180px; padding: 10px 12px; border-radius: 12px; background: #1d1d1d; border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); pointer-events: none; display: grid; gap: 2px; font-size: 13px; z-index: 2; }
-.mchart__tip b { font-weight: 600; text-transform: capitalize; }
+.mchart__tip b { display: block; font-weight: 600; }
+.mchart__tip b::first-letter { text-transform: uppercase; }
 .mchart__tip strong { font-family: var(--font-display); font-size: 18px; }
 .mchart__tip span { color: var(--muted); font-size: 12px; }
 .adm-grid2--top { margin-top: 16px; }
@@ -242,3 +243,5 @@
 .adm-warn { color: #f87171 !important; }
 .adm-sub[hidden], .adm-row[hidden] { display: none; }
 #ghSection[hidden] { display: none; }
+.seg--mini { flex-wrap: nowrap; gap: 4px; } .seg--mini .seg__btn { padding: 7px 12px; }
+.mchart__tip[hidden] { display: none; }

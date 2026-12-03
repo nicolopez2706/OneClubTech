@@ -93,13 +93,17 @@
         </div>
         <div class="adm-filters">
           <div class="seg" id="vPresets">
+            <button class="seg__btn" data-preset="today">Hoy</button>
+            <button class="seg__btn" data-preset="7d">Últimos 7 días</button>
+            <button class="seg__btn" data-preset="30d">Últimos 30 días</button>
             <button class="seg__btn" data-preset="3">Últimos 3 meses</button>
             <button class="seg__btn is-active" data-preset="12">Últimos 12 meses</button>
             <button class="seg__btn" data-preset="year">Este año</button>
             <button class="seg__btn" data-preset="all">Todo</button>
           </div>
-          <label class="adm-f"><span>Desde</span><input type="month" id="vFrom" class="adm-input" /></label>
-          <label class="adm-f"><span>Hasta</span><input type="month" id="vTo" class="adm-input" /></label>
+          <label class="adm-f"><span>Desde</span><input type="date" id="vFrom" class="adm-input" /></label>
+          <label class="adm-f"><span>Hasta</span><input type="date" id="vTo" class="adm-input" /></label>
+          <div class="adm-f"><span>Ver por</span><div class="seg seg--mini" id="vGroup"><button class="seg__btn" data-group="day">Día</button><button class="seg__btn" data-group="week">Semana</button><button class="seg__btn is-active" data-group="month">Mes</button></div></div>
           <label class="adm-f"><span>Categoría</span><select id="vCat" class="adm-input"><option value="">Todas</option><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option></select></label>
           <label class="adm-f"><span>Producto</span><select id="vProd" class="adm-input"><option value="">Todos</option></select></label>
           <label class="adm-f"><span>Pago</span><select id="vPay" class="adm-input"><option value="">Todos</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta en cuotas</option></select></label>

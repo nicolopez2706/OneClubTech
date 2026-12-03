@@ -15,6 +15,31 @@ window.addEventListener("adm:ready", async () => {
   const addMonths = (k, n) => { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
   const today = () => new Date().toISOString().slice(0, 10);
   const thisMonth = () => today().slice(0, 7);
+  // Fechas locales AAAA-MM-DD y agrupación por día, semana (lunes a domingo) o mes.
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d || 1); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+  const weekStart = (s) => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+  const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  const keyOf = (fecha, g = f.group) => (g === "day" ? fecha : g === "week" ? weekStart(fecha) : ym(fecha));
+  const lbl = (k, long, g = f.group) => {
+    if (g === "month") return ymLabel(k, long);
+    const d = parse(k), dm = `${d.getDate()} ${MES[d.getMonth()]}`;
+    if (g === "day") return long ? `${DIAS[d.getDay()]} ${d.getDate()} de ${MES_L[d.getMonth()]} ${d.getFullYear()}` : dm;
+    const e = parse(addDays(k, 6));
+    return long ? `semana del ${dm} al ${e.getDate()} ${MES[e.getMonth()]}` : dm;
+  };
+  const unitName = () => ({ day: "día", week: "semana", month: "mes" }[f.group]);
+  function bucketsBetween(a, b) {
+    const out = []; let k = keyOf(a);
+    const end = keyOf(b);
+    while (k <= end && out.length < 400) {
+      out.push(k);
+      k = f.group === "day" ? addDays(k, 1) : f.group === "week" ? addDays(k, 7) : addMonths(k, 1);
+    }
+    return out;
+  }
 
   /* ---------- datos ---------- */
   const DB = window.ADM.DB;
@@ -30,20 +55,28 @@ window.addEventListener("adm:ready", async () => {
   if (DB.mode === "supabase") $("#vHint").textContent = "Los pedidos de la web entran solos. Los de WhatsApp, Instagram o en persona cargalos con los botones de arriba.";
 
   /* ---------- filtros ---------- */
-  const f = { from: addMonths(thisMonth(), -11), to: thisMonth(), cat: "", prod: "", pay: "" };
+  const f = { from: addMonths(thisMonth(), -11) + "-01", to: today(), cat: "", prod: "", pay: "", group: "month" };
+  function setGroup(g) { f.group = g; $$("#vGroup .seg__btn").forEach((b) => b.classList.toggle("is-active", b.dataset.group === g)); }
+  // Al cambiar el período se elige sola la agrupación más cómoda (se puede cambiar a mano).
+  const autoGroup = () => { const n = daysBetween(f.from, f.to); setGroup(n <= 31 ? "day" : n <= 120 ? "week" : "month"); };
   function setPreset(p) {
-    const now = thisMonth();
-    if (p === "3") { f.from = addMonths(now, -2); f.to = now; }
-    if (p === "12") { f.from = addMonths(now, -11); f.to = now; }
-    if (p === "year") { f.from = now.slice(0, 4) + "-01"; f.to = now; }
-    if (p === "all") { const ks = sales.map((s) => ym(s.fecha)).sort(); f.from = ks[0] || now; f.to = now; }
+    const t = today(), now = thisMonth();
+    if (p === "today") { f.from = t; f.to = t; }
+    if (p === "7d") { f.from = addDays(t, -6); f.to = t; }
+    if (p === "30d") { f.from = addDays(t, -29); f.to = t; }
+    if (p === "3") { f.from = addMonths(now, -2) + "-01"; f.to = t; }
+    if (p === "12") { f.from = addMonths(now, -11) + "-01"; f.to = t; }
+    if (p === "year") { f.from = now.slice(0, 4) + "-01-01"; f.to = t; }
+    if (p === "all") { const ks = sales.map((s) => s.fecha).sort(); f.from = ks[0] || t; f.to = t; }
     $("#vFrom").value = f.from; $("#vTo").value = f.to;
     $$("#vPresets .seg__btn").forEach((b) => b.classList.toggle("is-active", b.dataset.preset === p));
-    render();
+    autoGroup(); render();
   }
+  $("#vGroup").addEventListener("click", (e) => { const b = e.target.closest("[data-group]"); if (!b) return; if (b.dataset.group === "day" && daysBetween(f.from, f.to) > 400) { toast("Para ver por día elegí un período de hasta un año", "!"); return; } setGroup(b.dataset.group); render(); });
   $("#vPresets").addEventListener("click", (e) => { const b = e.target.closest("[data-preset]"); if (b) setPreset(b.dataset.preset); });
-  $("#vFrom").addEventListener("change", (e) => { f.from = e.target.value || f.from; $$("#vPresets .seg__btn").forEach((b) => b.classList.remove("is-active")); render(); });
-  $("#vTo").addEventListener("change", (e) => { f.to = e.target.value || f.to; $$("#vPresets .seg__btn").forEach((b) => b.classList.remove("is-active")); render(); });
+  const onRange = () => { if (f.from > f.to) [f.from, f.to] = [f.to, f.from]; $("#vFrom").value = f.from; $("#vTo").value = f.to; $$("#vPresets .seg__btn").forEach((b) => b.classList.remove("is-active")); autoGroup(); render(); };
+  $("#vFrom").addEventListener("change", (e) => { f.from = e.target.value || f.from; onRange(); });
+  $("#vTo").addEventListener("change", (e) => { f.to = e.target.value || f.to; onRange(); });
   $("#vCat").addEventListener("change", (e) => { f.cat = e.target.value; f.prod = ""; fillProd(); render(); });
   $("#vProd").addEventListener("change", (e) => { f.prod = e.target.value; render(); });
   $("#vPay").addEventListener("change", (e) => { f.pay = e.target.value; render(); });
@@ -57,8 +90,8 @@ window.addEventListener("adm:ready", async () => {
   function lines(from = f.from, to = f.to) {
     const out = [];
     sales.forEach((s) => {
-      const k = ym(s.fecha);
-      if (k < from || k > to || s.estado === "cancelado" || (f.pay && s.pago !== f.pay)) return;
+      if (s.fecha < from || s.fecha > to || s.estado === "cancelado" || (f.pay && s.pago !== f.pay)) return;
+      const k = keyOf(s.fecha);
       s.items.forEach((it) => { if ((!f.cat || it.cat === f.cat) && (!f.prod || it.id === f.prod)) out.push({ s, it, k, amount: it.price * it.qty }); });
     });
     return out;
@@ -80,11 +113,12 @@ window.addEventListener("adm:ready", async () => {
 
   function render() {
     const L = lines();
-    const months = monthsBetween(f.from, f.to);
-    const prevL = lines(addMonths(f.from, -months.length), addMonths(f.from, -1));
+    const months = bucketsBetween(f.from, f.to);
+    const span = daysBetween(f.from, f.to) + 1;
+    const prevL = lines(addDays(f.from, -span), addDays(f.from, -1));
     const S = summarize(L), P = summarize(prevL);
     $("#vDemo").hidden = !sales.some((s) => s.demo);
-    $("#vSub").textContent = `${ymLabel(f.from, true)} a ${ymLabel(f.to, true)}${f.cat ? " · " + CATS[f.cat] : ""}${f.prod ? " · " + (products().find((p) => p.id === f.prod) || {}).name : ""}${f.pay ? " · " + f.pay : ""}`;
+    $("#vSub").textContent = `${periodName()}${f.cat ? " · " + CATS[f.cat] : ""}${f.prod ? " · " + (products().find((p) => p.id === f.prod) || {}).name : ""}${f.pay ? " · " + f.pay : ""}`;
 
     $("#vKpis").innerHTML = [
       ["Facturación", money(S.rev), `≈ ${window.ADM.ars(S.rev)}`, delta(S.rev, P.rev)],
@@ -98,13 +132,14 @@ window.addEventListener("adm:ready", async () => {
     L.forEach((l) => { const b = byM[l.k]; if (b) { b.rev += l.amount; b.orders.add(l.s.id); b.units += l.it.qty; } });
     const max = Math.max(1, ...months.map((m) => byM[m].rev));
     const best = months.reduce((a, m) => (byM[m].rev > (byM[a] ? byM[a].rev : -1) ? m : a), months[0]);
-    $("#vChartTitle").textContent = L.length ? `Facturación por mes · mejor mes: ${ymLabel(best, true)} (${money(byM[best].rev)})` : "Facturación por mes";
+    $("#vChartTitle").textContent = L.length ? `Facturación por ${unitName()} · mejor ${unitName()}: ${lbl(best, true)} (${money(byM[best].rev)})` : `Facturación por ${unitName()}`;
     const ticks = niceTicks(max);
     $("#vChart").innerHTML = `<div class="mchart__grid">${ticks.map((t) => `<div style="bottom:${(t / ticks[ticks.length - 1]) * 100}%"><span>${t >= 1000 ? Math.round(t / 1000) + " mil" : t}</span></div>`).join("")}</div>
       <div class="mchart__bars" style="--n:${months.length}">${months.map((m) => {
         const b = byM[m], h = (b.rev / ticks[ticks.length - 1]) * 100;
-        return `<div class="mchart__col ${m === best ? "is-best" : ""} ${m === thisMonth() ? "is-now" : ""}" tabindex="0" data-tip="${esc(ymLabel(m, true))}|${money(b.rev)}|${b.orders.size} pedidos · ${b.units} unidades${m === thisMonth() ? " · mes en curso" : ""}">
-          <i style="height:${h}%"></i><span>${ymLabel(m)}</span></div>`;
+        const now = m === keyOf(today()), every = Math.ceil(months.length / 16);
+        return `<div class="mchart__col ${m === best ? "is-best" : ""} ${now ? "is-now" : ""}" tabindex="0" data-tip="${esc(lbl(m, true))}|${money(b.rev)}|${b.orders.size} pedidos · ${b.units} unidades${now ? ` · ${unitName()} en curso` : ""}">
+          <i style="height:${h}%"></i><span>${(months.indexOf(m) % every === 0) ? lbl(m) : ""}</span></div>`;
       }).join("")}</div><div class="mchart__tip" id="vTip" hidden></div>`;
 
     // top productos
@@ -246,7 +281,8 @@ window.addEventListener("adm:ready", async () => {
 
   /* ---------- exportar ---------- */
   function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-  const periodName = () => `${ymLabel(f.from, true)} a ${ymLabel(f.to, true)}`;
+  const fmtD = (s) => s.split("-").reverse().join("/");
+  const periodName = () => (f.from === f.to ? fmtD(f.from) : `${fmtD(f.from)} al ${fmtD(f.to)}`);
 
   $("#vXlsx").addEventListener("click", async () => {
     const btn = $("#vXlsx"); btn.disabled = true; btn.textContent = "Preparando…";
@@ -257,9 +293,9 @@ window.addEventListener("adm:ready", async () => {
         ["Facturación (USD)", Math.round(R.S.rev)], ["Pedidos", R.S.orders], ["Unidades", R.S.units], ["Ticket promedio (USD)", Math.round(R.S.ticket)], [], ["Generado", new Date().toLocaleString("es-AR")]];
       const ws1 = XLSX.utils.aoa_to_sheet(filtros); ws1["!cols"] = [{ wch: 24 }, { wch: 36 }];
       XLSX.utils.book_append_sheet(wb, ws1, "Resumen");
-      const ws2 = XLSX.utils.aoa_to_sheet([["Mes", "Facturación (USD)", "Pedidos", "Unidades"], ...R.months.map((m) => [ymLabel(m, true), Math.round(R.byM[m].rev), R.byM[m].orders.size, R.byM[m].units])]);
+      const ws2 = XLSX.utils.aoa_to_sheet([[{ day: "Día", week: "Semana", month: "Mes" }[f.group], "Facturación (USD)", "Pedidos", "Unidades"], ...R.months.map((m) => [lbl(m, true), Math.round(R.byM[m].rev), R.byM[m].orders.size, R.byM[m].units])]);
       ws2["!cols"] = [{ wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 10 }];
-      XLSX.utils.book_append_sheet(wb, ws2, "Por mes");
+      XLSX.utils.book_append_sheet(wb, ws2, { day: "Por día", week: "Por semana", month: "Por mes" }[f.group]);
       const byP = {}; R.L.forEach((l) => { const o = (byP[l.it.id] = byP[l.it.id] || { n: l.it.name, c: CATS[l.it.cat] || l.it.cat, u: 0, r: 0 }); o.u += l.it.qty; o.r += l.amount; });
       const ws3 = XLSX.utils.aoa_to_sheet([["Producto", "Categoría", "Unidades", "Facturación (USD)"], ...Object.values(byP).sort((a, b) => b.r - a.r).map((o) => [o.n, o.c, o.u, Math.round(o.r)])]);
       ws3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 10 }, { wch: 18 }];
@@ -282,9 +318,9 @@ window.addEventListener("adm:ready", async () => {
       <header><div><h1>Reporte de ventas</h1><p>One Club · ${esc(periodName())}${f.cat ? " · " + CATS[f.cat] : ""}${f.pay ? " · " + esc(f.pay) : ""}</p></div><p>Generado el ${new Date().toLocaleDateString("es-AR")}</p></header>
       ${sales.some((s) => s.demo) ? "<p class='report__note'>Incluye ventas de ejemplo.</p>" : ""}
       <section class="report__kpis"><div><small>Facturación</small><b>${money(R.S.rev)}</b></div><div><small>Pedidos</small><b>${R.S.orders}</b></div><div><small>Unidades</small><b>${R.S.units}</b></div><div><small>Ticket promedio</small><b>${money(R.S.ticket)}</b></div></section>
-      <h2>Facturación por mes</h2>
-      <div class="report__bars">${R.months.map((m) => `<div><i style="height:${(R.byM[m].rev / max) * 100}%"></i><span>${ymLabel(m)}</span></div>`).join("")}</div>
-      <table><thead><tr><th>Mes</th><th>Facturación</th><th>Pedidos</th><th>Unidades</th></tr></thead><tbody>${rows(R.months.map((m) => [ymLabel(m, true), money(R.byM[m].rev), R.byM[m].orders.size, R.byM[m].units]))}</tbody></table>
+      <h2>Facturación por ${unitName()}</h2>
+      <div class="report__bars">${R.months.map((m) => `<div><i style="height:${(R.byM[m].rev / max) * 100}%"></i><span>${R.months.length <= 31 || R.months.indexOf(m) % Math.ceil(R.months.length / 24) === 0 ? lbl(m) : ""}</span></div>`).join("")}</div>
+      <table><thead><tr><th>${{ day: "Día", week: "Semana", month: "Mes" }[f.group]}</th><th>Facturación</th><th>Pedidos</th><th>Unidades</th></tr></thead><tbody>${rows(R.months.filter((m) => f.group === "month" || R.byM[m].rev > 0).map((m) => [lbl(m, true), money(R.byM[m].rev), R.byM[m].orders.size, R.byM[m].units]))}</tbody></table>
       <h2>Productos más vendidos</h2>
       <table><thead><tr><th>#</th><th>Producto</th><th>Unidades</th><th>Facturación</th></tr></thead><tbody>${rows(R.top.map((t, i) => [i + 1, esc(t.name), t.units, money(t.rev)]))}</tbody></table>`;
     document.title = `Ventas One Club ${f.from} a ${f.to}`;
