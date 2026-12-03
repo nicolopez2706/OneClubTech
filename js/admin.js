@@ -13,7 +13,7 @@
   const CATS = { iphone: "iPhone", mac: "MacBook", fundas: "Fundas", vidrios: "Vidrios", accesorios: "Accesorios" };
   const DEFAULT_GH = { owner: "nicolopez2706", repo: "OneClubTech", branch: "main", token: "" };
 
-  let data = null, published = null, dolar = null, dirty = false, inv = {};
+  let data = null, published = null, dolar = null, dirty = false, inv = {}, dbEmpty = false;
   const DB = window.DB;
   const live = () => DB.mode === "supabase";
   let gh = { ...DEFAULT_GH, ...ls.get("gh", {}) };
@@ -47,12 +47,14 @@
 
   /* ---------- borrador ---------- */
   function save() {
-    dirty = JSON.stringify(data) !== JSON.stringify(published);
+    dirty = dbEmpty || JSON.stringify(data) !== JSON.stringify(published);
     ls.set("draft", dirty ? data : null);
     renderStatus();
   }
   function renderStatus() {
-    $("#status").innerHTML = dirty
+    $("#status").innerHTML = dbEmpty
+      ? `<span class="adm-dot adm-dot--warn"></span>El catálogo todavía no está en la base: tocá <b>Publicar en la web</b>`
+      : dirty
       ? `<span class="adm-dot adm-dot--warn"></span>Cambios sin publicar`
       : `<span class="adm-dot"></span>Todo publicado`;
     $("#previewBtn").hidden = !dirty;
@@ -107,6 +109,7 @@
     if (live() && !(await DB.admin.isAdmin())) await requireLogin();
     try {
       published = live() ? await DB.catalog.get().catch((e) => { console.error(e); return null; }) : null;
+      dbEmpty = live() && !published;
       if (!published) published = await (await fetch("data/catalog.json", { cache: "no-cache" })).json();
     }
     catch { published = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] }; toast("No se pudo leer el catálogo publicado", "!"); }
@@ -437,7 +440,7 @@
     if (!dirty) { toast("No hay cambios para publicar"); return; }
     if (live()) {
       const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "Publicando…";
-      try { data.actualizado = new Date().toISOString().slice(0, 10); await DB.catalog.save(data); published = structuredClone(data); save(); toast("¡Publicado! Los clientes ya ven los cambios."); }
+      try { data.actualizado = new Date().toISOString().slice(0, 10); await DB.catalog.save(data); dbEmpty = false; published = structuredClone(data); save(); toast("¡Publicado! Los clientes ya ven los cambios."); }
       catch (err) { toast("No se pudo publicar: " + err.message, "!"); }
       btn.disabled = false; btn.textContent = "Publicar en la web";
       return;
