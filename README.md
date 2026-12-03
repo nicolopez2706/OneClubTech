@@ -58,7 +58,7 @@ Las contraseñas las guarda Supabase encriptadas: nadie puede verlas. Los precio
 
 ## Ventas y reportes (pestaña *Ventas* del admin)
 
-- **Cargar ventas:** cada pedido que llega por WhatsApp trae un código `OC-XXXXX`. Copiá el mensaje completo y pegalo en *Pegar pedido de WhatsApp*: el panel lo convierte en venta. También se puede cargar a mano con *+ Registrar venta* (ventas por Instagram o en persona).
+- **Pedidos de la web:** el checkout termina en la web con el código `OC-XXXXX` y el pedido entra solo al panel, arriba de *Ventas* en "Pedidos nuevos por confirmar" (contador en la pestaña, sonido y aviso; se revisa cada 30 segundos). El cliente puede además escribir por WhatsApp con un mensaje corto. Las ventas por Instagram o en persona se cargan con *+ Registrar venta*.
 - **Ver resultados:** filtros por período, categoría, producto y forma de pago; total vendido, unidades, ticket promedio y comparación con el período anterior; gráfico mes a mes; productos más vendidos; ventas por categoría y por forma de pago; detalle de cada venta.
 - **Exportar:** *Excel* descarga un archivo con 4 hojas (Resumen, Por mes, Productos, Detalle) según los filtros elegidos. *PDF* arma un reporte listo para imprimir o guardar como PDF.
 - **Ejemplos:** al principio se muestran ventas de ejemplo para ver cómo funciona. *Borrar ejemplos* las elimina y deja solo las ventas reales.

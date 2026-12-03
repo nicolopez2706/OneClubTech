@@ -46,12 +46,66 @@ window.addEventListener("adm:ready", async () => {
   DB.setProducts(products());
   let sales = [];
   const ESTADOS = ["pendiente", "confirmado", "enviado", "entregado", "cancelado"];
-  async function reload() {
-    try { sales = await DB.orders.list(); } catch (e) { toast("No se pudieron leer las ventas: " + e.message, "!"); sales = []; }
+  async function reload(quiet) {
+    try { sales = await DB.orders.list(); } catch (e) { if (!quiet) toast("No se pudieron leer las ventas: " + e.message, "!"); return false; }
     window.ADM.sales = () => sales;
     window.dispatchEvent(new Event("adm:sales"));
+    renderPending();
+    return true;
   }
-  await reload();
+
+  /* ---------- pedidos nuevos: lista para confirmar, contador y aviso con sonido ---------- */
+  const waNum = (tel) => { let d = String(tel || "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("54")) return d; if (d.startsWith("0")) d = d.slice(1); d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2"); return "549" + d; };
+  const hhmm = (s) => (s.creado ? new Date(s.creado).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : s.fecha.split("-").reverse().join("/"));
+  const pendingList = () => sales.filter((s) => s.estado === "pendiente" && !s.demo).sort((a, b) => String(b.creado || b.fecha).localeCompare(String(a.creado || a.fecha)));
+  function renderPending() {
+    const list = pendingList(), n = list.length;
+    $("#vBadge").hidden = !n; $("#vBadge").textContent = n;
+    $("#vPend").hidden = !n; $("#vPendN").textContent = n;
+    document.title = (n ? `(${n}) ` : "") + "Panel del vendedor · One Club";
+    $("#vPendList").innerHTML = list.slice(0, 20).map((s) => {
+      const first = (s.cliente || "").trim().split(" ")[0];
+      const wa = s.tel ? `https://wa.me/${waNum(s.tel)}?text=${encodeURIComponent(`¡Hola ${first}! Te escribimos de One Club por tu pedido ${s.id}. `)}` : "";
+      return `<article class="adm-pend__item">
+        <div><b>${esc(s.id)}</b> <span class="adm-muted">${esc(hhmm(s))}</span><br>${esc(s.cliente || "—")}${s.tel ? ` · ${esc(s.tel)}` : ""}${s.email ? ` · ${esc(s.email)}` : ""}</div>
+        <div class="adm-pend__items">${s.items.map((it) => `${it.qty}× ${esc(it.name)}${(it.opts || []).length ? ` <span class="adm-muted">(${esc(it.opts.join(", "))})</span>` : ""}`).join("<br>")}</div>
+        <div><b>${money(s.total)}</b><br><span class="adm-muted">${esc(s.entrega)}${s.direccion ? " · " + esc(s.direccion) : ""}${s.provincia ? ", " + esc(s.provincia) : ""} · ${esc(s.pago)}</span></div>
+        <div class="adm-row adm-row--nowrap">${wa ? `<a class="btn btn--ghost btn--sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button class="btn btn--primary btn--sm" data-pend="${esc(s.id)}" data-to="confirmado">Confirmar</button><button class="btn btn--text btn--sm" data-pend="${esc(s.id)}" data-to="cancelado">Cancelar</button></div>
+      </article>`;
+    }).join("");
+  }
+  $("#vPendList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-pend]"); if (!b) return;
+    if (b.dataset.to === "cancelado" && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "¿Cancelar el pedido?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "Cancelar"; } }, 3000); return; }
+    b.disabled = true;
+    try { await DB.orders.update(b.dataset.pend, { estado: b.dataset.to }); const s = sales.find((x) => x.id === b.dataset.pend); if (s) s.estado = b.dataset.to; renderPending(); render(); window.dispatchEvent(new Event("adm:sales")); toast(b.dataset.to === "confirmado" ? `Pedido ${b.dataset.pend} confirmado` : `Pedido ${b.dataset.pend} cancelado`); }
+    catch (err) { toast(err.message, "!"); b.disabled = false; }
+  });
+  let audio = null;
+  const ding = () => {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [[880, 0], [1320, 0.16]].forEach(([fq, t]) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = fq; o.type = "sine"; g.gain.setValueAtTime(0.0001, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, audio.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.35); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.4); });
+    } catch { /* sin sonido */ }
+  };
+  document.addEventListener("pointerdown", () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { /* */ } }, { once: true });
+  let known = null;
+  async function checkNew() {
+    if (!(await reload(true))) return;
+    const ids = pendingList().map((s) => s.id);
+    if (known) {
+      const fresh = pendingList().filter((s) => !known.has(s.id));
+      if (fresh.length) {
+        ding();
+        toast(fresh.length === 1 ? `Pedido nuevo ${fresh[0].id} de ${fresh[0].cliente || "un cliente"} · ${money(fresh[0].total)}` : `${fresh.length} pedidos nuevos`, "🛍");
+        render();
+      }
+    }
+    known = new Set([...(known || []), ...ids]);
+  }
+  await checkNew();
+  setInterval(() => { if (!document.hidden || DB.mode === "supabase") checkNew(); }, 30000);
+  window.addEventListener("storage", (e) => { if (e.key === "oc_sales3") checkNew(); });
   if (DB.mode === "supabase") $("#vHint").textContent = "Los pedidos de la web entran solos. Los de WhatsApp, Instagram o en persona cargalos con los botones de arriba.";
 
   /* ---------- filtros ---------- */

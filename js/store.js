@@ -301,13 +301,14 @@
         </form>
         <div class="co-step co-done" data-step="3">
           <svg class="co-done__ring" viewBox="0 0 100 100"><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#cdg)" stroke-width="8" stroke-dasharray="232 19.3" transform="rotate(-58 50 50)"/><path d="m34 51 11 11 22-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h3>¡Pedido armado!</h3>
-          <p>Mandanos el resumen y te confirmamos stock, total y forma de pago en minutos.</p>
+          <h3>¡Recibimos tu pedido!</h3>
+          <p class="co-code">Código <strong id="coCode"></strong></p>
+          <p id="coNext">Te escribimos en el día para confirmar el pago y coordinar la entrega.</p>
+          <div class="co-receipt" id="coReceipt"></div>
           <p class="co-saved" id="coSaved" hidden></p>
-          <pre class="co-summary" id="coSummary"></pre>
           <div class="co-actions co-actions--col">
-            <a class="btn btn--primary btn--block" id="coWhatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-            <a class="btn btn--ghost btn--block" id="coInstagram" target="_blank" rel="noopener">Copiar y abrir Instagram</a>
+            <a class="btn btn--primary btn--block" id="coMine" href="cuenta.html">Ver mi pedido</a>
+            <a class="btn btn--ghost btn--block" id="coWhatsapp" target="_blank" rel="noopener">¿Tenés dudas? Hablanos por WhatsApp</a>
           </div>
         </div>
       </div>
@@ -576,18 +577,21 @@
       return;
     }
     submit.disabled = false; submit.textContent = label;
+    // El pedido ya quedó en el panel del vendedor. WhatsApp es opcional y va con un mensaje corto.
+    const logged = !!(window.DB && window.DB.user);
+    $("#coCode").textContent = code;
+    $("#coNext").textContent = `Ya le llegó a One Club. Te escribimos en el día para confirmar el pago y coordinar ${d.entrega === "Envío a domicilio" ? "el envío" : "el retiro"}.`;
+    $("#coReceipt").innerHTML = `<ul>${lines.map((i) => `<li><span>${i.qty}× ${esc(i.name)}${i.opts && i.opts.length ? ` <small>${esc(i.opts.join(", "))}</small>` : ""}</span><b>${OC.fmtUSD(i.price * i.qty)}</b></li>`).join("")}
+      ${envio ? `<li><span>Envío</span><b>${OC.fmtUSD(envio)}</b></li>` : ""}
+      <li class="co-receipt__total"><span>Total</span><b>${OC.fmtUSD(total)}</b></li></ul>
+      <p>${esc(d.entrega)}${d.entrega === "Envío a domicilio" ? " · " + esc([d.direccion, d.provincia].filter(Boolean).join(", ")) : ""} · ${esc(d.pago)} · ≈ ${OC.fmtARS(total)}</p>`;
     const sv = $("#coSaved");
-    sv.hidden = !saved;
-    sv.innerHTML = window.DB && window.DB.user ? `Guardamos el pedido <strong>${code}</strong> en <a class="link" href="cuenta.html">tu cuenta</a>.` : `Guardamos tu pedido con el código <strong>${code}</strong>. <a class="link" href="cuenta.html?registro=1">Creá una cuenta</a> con el mismo mail para seguirlo.`;
-    const msg = [`¡Hola One Club! Quiero hacer este pedido (${code}):`, "",
-      ...lines.map((i) => `• ${i.qty}× ${i.name}${i.opts.length ? " (" + i.opts.join(", ") + ")" : ""} — ${OC.fmtUSD(i.price * i.qty)}`), "",
-      ...(envio ? [`Envío: ${OC.fmtUSD(envio)}`] : []),
-      `Total: ${OC.fmtUSD(total)} (≈ ${OC.fmtARS(total)})`, `Nombre: ${d.nombre}`, `Tel: ${d.tel}`, `Email: ${d.email}`,
-      `Entrega: ${d.entrega}${d.entrega === "Envío a domicilio" ? " — " + [d.direccion, d.provincia].filter(Boolean).join(", ") : ""}`, `Pago: ${d.pago}`].join("\n");
-    $("#coSummary").textContent = msg;
-    $("#coWhatsapp").href = OC.waLink(msg);
-    const ig = $("#coInstagram"); ig.href = `https://ig.me/m/${catalog.config.instagram || "oneclubtech"}`;
-    ig.onclick = () => { try { navigator.clipboard.writeText(msg).then(() => toast("Pedido copiado. Pegalo en el chat.", "✓")); } catch { /* */ } };
+    sv.hidden = !saved || logged;
+    sv.innerHTML = `<a class="link" href="cuenta.html?registro=1">Creá una cuenta</a> con el mismo mail para seguir tu pedido y comprar más rápido la próxima.`;
+    $("#coMine").hidden = !logged;
+    $("#coMine").classList.toggle("btn--primary", logged);
+    $("#coWhatsapp").classList.toggle("btn--primary", !logged); $("#coWhatsapp").classList.toggle("btn--ghost", logged);
+    $("#coWhatsapp").href = OC.waLink(`¡Hola One Club! Soy ${d.nombre.trim().split(" ")[0]}, hice el pedido ${code} en la web.`);
     OC.track("purchase", total, lines);
     coStep(3); cart = []; saveCart(); renderCart(); confetti();
   });

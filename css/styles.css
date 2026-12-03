@@ -952,7 +952,17 @@ a.gift { color: inherit; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); cursor: pointer; line-height: 1.4; }
 .check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .co-login { font-size: 14px; color: var(--muted); margin: -6px 0 16px; }
-.co-saved { font-size: 14px; color: var(--muted); background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 12px; padding: 10px 14px; }
+.co-code { margin: -6px 0 10px !important; color: var(--muted); }
+.co-code strong { color: var(--text); font-family: var(--font-display); font-size: 20px; letter-spacing: 0.04em; margin-left: 4px; }
+.co-receipt { text-align: left; background: #0b0b0b; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; }
+.co-receipt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.co-receipt li { display: flex; justify-content: space-between; gap: 12px; }
+.co-receipt li small { display: block; color: var(--muted-2); font-size: 12.5px; }
+.co-receipt li b { white-space: nowrap; font-weight: 600; }
+.co-receipt__total { padding-top: 8px; border-top: 1px solid var(--line); font-size: 15px; }
+.co-receipt__total b { font-weight: 700; }
+.co-receipt p { margin: 10px 0 0 !important; font-size: 13px; color: var(--muted-2) !important; }
+.co-saved { margin: 0 0 14px !important; font-size: 14px; color: var(--muted); background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.25); border-radius: 12px; padding: 10px 14px; }
 .acc { min-height: 70vh; }
 .acc [hidden] { display: none !important; }
 .acc__wrap { max-width: 980px; }
@@ -1015,3 +1025,4 @@ a.gift { color: inherit; }
 .pd-stock--low { color: #ffb37a; font-weight: 600; }
 .pd-stock--out { color: #f87171; font-weight: 600; }
 .seg__btn.is-out, .color-dot.is-out { opacity: 0.35; text-decoration: line-through; }
+.co-actions [hidden], .co-done [hidden] { display: none !important; }

@@ -42,7 +42,7 @@
   <div class="adm-layout">
     <nav class="adm-nav" id="tabs" role="tablist">
       <button class="adm-tab is-active" data-tab="productos"><span>📦</span>Productos</button>
-      <button class="adm-tab" data-tab="ventas"><span>▤</span>Ventas</button>
+      <button class="adm-tab" data-tab="ventas"><span>▤</span>Ventas<b class="adm-badge" id="vBadge" hidden></b></button>
       <button class="adm-tab" data-tab="clientes"><span>☺</span>Clientes</button>
       <button class="adm-tab" data-tab="opiniones"><span>★</span>Opiniones y avisos</button>
       <button class="adm-tab" data-tab="precios"><span>％</span>Precios en masa</button>
@@ -87,6 +87,10 @@
             <button class="btn btn--ghost btn--sm" id="vPaste">Pegar pedido de WhatsApp</button>
             <button class="btn btn--primary btn--sm" id="vNew">+ Registrar venta</button>
           </div>
+        </div>
+        <div class="adm-card adm-pend" id="vPend" hidden>
+          <div class="chart-card__head"><h3>Pedidos nuevos por confirmar <span class="adm-badge" id="vPendN"></span></h3><span class="adm-muted">Entran solos desde la web. Se revisa cada 30 segundos.</span></div>
+          <div class="adm-pend__list" id="vPendList"></div>
         </div>
         <div class="adm-demo" id="vDemo" hidden>
           <span>Estás viendo <b>ventas de ejemplo</b> para mostrar cómo funcionan los reportes.</span>
