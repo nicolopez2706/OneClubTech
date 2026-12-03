@@ -1,8 +1,14 @@
 /* Ficha de producto: producto.html?id=ip18p */
 OC.ready.then(() => {
   const { $, $$, esc } = OC;
-  const p = OC.byId(OC.params.get("id")) || OC.products[0];
-  if (!p) { $("#pdTitle").textContent = "Producto no encontrado"; return; }
+  const p = OC.byId(OC.params.get("id"));
+  if (!p) {
+    // Link viejo o producto borrado: no mostramos otro producto como si fuera ese.
+    document.title = "Producto no encontrado · One Club";
+    const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m);
+    $("#pdp").innerHTML = `<div class="container" style="padding:80px 0;text-align:center"><h1 class="pdp__title">Producto no encontrado</h1><p class="pdp__desc" style="margin:12px auto 28px">Puede que ya no esté a la venta o que el link esté mal.</p><a class="btn btn--primary" href="tienda.html">Ver la tienda</a></div>`;
+    return;
+  }
   const state = { sel: (p.options || []).map(() => 0), qty: 1 };
   // Arranca en la primera combinación con stock.
   if (OC.stockOf(p, (p.options || []).map((o) => o.values[0].label)) === 0) {

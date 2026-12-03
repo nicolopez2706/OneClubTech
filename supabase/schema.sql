@@ -298,6 +298,8 @@ language plpgsql security definer set search_path = public as $$
 declare n int; mail text := lower(coalesce(auth.jwt()->>'email', ''));
 begin
   if auth.uid() is null or mail = '' then return 0; end if;
+  -- Solo con el mail confirmado: si no, alguien podría registrarse con un mail ajeno y ver esos pedidos.
+  if not exists (select 1 from auth.users where id = auth.uid() and email_confirmed_at is not null) then return 0; end if;
   update public.orders set user_id = auth.uid() where user_id is null and lower(email) = mail;
   get diagnostics n = row_count;
   return n;
