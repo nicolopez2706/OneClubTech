@@ -208,6 +208,8 @@
         if (s && !s.demo && patch.estado && patch.estado !== s.estado) { const a = DESCUENTA.includes(s.estado), b = DESCUENTA.includes(patch.estado); if (!a && b) demoMove(s.items, -1); else if (a && !b) demoMove(s.items, 1); }
         const freed = s && !s.demo && patch.estado === "cancelado" && s.estado !== "cancelado";
         if (s && patch.estado === "enviado" && s.estado !== "enviado" && s.email && !s.demo) demoMail(s.email, /^retiro/i.test(s.entrega || "") ? `Tu pedido ${s.id} está listo para retirar` : `Tu pedido ${s.id} está en camino`, "enviado");
+        if (s && patch.estado === "cancelado" && s.estado !== "cancelado") s.estadoPrevio = s.estado;
+        if (s && s.estado === "cancelado" && patch.estado && patch.estado !== "cancelado") s.motivo = "";
         if (s) Object.assign(s, patch); demo.saveSales(all);
         if (freed) [...new Set(s.items.map((it) => it.id))].forEach(demoNotify);
         return s;
@@ -285,6 +287,7 @@
     id: r.code, dbId: r.id, fecha: localDate(r.created_at), creado: r.created_at, cliente: r.nombre, email: r.email || "", tel: r.telefono || "", dni: r.dni || "",
     userId: r.user_id, promos: r.acepta_promos, items: r.items || [], total: +r.total_usd, pago: r.pago || "", entrega: r.entrega || "", direccion: r.direccion || "",
     estado: r.estado, canal: r.canal, notas: r.notas || "", envio: +r.envio_usd || 0, provincia: r.provincia || "",
+    motivo: r.motivo_cancelacion || "", estadoPrevio: r.estado_previo || "", 
   });
   async function loadProfile(session) {
     if (!session) { DB.user = null; return; }
@@ -357,13 +360,13 @@
         return out.map(fromRow);
       },
       async add(s) {
-        const row = { code: s.id, nombre: s.cliente || "", email: s.email || null, telefono: s.tel || null, dni: s.dni || null, items: s.items, total_usd: s.total, pago: s.pago, entrega: s.entrega, direccion: s.direccion || null, canal: s.canal || "local", estado: s.estado || "confirmado", acepta_promos: !!s.promos, created_at: new Date(s.fecha + "T12:00:00").toISOString() };
+        const row = { code: s.id, nombre: s.cliente || "", email: s.email || null, telefono: s.tel || null, dni: s.dni || null, items: s.items, total_usd: s.total, pago: s.pago, entrega: s.entrega, direccion: s.direccion || null, canal: s.canal || "local", estado: s.estado || "confirmado", acepta_promos: !!s.promos, notas: s.notas || null, created_at: new Date(s.fecha + "T12:00:00").toISOString() };
         const r = await sb.from("orders").insert(row).select().single();
         if (r.error) throw r.error.code === "23505" ? new Error("Ya hay una venta con ese código") : nice(r.error);
         return fromRow(r.data);
       },
       async update(id, patch) {
-        const map = { estado: "estado", notas: "notas", pago: "pago", entrega: "entrega" }, row = {};
+        const map = { estado: "estado", notas: "notas", pago: "pago", entrega: "entrega", motivo: "motivo_cancelacion" }, row = {};
         Object.keys(patch).forEach((k) => { if (map[k]) row[map[k]] = patch[k]; });
         return fromRow(unwrap(await sb.from("orders").update(row).eq("code", id).select().single()));
       },

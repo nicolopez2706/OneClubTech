@@ -134,6 +134,14 @@
           </div>
           <button class="btn btn--text btn--sm" id="vMore" hidden>Ver más</button>
         </div>
+        <div class="adm-card adm-mt" id="vCancCard" hidden>
+          <div class="chart-card__head"><h3>Pedidos cancelados</h3><span class="adm-muted" id="vCancCount"></span></div>
+          <p class="adm-muted">No suman en los reportes. Si cancelaste uno por error, tocá <b>Reactivar</b>: vuelve al estado que tenía y el stock se reserva o se descuenta de nuevo.</p>
+          <div class="adm-table-wrap adm-table-wrap--flat">
+            <table class="adm-table"><thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Motivo</th><th></th></tr></thead><tbody id="vCancRows"></tbody></table>
+          </div>
+          <button class="btn btn--text btn--sm" id="vCancMore" hidden>Ver más</button>
+        </div>
         <div class="adm-card adm-mt" id="arrCard">
           <div class="chart-card__head"><h3>Solicitudes de arrepentimiento</h3><span class="adm-muted" id="arrCount"></span></div>
           <p class="adm-muted">Llegan desde el Botón de arrepentimiento de la web. Hay que responder dentro de las 24 horas.</p>
@@ -402,6 +410,7 @@
           <label class="field"><span>Estado</span><select class="select select--full" id="sEstado"><option value="entregado">Entregado</option><option value="confirmado">Confirmado</option><option value="enviado">Enviado</option><option value="pendiente">Pendiente (reserva)</option></select></label>
         </div>
         <p class="adm-muted">Confirmado, enviado o entregado descuentan el stock de esas variantes; pendiente solo lo reserva. Si después la borrás o la cancelás, el stock vuelve.</p>
+        <label class="field"><span>Notas (opcional)</span><textarea id="sNotas" rows="2" maxlength="500" placeholder="Ej: pagó la mitad en efectivo, entregó un 15 Pro en Plan Canje…"></textarea></label>
         <div class="adm-sale__total"><span>Total</span><strong id="sTotal">USD 0</strong></div>
         <button class="btn btn--primary btn--block" type="submit">Guardar venta</button>
       </form>
@@ -409,6 +418,17 @@
   </div>
 
   <!-- Pegar pedido -->
+  <div class="modal" id="cancelModal" hidden role="dialog" aria-modal="true" aria-labelledby="cancelTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--narrow adm-sale">
+      <button class="modal__close" data-close aria-label="Cerrar">✕</button>
+      <h2 id="cancelTitle">Cancelar pedido</h2>
+      <p class="adm-muted" id="cancelInfo"></p>
+      <label class="field"><span>Motivo (opcional)</span><textarea id="cxMotivo" rows="3" maxlength="500" placeholder="Ej: el cliente se arrepintió, no pagó, cargado por error…"></textarea></label>
+      <div class="adm-row adm-mt"><button class="btn btn--primary" id="cxOk" type="button">Cancelar pedido</button><button class="btn btn--ghost" data-close type="button">Volver</button></div>
+    </div>
+  </div>
+
   <div class="modal" id="pasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
     <div class="modal__backdrop" data-close></div>
     <div class="modal__panel modal__panel--narrow adm-sale">

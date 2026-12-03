@@ -58,6 +58,9 @@ create table if not exists public.orders (
 );
 alter table public.orders add column if not exists envio_usd numeric(12,2) not null default 0;
 alter table public.orders add column if not exists provincia text;
+-- cancelados: motivo (opcional) y en qué estado estaba, para poder reactivarlo
+alter table public.orders add column if not exists motivo_cancelacion text;
+alter table public.orders add column if not exists estado_previo text;
 -- estado "enviado" (o listo para retirar): manda el mail "tu pedido salió"
 alter table public.orders drop constraint if exists orders_estado_check;
 alter table public.orders add constraint orders_estado_check check (estado in ('pendiente','confirmado','enviado','entregado','cancelado'));
@@ -725,3 +728,18 @@ end $$;
 drop trigger if exists orders_libera_avisos on public.orders;
 create trigger orders_libera_avisos after update of estado or delete on public.orders
   for each row execute function public.orders_libera_avisos();
+
+-- Al cancelar se guarda el estado anterior (para "Reactivar"); al reactivar se limpia el motivo.
+create or replace function public.orders_cancelacion() returns trigger
+language plpgsql as $$
+begin
+  if new.estado = 'cancelado' and old.estado is distinct from 'cancelado' then
+    new.estado_previo := old.estado;
+  elsif old.estado = 'cancelado' and new.estado <> 'cancelado' then
+    new.motivo_cancelacion := null;
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_cancelacion on public.orders;
+create trigger orders_cancelacion before update of estado on public.orders
+  for each row execute function public.orders_cancelacion();

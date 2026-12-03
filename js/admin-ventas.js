@@ -67,7 +67,7 @@ window.addEventListener("adm:ready", async () => {
       const first = (s.cliente || "").trim().split(" ")[0];
       const wa = s.tel ? `https://wa.me/${waNum(s.tel)}?text=${encodeURIComponent(`¡Hola ${first}! Te escribimos de One Club por tu pedido ${s.id}. `)}` : "";
       return `<article class="adm-pend__item">
-        <div><b>${esc(s.id)}</b> <span class="adm-muted">${esc(hhmm(s))}</span><br>${esc(s.cliente || "—")}${s.tel ? ` · ${esc(s.tel)}` : ""}${s.email ? ` · ${esc(s.email)}` : ""}</div>
+        <div><b>${esc(s.id)}</b> <span class="adm-muted">${esc(hhmm(s))}</span><br>${esc(s.cliente || "—")}${s.tel ? ` · ${esc(s.tel)}` : ""}${s.email ? ` · ${esc(s.email)}` : ""}${s.notas ? `<small class="adm-note">📝 ${esc(s.notas)}</small>` : ""}</div>
         <div class="adm-pend__items">${s.items.map((it) => `${it.qty}× ${esc(it.name)}${(it.opts || []).length ? ` <span class="adm-muted">(${esc(it.opts.join(", "))})</span>` : ""}`).join("<br>")}</div>
         <div><b>${money(s.total)}</b><br><span class="adm-muted">${esc(s.entrega)}${s.direccion ? " · " + esc(s.direccion) : ""}${s.provincia ? ", " + esc(s.provincia) : ""} · ${esc(s.pago)}</span></div>
         <div class="adm-row adm-row--nowrap">${wa ? `<a class="btn btn--ghost btn--sm" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button class="btn btn--primary btn--sm" data-pend="${esc(s.id)}" data-to="confirmado">Confirmar</button><button class="btn btn--text btn--sm" data-pend="${esc(s.id)}" data-to="cancelado">Cancelar</button></div>
@@ -76,7 +76,7 @@ window.addEventListener("adm:ready", async () => {
   }
   $("#vPendList").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-pend]"); if (!b) return;
-    if (b.dataset.to === "cancelado" && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "¿Cancelar el pedido?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "Cancelar"; } }, 3000); return; }
+    if (b.dataset.to === "cancelado") { askCancel(b.dataset.pend); return; }
     b.disabled = true;
     try { await DB.orders.update(b.dataset.pend, { estado: b.dataset.to }); const s = sales.find((x) => x.id === b.dataset.pend); if (s) s.estado = b.dataset.to; renderPending(); render(); window.dispatchEvent(new Event("adm:sales")); toast(b.dataset.to === "confirmado" ? `Pedido ${b.dataset.pend} confirmado` : `Pedido ${b.dataset.pend} cancelado`); }
     catch (err) { toast(err.message, "!"); b.disabled = false; }
@@ -216,7 +216,7 @@ window.addEventListener("adm:ready", async () => {
     const orders = [...new Map(L.map((l) => [l.s.id, l.s])).values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
     $("#vCount").textContent = `${orders.length} pedidos`;
     $("#vRows").innerHTML = orders.slice(0, shown).map((s) => `<tr>
-      <td>${esc(s.fecha.split("-").reverse().join("/"))}</td><td>${esc(s.id)}${s.demo ? ' <small class="adm-pill">ejemplo</small>' : ""}</td><td>${esc(s.cliente || "—")}</td>
+      <td>${esc(s.fecha.split("-").reverse().join("/"))}</td><td>${esc(s.id)}${s.demo ? ' <small class="adm-pill">ejemplo</small>' : ""}</td><td>${esc(s.cliente || "—")}${s.notas ? `<small class="adm-note" title="${esc(s.notas)}">📝 ${esc(s.notas)}</small>` : ""}</td>
       <td>${s.items.map((it) => `${it.qty}× ${esc(it.name)}`).join("<br/>")}</td><td>${esc(s.pago)}</td><td><b>${money(s.total)}</b></td>
       <td><select class="adm-input adm-state adm-state--${esc(s.estado || "entregado")}" data-state="${esc(s.id)}" aria-label="Estado">${ESTADOS.map((e) => `<option value="${e}" ${e === (s.estado || "entregado") ? "selected" : ""}>${e[0].toUpperCase() + e.slice(1)}</option>`).join("")}</select></td>
       <td><button class="btn btn--text btn--sm adm-del" data-del="${esc(s.id)}" title="Borrar esta venta (si había descontado stock, lo devuelve)">Borrar</button></td></tr>`).join("") || `<tr><td colspan="8" class="adm-empty">No hay ventas con estos filtros.</td></tr>`;
@@ -237,10 +237,67 @@ window.addEventListener("adm:ready", async () => {
   });
   $("#vRows").addEventListener("change", async (e) => {
     const sel = e.target.closest("[data-state]"); if (!sel) return;
+    if (sel.value === "cancelado") { const prev = (sales.find((x) => x.id === sel.dataset.state) || {}).estado; sel.value = prev; askCancel(sel.dataset.state); return; }
     try { await DB.orders.update(sel.dataset.state, { estado: sel.value }); const s = sales.find((x) => x.id === sel.dataset.state); if (s) s.estado = sel.value; render(); window.dispatchEvent(new Event("adm:sales")); toast("Estado actualizado"); }
     catch (err) { toast(err.message, "!"); }
   });
   $("#vClearDemo").addEventListener("click", async () => { await DB.orders.clearDemo(); await reload(); render(); toast("Ejemplos borrados. Ahora ves solo tus ventas."); });
+
+  /* ---------- cancelar con motivo, y lista de cancelados para reactivar ---------- */
+  let cxId = null, cancShown = 15;
+  function askCancel(id) {
+    const s = sales.find((x) => x.id === id); if (!s) return;
+    cxId = id;
+    $("#cancelTitle").textContent = `Cancelar pedido ${id}`;
+    $("#cancelInfo").textContent = `${s.cliente || "Cliente"} · ${money(s.total)}. ${["confirmado", "enviado", "entregado"].includes(s.estado) ? "Las unidades vuelven al stock." : s.estado === "pendiente" ? "Se libera la reserva de unidades." : ""} Lo vas a poder reactivar desde "Pedidos cancelados".`;
+    $("#cxMotivo").value = "";
+    open($("#cancelModal")); setTimeout(() => $("#cxMotivo").focus(), 50);
+  }
+  $("#cxOk").addEventListener("click", async () => {
+    const id = cxId, btn = $("#cxOk"); if (!id) return;
+    btn.disabled = true;
+    try {
+      const motivo = $("#cxMotivo").value.trim();
+      await DB.orders.update(id, { estado: "cancelado", motivo });
+      await reload(true); close($("#cancelModal")); render(); toast(`Pedido ${id} cancelado`);
+    } catch (err) { toast(err.message, "!"); }
+    btn.disabled = false;
+  });
+  const cancelled = () => sales.filter((s) => s.estado === "cancelado" && !s.demo).sort((a, b) => String(b.creado || b.fecha).localeCompare(String(a.creado || a.fecha)));
+  const EST_LABEL = { pendiente: "Pendiente", confirmado: "Confirmado", enviado: "Enviado", entregado: "Entregado" };
+  function renderCancelled() {
+    const list = cancelled();
+    $("#vCancCard").hidden = !list.length;
+    $("#vCancCount").textContent = `${list.length} en total`;
+    $("#vCancRows").innerHTML = list.slice(0, cancShown).map((s) => `<tr>
+      <td>${esc(s.fecha.split("-").reverse().join("/"))}</td><td>${esc(s.id)}</td><td>${esc(s.cliente || "—")}${s.notas ? `<small class="adm-note" title="${esc(s.notas)}">📝 ${esc(s.notas)}</small>` : ""}</td>
+      <td>${s.items.map((it) => `${it.qty}× ${esc(it.name)}${(it.opts || []).length ? ` <span class="adm-muted">(${esc(it.opts.join(", "))})</span>` : ""}`).join("<br/>")}</td>
+      <td>${money(s.total)}</td><td>${s.motivo ? esc(s.motivo) : '<span class="adm-muted">—</span>'}</td>
+      <td><button class="btn btn--ghost btn--sm" data-react="${esc(s.id)}">Reactivar${s.estadoPrevio && EST_LABEL[s.estadoPrevio] ? ` como ${EST_LABEL[s.estadoPrevio].toLowerCase()}` : ""}</button></td></tr>`).join("");
+    $("#vCancMore").hidden = list.length <= cancShown;
+  }
+  $("#vCancMore").addEventListener("click", () => { cancShown += 25; renderCancelled(); });
+  $("#vCancRows").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-react]"); if (!b) return;
+    const s = sales.find((x) => x.id === b.dataset.react); if (!s) return;
+    const to = EST_LABEL[s.estadoPrevio] ? s.estadoPrevio : "pendiente";
+    // Antes de reactivar, revisar que alcance el stock (lo reservado o descontado por otros pedidos ya no está disponible).
+    if (b.dataset.force !== "1") {
+      let avail = {};
+      try { avail = await DB.inventory.available(); } catch { avail = {}; }
+      const short = s.items.filter((it) => { const m = avail[it.id]; if (!m || !Object.keys(m).length) return false; return (m[(it.opts || []).join("|")] || 0) < (+it.qty || 1); });
+      if (short.length) {
+        b.dataset.force = "1"; b.textContent = "No alcanza el stock · Reactivar igual"; b.classList.add("adm-warn");
+        toast(`No hay unidades suficientes de ${short.map((it) => it.name + ((it.opts || []).length ? " (" + it.opts.join(", ") + ")" : "")).join(", ")}. Cargá stock o tocá de nuevo para reactivarlo igual.`, "!");
+        return;
+      }
+    }
+    b.disabled = true;
+    try { await DB.orders.update(s.id, { estado: to }); await reload(true); render(); toast(`Pedido ${s.id} reactivado como ${EST_LABEL[to].toLowerCase()}`); }
+    catch (err) { toast(err.message, "!"); b.disabled = false; }
+  });
+  window.addEventListener("adm:sales", renderCancelled);
+  renderCancelled();
 
   // tooltip del gráfico
   const chart = $("#vChart");
@@ -259,14 +316,14 @@ window.addEventListener("adm:ready", async () => {
   /* ---------- modales ---------- */
   const open = (m) => { m.hidden = false; document.body.classList.add("is-locked"); };
   const close = (m) => { m.hidden = true; document.body.classList.remove("is-locked"); };
-  $$("#saleModal, #pasteModal").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(m); }));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("#saleModal, #pasteModal").forEach((m) => !m.hidden && close(m)); });
+  $$("#saleModal, #pasteModal, #cancelModal").forEach((m) => m.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(m); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$("#saleModal, #pasteModal, #cancelModal").forEach((m) => !m.hidden && close(m)); });
 
   let draft = null;
   function openSale(pre) {
     draft = pre || { fecha: today(), id: "", cliente: "", tel: "", email: "", canal: "whatsapp", items: [{ id: products()[0].id, opts: baseOpts(products()[0]), qty: 1, price: unitPrice(products()[0], baseOpts(products()[0])) }], pago: "Transferencia", entrega: "Retiro en Córdoba", estado: "entregado" };
     $("#sDate").value = draft.fecha; $("#sCode").value = draft.id || ""; $("#sClient").value = draft.cliente || ""; $("#sTel").value = draft.tel || ""; $("#sEmail").value = draft.email || ""; $("#sCanal").value = draft.canal || "whatsapp"; $("#sPromos").checked = !!draft.promos;
-    $("#sPay").value = draft.pago; $("#sShip").value = draft.entrega; $("#sEstado").value = draft.estado || "entregado";
+    $("#sPay").value = draft.pago; $("#sShip").value = draft.entrega; $("#sEstado").value = draft.estado || "entregado"; $("#sNotas").value = draft.notas || "";
     renderItems(); open($("#saleModal"));
   }
   const prodOptions = (sel) => products().slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="${esc(p.id)}" ${p.id === sel ? "selected" : ""}>${esc(p.name)}</option>`).join("");
@@ -305,7 +362,7 @@ window.addEventListener("adm:ready", async () => {
     const code = $("#sCode").value.trim() || "OC-" + Date.now().toString(36).slice(-5).toUpperCase();
     if (sales.some((s) => s.id === code)) { toast("Ya hay una venta con ese código", "!"); return; }
     const sale = { id: code, fecha: $("#sDate").value || today(), cliente: $("#sClient").value.trim(), tel: $("#sTel").value.trim(), email: $("#sEmail").value.trim().toLowerCase(), promos: $("#sPromos").checked,
-      canal: $("#sCanal").value, estado: $("#sEstado").value, items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value };
+      canal: $("#sCanal").value, estado: $("#sEstado").value, notas: $("#sNotas").value.trim(), items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value };
     const btn = $('#saleForm [type="submit"]'); btn.disabled = true;
     try { await DB.orders.add(sale); await reload(); close($("#saleModal")); render(); toast("Venta registrada"); }
     catch (err) { toast(err.message, "!"); }
@@ -363,10 +420,15 @@ window.addEventListener("adm:ready", async () => {
       const ws3 = XLSX.utils.aoa_to_sheet([["Producto", "Categoría", "Unidades", "Facturación (USD)"], ...Object.values(byP).sort((a, b) => b.r - a.r).map((o) => [o.n, o.c, o.u, Math.round(o.r)])]);
       ws3["!cols"] = [{ wch: 32 }, { wch: 14 }, { wch: 10 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws3, "Productos");
-      const ws4 = XLSX.utils.aoa_to_sheet([["Fecha", "Pedido", "Cliente", "Email", "Teléfono", "Producto", "Variante", "Categoría", "Cantidad", "Precio unitario (USD)", "Subtotal (USD)", "Pago", "Entrega", "Canal", "Estado"],
-        ...R.L.sort((a, b) => b.s.fecha.localeCompare(a.s.fecha)).map((l) => [l.s.fecha, l.s.id, l.s.cliente || "", l.s.email || "", l.s.tel || "", l.it.name, (l.it.opts || []).join(", "), CATS[l.it.cat] || l.it.cat, l.it.qty, l.it.price, l.amount, l.s.pago, l.s.entrega, l.s.canal || "", l.s.estado || ""])]);
+      const ws4 = XLSX.utils.aoa_to_sheet([["Fecha", "Pedido", "Cliente", "Email", "Teléfono", "Producto", "Variante", "Categoría", "Cantidad", "Precio unitario (USD)", "Subtotal (USD)", "Pago", "Entrega", "Canal", "Estado", "Notas"],
+        ...R.L.sort((a, b) => b.s.fecha.localeCompare(a.s.fecha)).map((l) => [l.s.fecha, l.s.id, l.s.cliente || "", l.s.email || "", l.s.tel || "", l.it.name, (l.it.opts || []).join(", "), CATS[l.it.cat] || l.it.cat, l.it.qty, l.it.price, l.amount, l.s.pago, l.s.entrega, l.s.canal || "", l.s.estado || "", l.s.notas || ""])]);
       ws4["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 20 }, { wch: 26 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 9 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, ws4, "Detalle");
+      const canc = cancelled().filter((s) => s.fecha >= f.from && s.fecha <= f.to);
+      const ws5 = XLSX.utils.aoa_to_sheet([["Fecha", "Pedido", "Cliente", "Email", "Teléfono", "Productos", "Total (USD)", "Estado anterior", "Motivo de cancelación", "Notas"],
+        ...canc.map((s) => [s.fecha, s.id, s.cliente || "", s.email || "", s.tel || "", s.items.map((it) => `${it.qty}x ${it.name}${(it.opts || []).length ? " (" + it.opts.join(", ") + ")" : ""}`).join("; "), s.total, s.estadoPrevio || "", s.motivo || "", s.notas || ""])]);
+      ws5["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 20 }, { wch: 26 }, { wch: 14 }, { wch: 40 }, { wch: 11 }, { wch: 14 }, { wch: 36 }, { wch: 36 }];
+      XLSX.utils.book_append_sheet(wb, ws5, "Cancelados");
       XLSX.writeFile(wb, `ventas-oneclub-${f.from}-a-${f.to}.xlsx`);
       toast("Excel descargado");
     } catch { toast("No se pudo generar el Excel. Revisá tu conexión.", "!"); }

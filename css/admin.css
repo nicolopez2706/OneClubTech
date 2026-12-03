@@ -281,3 +281,6 @@ h3 .adm-badge { margin-left: 6px; vertical-align: 3px; }
 .adm-sale__novar { align-self: center; font-size: 13px; }
 .adm-del { color: var(--muted-2); }
 .adm-del.is-confirm { color: #f87171; }
+
+.adm-note { display: block; max-width: 260px; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cancelModal textarea, #sNotas { width: 100%; }
