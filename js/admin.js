@@ -148,6 +148,29 @@
   });
 
   /* ---------- productos ---------- */
+  /* unidades: stock real y reservadas por pedidos pendientes */
+  const combosOf = (p) => (p.options || []).filter((o) => o.values.length).reduce((acc, o) => acc.flatMap((c) => o.values.map((v) => [...c, v.label])), [[]]).map((c) => c.join("|"));
+  function reservedOf(id) {
+    const out = {}, sales = window.ADM && window.ADM.sales ? window.ADM.sales() : [];
+    sales.forEach((s) => { if (s.demo || s.estado !== "pendiente") return; (s.items || []).forEach((it) => { if (it.id !== id) return; const k = (it.opts || []).join("|"); out[k] = (out[k] || 0) + (+it.qty || 1); }); });
+    return out;
+  }
+  function unitsCell(p, i) {
+    const m = inv[p.id], has = m && Object.keys(m).length, res = reservedOf(p.id);
+    const resN = Object.values(res).reduce((a, n) => a + n, 0);
+    const resTxt = resN ? `<small class="adm-res">${resN} reservada${resN === 1 ? "" : "s"}</small>` : "";
+    if (combosOf(p).length === 1 && combosOf(p)[0] === "") {
+      const n = has ? +m[""] || 0 : "";
+      const free = has ? Math.max(0, n - (res[""] || 0)) : null;
+      return `<input class="adm-input adm-input--qty ${has && free === 0 ? "adm-input--zero" : ""}" type="number" min="0" step="1" value="${n}" placeholder="—" data-units="${i}" aria-label="Unidades de ${esc(p.name)}" title="Vacío = sin control de unidades" />${resTxt}`;
+    }
+    if (!has) return `<button class="btn btn--text btn--sm" data-units-open="${i}">Cargar por variante</button>${resTxt}`;
+    const total = Object.values(m).reduce((a, n) => a + (+n || 0), 0);
+    const out = combosOf(p).filter((k) => Math.max(0, (+m[k] || 0) - (res[k] || 0)) === 0).length;
+    return `<button class="btn btn--text btn--sm" data-units-open="${i}">${total} u.${out ? ` · <span class="adm-warn">${out} agotada${out === 1 ? "" : "s"}</span>` : ""}</button>${resTxt}`;
+  }
+  // Al cambiar el estado de un pedido el stock real cambia: se vuelve a leer.
+  window.addEventListener("adm:sales", async () => { try { inv = await DB.inventory.all(); } catch { /* */ } renderProducts(); });
   function renderProducts() {
     const q = $("#admSearch").value.trim().toLowerCase(), cat = $("#admCat").value;
     const list = data.products.map((p, i) => ({ p, i })).filter(({ p }) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => a.p.rank - b.p.rank);
@@ -157,10 +180,11 @@
       <td><button class="adm-link" data-edit="${i}">${esc(p.name)}</button><small>${esc(CATS[p.cat] || p.cat)}${p.tag ? " · " + esc(p.tag) : ""}${(p.options || []).length ? " · " + p.options.map((o) => esc(o.name)).join(", ") : ""}</small></td>
       <td><input class="adm-input adm-input--price" type="number" step="0.01" min="0" value="${+p.price}" data-price="${i}" aria-label="Precio de ${esc(p.name)}" /></td>
       <td class="adm-muted" data-ars="${i}">${ars(p.price)}</td>
-      <td><label class="switch"><input type="checkbox" data-stock="${i}" ${p.stock !== false ? "checked" : ""} aria-label="Stock de ${esc(p.name)}" /><span></span></label>${inv[p.id] && Object.keys(inv[p.id]).length ? `<small class="${Object.values(inv[p.id]).some((n) => n > 0) ? "" : "adm-warn"}">${Object.values(inv[p.id]).reduce((a, n) => a + n, 0)} u.</small>` : ""}</td>
+      <td><label class="switch"><input type="checkbox" data-stock="${i}" ${p.stock !== false ? "checked" : ""} aria-label="A la venta: ${esc(p.name)}" /><span></span></label></td>
+      <td>${unitsCell(p, i)}</td>
       <td><input class="adm-input adm-input--rank" type="number" step="0.5" value="${p.rank ?? ""}" data-rank="${i}" aria-label="Orden" /></td>
       <td class="adm-actions"><button class="btn btn--text btn--sm" data-edit="${i}">Editar</button><button class="btn btn--text btn--sm" data-dup="${i}">Duplicar</button></td>
-    </tr>`).join("") || `<tr><td colspan="7" class="adm-empty">No hay productos con ese filtro.</td></tr>`;
+    </tr>`).join("") || `<tr><td colspan="8" class="adm-empty">No hay productos con ese filtro.</td></tr>`;
   }
   $("#admSearch").addEventListener("input", renderProducts);
   $("#admCat").addEventListener("change", renderProducts);
@@ -169,13 +193,21 @@
     if (t.dataset.price != null) { const p = data.products[+t.dataset.price]; p.price = +t.value || 0; $(`[data-ars="${t.dataset.price}"]`).textContent = ars(p.price); save(); }
     if (t.dataset.rank != null) { data.products[+t.dataset.rank].rank = +t.value || 0; save(); }
   });
-  $("#prodRows").addEventListener("change", (e) => {
+  $("#prodRows").addEventListener("change", async (e) => {
     const t = e.target;
+    if (t.dataset.units != null) {
+      const p = data.products[+t.dataset.units], v = t.value.trim();
+      const map = v === "" ? null : { "": Math.max(0, Math.round(+v || 0)) };
+      try { await DB.inventory.set(p.id, map); if (map) inv[p.id] = map; else delete inv[p.id]; toast(map ? `${p.name}: ${map[""]} unidades` : `${p.name}: sin control de unidades`); renderProducts(); }
+      catch (err) { toast("No se pudo guardar: " + err.message, "!"); }
+      return;
+    }
     if (t.dataset.stock != null) { data.products[+t.dataset.stock].stock = t.checked; t.closest("tr").classList.toggle("is-off", !t.checked); save(); renderProducts(); }
   });
   $("#prodRows").addEventListener("click", (e) => {
-    const ed = e.target.closest("[data-edit]"), dup = e.target.closest("[data-dup]");
+    const ed = e.target.closest("[data-edit]"), dup = e.target.closest("[data-dup]"), uo = e.target.closest("[data-units-open]");
     if (ed) openEditor(+ed.dataset.edit);
+    if (uo) { openEditor(+uo.dataset.unitsOpen); setTimeout(() => { if (!$("#edInvOn").checked) $("#edInvOn").click(); $("#edInvWrap").scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); }
     if (dup) {
       const c = structuredClone(data.products[+dup.dataset.dup]);
       c.name += " (copia)"; c.id = uniqueId(slug(c.name)); data.products.push(c); save(); renderProducts(); openEditor(data.products.length - 1);
@@ -247,7 +279,7 @@
   }));
 
   /* stock por variante */
-  const combos = () => (ed.options || []).filter((o) => o.values.length).reduce((acc, o) => acc.flatMap((c) => o.values.map((v) => [...c, v.label])), [[]]).map((c) => c.join("|"));
+  const combos = () => combosOf(ed);
   let edInv = null;
   function renderInv() {
     if (!ed.id) { $("#edInvWrap").hidden = true; return; }
@@ -256,7 +288,8 @@
     $("#edInvOn").checked = !!edInv.map;
     $("#edInvActions").hidden = false;
     if (!edInv.map) { $("#edInv").innerHTML = ""; return; }
-    $("#edInv").innerHTML = combos().map((k) => `<label class="adm-inv__row"><span>${esc(k.replace(/\|/g, " · ") || "Unidades")}</span><input class="adm-input" type="number" min="0" step="1" value="${+edInv.map[k] || 0}" data-inv="${esc(k)}" /></label>`).join("");
+    const res = reservedOf(ed.id);
+    $("#edInv").innerHTML = combos().map((k) => `<label class="adm-inv__row"><span>${esc(k.replace(/\|/g, " · ") || "Unidades")}${res[k] ? ` <small class="adm-res">${res[k]} reservada${res[k] === 1 ? "" : "s"}</small>` : ""}</span><input class="adm-input" type="number" min="0" step="1" value="${+edInv.map[k] || 0}" data-inv="${esc(k)}" /></label>`).join("");
   }
   $("#edInvOn").addEventListener("change", (e) => { edInv.map = e.target.checked ? Object.fromEntries(combos().map((k) => [k, 0])) : null; renderInv(); });
   $("#edInv").addEventListener("input", (e) => { const t = e.target.closest("[data-inv]"); if (t) edInv.map[t.dataset.inv] = Math.max(0, Math.round(+t.value || 0)); });

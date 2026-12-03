@@ -85,6 +85,13 @@
     }
     return inv;
   }
+  // Igual que en la base: pendiente reserva; confirmado, enviado y entregado descuentan; cancelado devuelve.
+  const RESERVA = ["pendiente"], DESCUENTA = ["confirmado", "enviado", "entregado"];
+  function demoAvailable() {
+    const inv = JSON.parse(JSON.stringify(demoInv()));
+    demo.sales().forEach((s) => { if (s.demo || !RESERVA.includes(s.estado)) return; (s.items || []).forEach((it) => { const m = inv[it.id]; const k = vkey(it.opts); if (m && k in m) m[k] = Math.max(0, m[k] - (+it.qty || 1)); }); });
+    return inv;
+  }
   function demoMove(items, sign) {
     const inv = demoInv();
     (items || []).forEach((it) => { const m = inv[it.id]; const k = vkey(it.opts); if (m && k in m) m[k] = Math.max(0, m[k] + sign * (+it.qty || 1)); });
@@ -100,7 +107,7 @@
     return ok;
   }
   function demoNotify(id) {
-    const inv = demoInv()[id], p = products.find((x) => x.id === id);
+    const inv = demoAvailable()[id], p = products.find((x) => x.id === id);
     if (!p || p.stock === false) return;
     const all = ls.get("demo_alerts", []);
     all.forEach((a) => {
@@ -175,7 +182,7 @@
     orders: {
       async create({ items, contacto, entrega, direccion, pago, provincia }) {
         const lines = items.map(priceLine);
-        const inv = demoInv();
+        const inv = demoAvailable();
         lines.forEach((l) => {
           const m = inv[l.id]; if (!m) return;
           const d = m[vkey(l.opts)] || 0;
@@ -190,20 +197,22 @@
           items: lines, total: sub + envio, envio, provincia: provincia || "", pago, entrega, direccion: direccion || "", estado: "pendiente", canal: "web",
         };
         demo.saveSales([sale, ...demo.sales()]);
-        demoMove(lines, -1);
         if (sale.email) demoMail(sale.email, `Recibimos tu pedido ${sale.id}`, "pedido");
         return { code: sale.id, total: sale.total, envio, items: lines };
       },
       async mine() { if (!DB.user) return []; const me = DB.user; return demo.sales().filter((s) => s.userId === me.id || (s.email && s.email === me.email)); },
       async list() { return demo.sales(); },
-      async add(sale) { const all = demo.sales(); if (all.some((s) => s.id === sale.id)) throw new Error("Ya hay una venta con ese código"); demo.saveSales([sale, ...all]); if (sale.estado !== "cancelado") demoMove(sale.items, -1); return sale; },
+      async add(sale) { const all = demo.sales(); if (all.some((s) => s.id === sale.id)) throw new Error("Ya hay una venta con ese código"); demo.saveSales([sale, ...all]); if (DESCUENTA.includes(sale.estado)) demoMove(sale.items, -1); return sale; },
       async update(id, patch) {
         const all = demo.sales(); const s = all.find((x) => x.id === id);
-        if (s && !s.demo && patch.estado && patch.estado !== s.estado) { if (patch.estado === "cancelado") demoMove(s.items, 1); else if (s.estado === "cancelado") demoMove(s.items, -1); }
+        if (s && !s.demo && patch.estado && patch.estado !== s.estado) { const a = DESCUENTA.includes(s.estado), b = DESCUENTA.includes(patch.estado); if (!a && b) demoMove(s.items, -1); else if (a && !b) demoMove(s.items, 1); }
+        const freed = s && !s.demo && patch.estado === "cancelado" && s.estado !== "cancelado";
         if (s && patch.estado === "enviado" && s.estado !== "enviado" && s.email && !s.demo) demoMail(s.email, /^retiro/i.test(s.entrega || "") ? `Tu pedido ${s.id} está listo para retirar` : `Tu pedido ${s.id} está en camino`, "enviado");
-        if (s) Object.assign(s, patch); demo.saveSales(all); return s;
+        if (s) Object.assign(s, patch); demo.saveSales(all);
+        if (freed) [...new Set(s.items.map((it) => it.id))].forEach(demoNotify);
+        return s;
       },
-      async remove(id) { const s = demo.sales().find((x) => x.id === id); if (s && !s.demo && s.estado !== "cancelado") demoMove(s.items, 1); demo.saveSales(demo.sales().filter((x) => x.id !== id)); },
+      async remove(id) { const s = demo.sales().find((x) => x.id === id); if (s && !s.demo && DESCUENTA.includes(s.estado)) demoMove(s.items, 1); demo.saveSales(demo.sales().filter((x) => x.id !== id)); },
       async clearDemo() { demo.saveSales(demo.sales().filter((s) => !s.demo)); ls.set("demo_profiles_off", true); ls.set("demo_reviews", demoReviews().filter((r) => !r.demo)); },
     },
     customers: {
@@ -222,6 +231,7 @@
     dolar: { async get() { return ls.get("demo_dolar", null); }, async save(d) { ls.set("demo_dolar", d); } },
     inventory: {
       async all() { return demoInv(); },
+      async available() { return demoAvailable(); },
       async set(id, map) { const inv = demoInv(); if (map) inv[id] = map; else delete inv[id]; ls.set("demo_inv", inv); demoNotify(id); },
     },
     reviews: {
@@ -390,6 +400,10 @@
         const rows = unwrap(await sb.from("inventario").select("producto,variante,cantidad").limit(10000));
         const out = {}; rows.forEach((r) => { (out[r.producto] = out[r.producto] || {})[r.variante] = r.cantidad; }); return out;
       },
+      async available() {
+        const rows = unwrap(await sb.rpc("stock_web"));
+        const out = {}; (rows || []).forEach((r) => { (out[r.producto] = out[r.producto] || {})[r.variante] = r.cantidad; }); return out;
+      },
       async set(id, map) {
         unwrap(await sb.from("inventario").delete().eq("producto", id));
         if (map) { const rows = Object.entries(map).map(([variante, cantidad]) => ({ producto: id, variante, cantidad: Math.max(0, Math.round(+cantidad || 0)) })); if (rows.length) unwrap(await sb.from("inventario").insert(rows)); }
@@ -432,7 +446,7 @@
   DB.ready = api.init().catch((e) => {
     console.error("Base de datos no disponible, sigo en modo demo", e);
     DB.mode = "demo"; DB.offline = true;
-    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests, inventory: demoApi.inventory, dolar: demoApi.dolar });
+    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests, inventory: demoApi.inventory, dolar: demoApi.dolar, reviews: demoApi.reviews, stockAlerts: demoApi.stockAlerts, mail: demoApi.mail });
     return demoApi.init();
   }).then(() => DB);
 

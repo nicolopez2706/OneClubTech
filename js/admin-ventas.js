@@ -219,7 +219,7 @@ window.addEventListener("adm:ready", async () => {
       <td>${esc(s.fecha.split("-").reverse().join("/"))}</td><td>${esc(s.id)}${s.demo ? ' <small class="adm-pill">ejemplo</small>' : ""}</td><td>${esc(s.cliente || "—")}</td>
       <td>${s.items.map((it) => `${it.qty}× ${esc(it.name)}`).join("<br/>")}</td><td>${esc(s.pago)}</td><td><b>${money(s.total)}</b></td>
       <td><select class="adm-input adm-state adm-state--${esc(s.estado || "entregado")}" data-state="${esc(s.id)}" aria-label="Estado">${ESTADOS.map((e) => `<option value="${e}" ${e === (s.estado || "entregado") ? "selected" : ""}>${e[0].toUpperCase() + e.slice(1)}</option>`).join("")}</select></td>
-      <td><button class="adm-x" data-del="${esc(s.id)}" aria-label="Borrar venta">✕</button></td></tr>`).join("") || `<tr><td colspan="8" class="adm-empty">No hay ventas con estos filtros.</td></tr>`;
+      <td><button class="btn btn--text btn--sm adm-del" data-del="${esc(s.id)}" title="Borrar esta venta (si había descontado stock, lo devuelve)">Borrar</button></td></tr>`).join("") || `<tr><td colspan="8" class="adm-empty">No hay ventas con estos filtros.</td></tr>`;
     $("#vMore").hidden = orders.length <= shown;
     return { L, S, months, byM, top, orders };
   }
@@ -232,7 +232,7 @@ window.addEventListener("adm:ready", async () => {
   $("#vMore").addEventListener("click", () => { shown += 25; render(); });
   $("#vRows").addEventListener("click", (e) => {
     const b = e.target.closest("[data-del]"); if (!b) return;
-    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "¿Borrar?"; b.classList.add("is-confirm"); setTimeout(() => { b.dataset.confirm = ""; b.textContent = "✕"; b.classList.remove("is-confirm"); }, 3000); return; }
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "¿Seguro?"; b.classList.add("is-confirm"); setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Borrar"; b.classList.remove("is-confirm"); }, 3000); return; }
     DB.orders.remove(b.dataset.del).then(reload).then(() => { render(); toast("Venta borrada"); }, (err) => toast(err.message, "!"));
   });
   $("#vRows").addEventListener("change", async (e) => {
@@ -264,16 +264,25 @@ window.addEventListener("adm:ready", async () => {
 
   let draft = null;
   function openSale(pre) {
-    draft = pre || { fecha: today(), id: "", cliente: "", tel: "", email: "", canal: "whatsapp", items: [{ id: products()[0].id, opts: [], qty: 1, price: products()[0].price }], pago: "Transferencia", entrega: "Retiro en Córdoba" };
+    draft = pre || { fecha: today(), id: "", cliente: "", tel: "", email: "", canal: "whatsapp", items: [{ id: products()[0].id, opts: baseOpts(products()[0]), qty: 1, price: unitPrice(products()[0], baseOpts(products()[0])) }], pago: "Transferencia", entrega: "Retiro en Córdoba", estado: "entregado" };
     $("#sDate").value = draft.fecha; $("#sCode").value = draft.id || ""; $("#sClient").value = draft.cliente || ""; $("#sTel").value = draft.tel || ""; $("#sEmail").value = draft.email || ""; $("#sCanal").value = draft.canal || "whatsapp"; $("#sPromos").checked = !!draft.promos;
-    $("#sPay").value = draft.pago; $("#sShip").value = draft.entrega;
+    $("#sPay").value = draft.pago; $("#sShip").value = draft.entrega; $("#sEstado").value = draft.estado || "entregado";
     renderItems(); open($("#saleModal"));
   }
   const prodOptions = (sel) => products().slice().sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="${esc(p.id)}" ${p.id === sel ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  // Si el producto tiene opciones, se eligen de una lista: así la venta descuenta el stock de esa variante exacta.
+  const baseOpts = (p) => (p && p.options || []).filter((o) => o.values.length).map((o) => o.values[0].label);
+  const unitPrice = (p, opts) => (p ? +p.price + (p.options || []).reduce((s, o, oi) => s + (+((o.values.find((v) => v.label === opts[oi]) || {}).delta) || 0), 0) : 0);
+  function optSelects(it, i) {
+    const p = products().find((x) => x.id === it.id);
+    const opts = (p && p.options || []).filter((o) => o.values.length);
+    if (!opts.length) return `<span class="adm-muted adm-sale__novar">Sin variantes</span>`;
+    return `<span class="adm-sale__vars">${opts.map((o, oi) => `<select class="adm-input" data-iv="${i}:${oi}" aria-label="${esc(o.name)}">${o.values.map((v) => `<option ${v.label === (it.opts || [])[oi] ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select>`).join("")}</span>`;
+  }
   function renderItems() {
     $("#sItems").innerHTML = draft.items.map((it, i) => `<div class="adm-opt__row adm-sale__item">
       <select class="adm-input" data-ip="${i}" aria-label="Producto">${prodOptions(it.id)}</select>
-      <input class="adm-input" data-io="${i}" value="${esc((it.opts || []).join(", "))}" placeholder="Variante (ej. 256 GB, Negro)" aria-label="Variante" />
+      ${optSelects(it, i)}
       <input class="adm-input adm-sale__qty" type="number" min="1" data-iq="${i}" value="${it.qty}" aria-label="Cantidad" />
       <label class="adm-delta">USD <input class="adm-input" type="number" step="0.01" min="0" data-ipr="${i}" value="${it.price}" aria-label="Precio unitario" /></label>
       ${draft.items.length > 1 ? `<button type="button" class="adm-x" data-idel="${i}" aria-label="Quitar">✕</button>` : ""}
@@ -282,21 +291,21 @@ window.addEventListener("adm:ready", async () => {
   }
   $("#sItems").addEventListener("input", (e) => {
     const t = e.target;
-    if (t.dataset.ip != null) { const p = products().find((x) => x.id === t.value); Object.assign(draft.items[+t.dataset.ip], { id: p.id, price: p.price, opts: [] }); renderItems(); return; }
-    if (t.dataset.io != null) draft.items[+t.dataset.io].opts = t.value.split(",").map((x) => x.trim()).filter(Boolean);
+    if (t.dataset.ip != null) { const p = products().find((x) => x.id === t.value); const opts = baseOpts(p); Object.assign(draft.items[+t.dataset.ip], { id: p.id, opts, price: unitPrice(p, opts) }); renderItems(); return; }
+    if (t.dataset.iv != null) { const [i, oi] = t.dataset.iv.split(":").map(Number); const it = draft.items[i], p = products().find((x) => x.id === it.id); it.opts = (it.opts && it.opts.length ? it.opts : baseOpts(p)).slice(); it.opts[oi] = t.value; it.price = unitPrice(p, it.opts); renderItems(); return; }
     if (t.dataset.iq != null) draft.items[+t.dataset.iq].qty = Math.max(1, +t.value || 1);
     if (t.dataset.ipr != null) draft.items[+t.dataset.ipr].price = +t.value || 0;
     $("#sTotal").textContent = money(draft.items.reduce((s, it) => s + it.price * it.qty, 0));
   });
   $("#sItems").addEventListener("click", (e) => { const b = e.target.closest("[data-idel]"); if (b) { draft.items.splice(+b.dataset.idel, 1); renderItems(); } });
-  $("#sAddItem").addEventListener("click", () => { const p = products()[0]; draft.items.push({ id: p.id, opts: [], qty: 1, price: p.price }); renderItems(); });
+  $("#sAddItem").addEventListener("click", () => { const p = products()[0]; draft.items.push({ id: p.id, opts: baseOpts(p), qty: 1, price: unitPrice(p, baseOpts(p)) }); renderItems(); });
   $("#saleForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const items = draft.items.map((it) => { const p = products().find((x) => x.id === it.id) || {}; return { id: it.id, name: p.name || it.name, cat: p.cat || "accesorios", opts: it.opts || [], qty: it.qty, price: it.price }; });
     const code = $("#sCode").value.trim() || "OC-" + Date.now().toString(36).slice(-5).toUpperCase();
     if (sales.some((s) => s.id === code)) { toast("Ya hay una venta con ese código", "!"); return; }
     const sale = { id: code, fecha: $("#sDate").value || today(), cliente: $("#sClient").value.trim(), tel: $("#sTel").value.trim(), email: $("#sEmail").value.trim().toLowerCase(), promos: $("#sPromos").checked,
-      canal: $("#sCanal").value, estado: "confirmado", items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value };
+      canal: $("#sCanal").value, estado: $("#sEstado").value, items, total: items.reduce((s, it) => s + it.price * it.qty, 0), pago: $("#sPay").value, entrega: $("#sShip").value };
     const btn = $('#saleForm [type="submit"]'); btn.disabled = true;
     try { await DB.orders.add(sale); await reload(); close($("#saleModal")); render(); toast("Venta registrada"); }
     catch (err) { toast(err.message, "!"); }

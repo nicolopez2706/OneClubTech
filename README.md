@@ -45,7 +45,7 @@ Las contraseñas las guarda Supabase encriptadas: nadie puede verlas. Los precio
 
 ## Stock, envíos y legales
 
-- **Stock por variante:** en el editor de cada producto, "Controlar unidades" permite cargar cuántas hay de cada capacidad y color. Cada venta descuenta sola, cancelar un pedido las devuelve, y en la tienda las opciones agotadas se ven tachadas ("¡Últimas 2 unidades!").
+- **Unidades:** en la tabla de *Productos* (columna *Unidades*) se carga cuántas hay; los productos con capacidad o color se cargan por variante. Un pedido **pendiente** reserva las unidades (la web muestra disponible = unidades − reservadas); al pasarlo a **confirmado, enviado o entregado** se descuentan; **cancelado** o borrar la venta las devuelve. Las ventas cargadas a mano siguen la misma regla. En la tienda las opciones agotadas se ven tachadas ("¡Últimas 2 unidades!").
 - **Envíos:** en *Ajustes* se carga el costo por provincia (y un valor para el resto del país). El checkout lo suma solo; arriba del monto de envío sin cargo no se cobra.
 - **Legales:** Botón de arrepentimiento (`arrepentimiento.html`, con código de trámite y listado en *Ventas*), link a Defensa del Consumidor, y razón social, CUIT, dirección y horarios editables en *Ajustes*.
 - **Google y anuncios:** datos estructurados de producto y tienda, `sitemap.xml` (se regenera con `python3 tools/build_pages.py`), y Google Analytics / Píxel de Meta que se activan cargando sus códigos en `js/config.js`.

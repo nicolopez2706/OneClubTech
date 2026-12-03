@@ -81,7 +81,8 @@
     OC.dolar = dolar;
     if (DB) {
       DB.setProducts(catalog.products, catalog.config); DB.onChange(renderAccount); renderAccount();
-      OC.inv = await DB.inventory.all().catch(() => ({}));
+      // Disponible = stock real − pedidos todavía no entregados.
+      OC.inv = await (DB.inventory.available ? DB.inventory.available() : DB.inventory.all()).catch(() => ({}));
       // Si un producto lleva control de stock y no le queda nada, se muestra como sin stock.
       catalog.products.forEach((p) => { const m = OC.inv[p.id]; if (m && Object.keys(m).length && !Object.values(m).some((n) => n > 0)) p.stock = false; });
       OC.products = catalog.products.filter((p) => p.stock !== false || OC.preview);

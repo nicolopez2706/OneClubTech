@@ -72,7 +72,7 @@
         </div>
         <div class="adm-table-wrap">
           <table class="adm-table">
-            <thead><tr><th></th><th>Producto</th><th>Precio base (USD)</th><th>En pesos</th><th>Stock</th><th>Orden</th><th></th></tr></thead>
+            <thead><tr><th></th><th>Producto</th><th>Precio base (USD)</th><th>En pesos</th><th>A la venta</th><th>Unidades</th><th>Orden</th><th></th></tr></thead>
             <tbody id="prodRows"></tbody>
           </table>
         </div>
@@ -358,7 +358,7 @@
             </div>
             <div class="adm-sub" id="edInvWrap">
               <div class="adm-sub__head"><h3>Stock por variante</h3><label class="adm-check"><input type="checkbox" id="edInvOn" /> Controlar unidades</label></div>
-              <p class="adm-muted" id="edInvHelp">Sin control, el producto se vende mientras esté marcado "Hay stock". Con control, cada venta descuenta unidades y las opciones agotadas se ven tachadas.</p>
+              <p class="adm-muted" id="edInvHelp">Cargá las unidades que tenés en mano. Un pedido <b>pendiente</b> las reserva; al pasarlo a <b>confirmado, enviado o entregado</b> se descuentan, y si se <b>cancela</b> vuelven. La web muestra disponible = unidades − reservadas, y las opciones sin disponible se ven tachadas. Sin control, el producto se vende mientras esté "a la venta".</p>
               <div id="edInv" class="adm-inv"></div>
               <div class="adm-row" id="edInvActions" hidden><button type="button" class="btn btn--ghost btn--sm" id="edInvSave">Guardar stock</button><span class="adm-muted">El stock se guarda al instante, no hace falta publicar.</span></div>
             </div>
@@ -399,7 +399,9 @@
         <div class="form__grid adm-mt">
           <label class="field"><span>Medio de pago</span><select class="select select--full" id="sPay"><option>Transferencia</option><option>Efectivo</option><option>Tarjeta en cuotas</option></select></label>
           <label class="field"><span>Entrega</span><select class="select select--full" id="sShip"><option>Retiro en Córdoba</option><option>Envío a domicilio</option></select></label>
+          <label class="field"><span>Estado</span><select class="select select--full" id="sEstado"><option value="entregado">Entregado</option><option value="confirmado">Confirmado</option><option value="enviado">Enviado</option><option value="pendiente">Pendiente (reserva)</option></select></label>
         </div>
+        <p class="adm-muted">Confirmado, enviado o entregado descuentan el stock de esas variantes; pendiente solo lo reserva. Si después la borrás o la cancelás, el stock vuelve.</p>
         <div class="adm-sale__total"><span>Total</span><strong id="sTotal">USD 0</strong></div>
         <button class="btn btn--primary btn--block" type="submit">Guardar venta</button>
       </form>

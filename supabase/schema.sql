@@ -181,19 +181,65 @@ begin
 end $$;
 revoke all on function public.mover_stock(jsonb, int) from public, anon, authenticated;
 
+-- Stock según el estado del pedido:
+--   pendiente                       → reserva las unidades (la web no las ofrece, el stock no cambia)
+--   confirmado / enviado / entregado → descuenta las unidades del stock
+--   cancelado                       → devuelve las unidades al stock
+-- La web muestra disponible = stock − reservado, así dos clientes no compran la misma última unidad.
 create or replace function public.orders_stock() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'INSERT' then
-    if new.estado <> 'cancelado' then perform public.mover_stock(new.items, -1); end if;
+    if new.estado in ('confirmado', 'enviado', 'entregado') then perform public.mover_stock(new.items, -1); end if;
   elsif tg_op = 'UPDATE' then
-    if old.estado <> 'cancelado' and new.estado = 'cancelado' then perform public.mover_stock(old.items, 1);
-    elsif old.estado = 'cancelado' and new.estado <> 'cancelado' then perform public.mover_stock(new.items, -1); end if;
+    if old.estado not in ('confirmado', 'enviado', 'entregado') and new.estado in ('confirmado', 'enviado', 'entregado') then perform public.mover_stock(new.items, -1);
+    elsif old.estado in ('confirmado', 'enviado', 'entregado') and new.estado not in ('confirmado', 'enviado', 'entregado') then perform public.mover_stock(old.items, 1); end if;
   elsif tg_op = 'DELETE' then
-    if old.estado <> 'cancelado' then perform public.mover_stock(old.items, 1); end if;
+    if old.estado in ('confirmado', 'enviado', 'entregado') then perform public.mover_stock(old.items, 1); end if;
     return old;
   end if;
   return new;
+end $$;
+
+-- Clave de variante de un ítem de pedido ("256 GB|Negro").
+create or replace function public.item_vkey(it jsonb) returns text language sql immutable as $$
+  select coalesce((select string_agg(x, '|' order by n) from jsonb_array_elements_text(coalesce(it->'opts', '[]'::jsonb)) with ordinality as t(x, n)), '')
+$$;
+-- Unidades apartadas por pedidos pendientes (todavía sin confirmar).
+create or replace function public.reservado(p_producto text, p_variante text) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce(sum(greatest(1, coalesce((x->>'qty')::int, 1))), 0)::int
+  from public.orders o, jsonb_array_elements(o.items) x
+  where o.estado = 'pendiente' and x->>'id' = p_producto and public.item_vkey(x) = p_variante
+$$;
+revoke all on function public.reservado(text, text) from public, anon, authenticated;
+-- Lo que ve la tienda: disponible por variante.
+create or replace function public.stock_web() returns table (producto text, variante text, cantidad int)
+language sql stable security definer set search_path = public as $$
+  with r as (
+    select x->>'id' as p, public.item_vkey(x) as v, sum(greatest(1, coalesce((x->>'qty')::int, 1))) as q
+    from public.orders o, jsonb_array_elements(o.items) x
+    where o.estado = 'pendiente' group by 1, 2
+  )
+  select i.producto, i.variante, greatest(0, i.cantidad - coalesce(r.q, 0))::int
+  from public.inventario i left join r on r.p = i.producto and r.v = i.variante
+$$;
+revoke all on function public.stock_web() from public;
+grant execute on function public.stock_web() to anon, authenticated;
+
+-- Pasaje al nuevo criterio (se hace una sola vez): antes se descontaba al crear el pedido,
+-- así que a los pedidos pendientes se les devuelve el stock (ahora quedan como reservados).
+create table if not exists public.migraciones (nombre text primary key, hecha timestamptz not null default now());
+alter table public.migraciones enable row level security;
+do $$
+declare o record;
+begin
+  if not exists (select 1 from public.migraciones where nombre = 'stock_reserva_pendiente') then
+    for o in select items from public.orders where estado = 'pendiente' loop
+      perform public.mover_stock(o.items, 1);
+    end loop;
+    insert into public.migraciones (nombre) values ('stock_reserva_pendiente');
+  end if;
 end $$;
 drop trigger if exists orders_stock on public.orders;
 create trigger orders_stock after insert or update of estado or delete on public.orders
@@ -241,6 +287,7 @@ begin
       select coalesce(string_agg(x, '|' order by n), '') into vkey from jsonb_array_elements_text(chosen) with ordinality as t(x, n);
       disp := null;
       select cantidad into disp from public.inventario where producto = p->>'id' and variante = vkey for update;
+      disp := greatest(0, coalesce(disp, 0) - public.reservado(p->>'id', vkey));
       if coalesce(disp, 0) < qty then
         raise exception '%', case when coalesce(disp, 0) = 0 then format('%s (%s) se quedó sin stock', p->>'name', replace(vkey, '|', ', '))
                                   else format('De %s (%s) quedan %s', p->>'name', replace(vkey, '|', ', '), disp) end;
@@ -554,7 +601,7 @@ begin
   if p is null or p->>'stock' = 'false' then return 0; end if;
   con_inv := exists (select 1 from public.inventario where producto = p_producto);
   for a in select * from public.avisos_stock where producto = p_producto and avisado is null loop
-    continue when con_inv and not exists (select 1 from public.inventario i where i.producto = p_producto and i.cantidad > 0 and (a.variante = '' or i.variante = a.variante));
+    continue when con_inv and not exists (select 1 from public.stock_web() i where i.producto = p_producto and i.cantidad > 0 and (a.variante = '' or i.variante = a.variante));
     nombre := (p->>'name') || case when a.variante <> '' then ' (' || replace(a.variante, '|', ', ') || ')' else '' end;
     link := c.sitio || 'producto.html?id=' || p_producto;
     if public.enviar_mail(a.email, 'Volvió el ' || nombre,
@@ -660,3 +707,21 @@ begin
 end $$;
 revoke all on function public.crear_resena(text, int, text) from public, anon;
 grant execute on function public.crear_resena(text, int, text) to authenticated;
+
+-- Si se cancela un pedido que tenía unidades apartadas, puede volver a haber stock: avisar a quienes esperaban.
+create or replace function public.orders_libera_avisos() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pid text;
+begin
+  if (tg_op = 'DELETE' and old.estado = 'pendiente')
+     or (tg_op = 'UPDATE' and old.estado = 'pendiente' and new.estado = 'cancelado') then
+    for pid in select distinct x->>'id' from jsonb_array_elements(old.items) x loop
+      begin perform public.avisar_stock(pid);
+      exception when others then raise warning 'aviso de stock: %', sqlerrm; end;
+    end loop;
+  end if;
+  return null;
+end $$;
+drop trigger if exists orders_libera_avisos on public.orders;
+create trigger orders_libera_avisos after update of estado or delete on public.orders
+  for each row execute function public.orders_libera_avisos();
