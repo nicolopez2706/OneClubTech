@@ -28,6 +28,7 @@
           <div class="pdp__info">
             <span class="tag tag--hot" id="pdTag" hidden></span>
             <h1 class="pdp__title" id="pdTitle">Cargando…</h1>
+            <a class="pd-rating" id="pdRating" href="#opiniones" hidden></a>
             <p class="pdp__desc" id="pdDesc"></p>
             <div class="pdp__price">
               <strong id="pdPrice"></strong>
@@ -35,6 +36,10 @@
             </div>
             <p class="pdp__cuotas" id="pdCuotas"></p>
             <div class="pm__opts" id="pdOpts"></div>
+            <form class="pd-notify" id="pdNotify" hidden novalidate>
+              <p><b>¿Lo querés?</b> Dejanos tu mail y te avisamos apenas vuelva.</p>
+              <div class="pd-notify__row"><input type="email" id="pdNotifyMail" placeholder="tu@mail.com" aria-label="Tu mail" autocomplete="email" required /><button class="btn btn--primary" type="submit">Avisame</button></div>
+            </form>
             <div class="pm__actions">
               <div class="qty"><button data-qty="-1" aria-label="Menos">−</button><span id="pdQty">1</span><button data-qty="1" aria-label="Más">+</button></div>
               <button class="btn btn--primary btn--grow" id="pdAdd">Agregar al carrito</button>
@@ -65,6 +70,21 @@
           <div><span class="kicker">Plan Canje</span><h3>Entregá tu iPhone actual y pagá solo la diferencia.</h3></div>
           <span class="btn btn--primary">Cotizá tu usado →</span>
         </a>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="opiniones">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div><span class="kicker">Opiniones</span><h2 class="section__title section__title--sm">Lo que dicen quienes lo compraron.</h2></div>
+        </div>
+        <div class="reviews">
+          <aside class="reviews__summary" id="rvSummary"></aside>
+          <div>
+            <div class="reviews__form" id="rvForm"></div>
+            <div class="reviews__list" id="rvList"></div>
+          </div>
+        </div>
       </div>
     </section>
 

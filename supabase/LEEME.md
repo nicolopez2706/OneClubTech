@@ -28,6 +28,12 @@ Supabase es gratis para este tamaño de tienda (hasta 50.000 usuarios por mes y 
    Abajo tiene que decir **1 row**. Si dice *Success. No rows returned*, el mail no coincide con el de la cuenta (revisá en **Authentication → Users**). Repetilo con el mail de cada persona que tenga que entrar al panel.
 6. **Subir el catálogo a la base.** Entrá a `admin.html`, ingresá con tu mail y contraseña, cambiá cualquier cosa (por ejemplo un precio y volvelo a dejar igual) y tocá **Publicar en la web**. Desde ahí la tienda lee el catálogo de la base.
 
+## Mails automáticos (cuando quieras activarlos)
+
+1. Supabase → **Database → Extensions** → buscá **pg_net** y activala (el `schema.sql` intenta activarla solo).
+2. Creá una cuenta en resend.com, verificá tu dominio y creá una API key.
+3. En el panel → **Ajustes → Mails automáticos** completá remitente y clave, Guardar, y probá con "Mandarme un mail de prueba".
+
 ## Recomendado antes de lanzar
 
 - **Mails en español y con remitente propio.** Supabase manda los mails de confirmación y de "olvidé mi contraseña" con un servidor de prueba que permite pocos envíos por hora. Para la tienda real, en **Authentication → Emails → SMTP Settings** conectá un servicio de mails (por ejemplo [Resend](https://resend.com), gratis hasta 3.000 por mes) y traducí las plantillas en **Email Templates**.

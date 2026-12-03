@@ -50,6 +50,12 @@ Las contraseñas las guarda Supabase encriptadas: nadie puede verlas. Los precio
 - **Legales:** Botón de arrepentimiento (`arrepentimiento.html`, con código de trámite y listado en *Ventas*), link a Defensa del Consumidor, y razón social, CUIT, dirección y horarios editables en *Ajustes*.
 - **Google y anuncios:** datos estructurados de producto y tienda, `sitemap.xml` (se regenera con `python3 tools/build_pages.py`), y Google Analytics / Píxel de Meta que se activan cargando sus códigos en `js/config.js`.
 
+## Opiniones, avisos de stock y mails automáticos
+
+- **Opiniones** (ficha de producto): solo opinan clientes con cuenta que compraron ese producto (pedido confirmado, enviado o entregado). Se publican solas y el vendedor las oculta o borra en *Opiniones y avisos*. Suman estrellas a Google (datos estructurados).
+- **Avisame cuando vuelva**: aparece cuando la opción elegida no tiene stock. Al cargar stock (o volver a marcar el producto con stock y publicar) la base manda el mail sola.
+- **Mails automáticos**: "Recibimos tu pedido", "Tu pedido está en camino / listo para retirar" (al pasar el pedido a *Enviado*) y "Volvió el producto". Salen desde la base con [Resend](https://resend.com) vía `pg_net`. Se configuran en *Ajustes → Mails automáticos* (remitente + clave); mientras estén vacíos no sale nada. Todo queda en "Últimos mails".
+
 ## Ventas y reportes (pestaña *Ventas* del admin)
 
 - **Cargar ventas:** cada pedido que llega por WhatsApp trae un código `OC-XXXXX`. Copiá el mensaje completo y pegalo en *Pegar pedido de WhatsApp*: el panel lo convierte en venta. También se puede cargar a mano con *+ Registrar venta* (ventas por Instagram o en persona).

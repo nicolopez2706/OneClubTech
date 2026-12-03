@@ -329,6 +329,26 @@
     progress.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* botón flotante: en el celu se corre al bajar y mientras escribís, para no tapar botones ni campos */
+  const fab = $(".fab");
+  if (fab) {
+    const small = matchMedia("(max-width: 760px)");
+    let lastY = scrollY, typing = false;
+    const fabUpdate = () => {
+      const y = scrollY, down = y > lastY + 4, up = y < lastY - 4;
+      const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 140;
+      if (small.matches) {
+        if (down && y > 120) fab.classList.add("fab--away");
+        else if (up || y <= 120) fab.classList.remove("fab--away");
+        fab.classList.toggle("fab--hide", typing || atEnd);
+      } else fab.classList.remove("fab--away", "fab--hide");
+      if (down || up) lastY = y;
+    };
+    addEventListener("scroll", fabUpdate, { passive: true });
+    document.addEventListener("focusin", (e) => { if (e.target.matches("input:not([type=checkbox]):not([type=radio]), textarea, select")) { typing = true; fabUpdate(); } });
+    document.addEventListener("focusout", () => { typing = false; setTimeout(fabUpdate, 50); });
+  }
   const menuBtn = $("#menuBtn"), nav = $("#nav");
   menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", nav.classList.toggle("is-open")));
   $$(".currency__btn").forEach((b) => b.addEventListener("click", () => OC.setCurrency(b.dataset.currency)));
@@ -520,7 +540,7 @@
     let ok = true;
     fields.forEach((inp) => {
       const bad = !inp.value.trim() || (inp.type === "email" && !/^\S+@\S+\.\S+$/.test(inp.value));
-      inp.closest(".field").classList.toggle("is-error", bad); if (bad) ok = false;
+      const box = inp.closest(".field") || inp; box.classList.toggle("is-error", bad); if (bad) ok = false;
     });
     return ok;
   };

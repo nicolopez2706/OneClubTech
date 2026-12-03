@@ -2,7 +2,7 @@
 OC.ready.then(() => {
   const { $, $$, esc, params } = OC;
   const DB = window.DB;
-  const ESTADO = { pendiente: ["Recibido", "Te vamos a escribir para confirmarlo"], confirmado: ["Confirmado", "Lo estamos preparando"], entregado: ["Entregado", "¡Que lo disfrutes!"], cancelado: ["Cancelado", ""] };
+  const ESTADO = { pendiente: ["Recibido", "Te vamos a escribir para confirmarlo"], confirmado: ["Confirmado", "Lo estamos preparando"], enviado: ["Enviado", "Ya salió o está listo para retirar"], entregado: ["Entregado", "¡Que lo disfrutes!"], cancelado: ["Cancelado", ""] };
   $("#accDemo").hidden = DB.mode !== "demo";
   let demoReset = DB.mode === "demo" && params.get("reset") === "demo";
 
@@ -21,7 +21,11 @@ OC.ready.then(() => {
     btn.disabled = false; btn.textContent = label;
   };
   const data = (form) => { const d = Object.fromEntries(new FormData(form)); $$('input[type="checkbox"]', form).forEach((c) => (d[c.name] = c.checked)); return d; };
-  const back = () => { if (params.get("volver") === "checkout") location.href = "index.html?checkout=1"; };
+  const back = () => {
+    const v = params.get("volver") || "";
+    if (v === "checkout") location.href = "index.html?checkout=1";
+    else if (/^producto:[a-z0-9-]+$/i.test(v)) location.href = `producto.html?id=${v.slice(9)}#opiniones`;
+  };
 
   $("#fLogin").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; if (!OC.validate($$("[required]", f))) return; busy(f, async () => { const d = data(f); await DB.auth.signIn(d.email, d.password); back(); }); });
 

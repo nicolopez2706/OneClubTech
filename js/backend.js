@@ -90,6 +90,41 @@
     (items || []).forEach((it) => { const m = inv[it.id]; const k = vkey(it.opts); if (m && k in m) m[k] = Math.max(0, m[k] + sign * (+it.qty || 1)); });
     ls.set("demo_inv", inv);
   }
+  // En la demo no se mandan mails: quedan anotados para ver qué se hubiera mandado.
+  function demoMail(para, asunto, tipo) {
+    const c = ls.get("demo_mailcfg", {});
+    const on = { pedido: c.pedido_recibido !== false, enviado: c.pedido_enviado !== false, stock: c.stock_vuelve !== false, prueba: true }[tipo];
+    if (!on) return false;
+    const ok = !!(c.remitente && c.api_key);
+    ls.set("demo_mails", [{ id: Date.now() + Math.random(), para, asunto, tipo, estado: ok ? "enviado" : "sin configurar", detalle: ok ? "Demo: no sale de verdad" : "Completá remitente y clave", creado: new Date().toISOString() }, ...ls.get("demo_mails", [])].slice(0, 200));
+    return ok;
+  }
+  function demoNotify(id) {
+    const inv = demoInv()[id], p = products.find((x) => x.id === id);
+    if (!p || p.stock === false) return;
+    const all = ls.get("demo_alerts", []);
+    all.forEach((a) => {
+      if (a.producto !== id || a.avisado) return;
+      const ok = !inv || Object.entries(inv).some(([k, n]) => n > 0 && (!a.variante || k === a.variante));
+      if (ok && demoMail(a.email, `Volvió el ${p.name}${a.variante ? ` (${a.variante.split("|").join(", ")})` : ""}`, "stock")) a.avisado = new Date().toISOString();
+    });
+    ls.set("demo_alerts", all);
+  }
+  function demoReviews() {
+    let r = ls.get("demo_reviews", null);
+    if (!r) {
+      const d = (n) => new Date(Date.now() - n * 864e5).toISOString();
+      r = [
+        { id: 1, producto: "ip18p", nombre: "Lucía G.", estrellas: 5, texto: "Llegó al otro día, sellado y con la factura. Súper atentos por WhatsApp.", creado: d(6) },
+        { id: 2, producto: "ip18p", nombre: "Martín S.", estrellas: 5, texto: "Entregué mi 15 Pro con el Plan Canje y me lo tomaron a buen precio.", creado: d(19) },
+        { id: 3, producto: "ip18p", nombre: "Camila R.", estrellas: 4, texto: "Todo perfecto, solo tardaron un poco en confirmar el pago.", creado: d(33) },
+        { id: 4, producto: "ip18pm", nombre: "Franco D.", estrellas: 5, texto: "Impecable. Retiré en Córdoba y me ayudaron a pasar todo del teléfono viejo.", creado: d(11) },
+        { id: 5, producto: "app3", nombre: "Julieta T.", estrellas: 5, texto: "Originales, se conectaron al toque con el iPhone.", creado: d(8) },
+      ].map((x) => ({ ...x, visible: true, demo: true, userId: null }));
+      ls.set("demo_reviews", r);
+    }
+    return r;
+  }
   const demo = {
     users: () => ls.get("demo_users", []),
     saveUsers: (u) => ls.set("demo_users", u),
@@ -156,6 +191,7 @@
         };
         demo.saveSales([sale, ...demo.sales()]);
         demoMove(lines, -1);
+        if (sale.email) demoMail(sale.email, `Recibimos tu pedido ${sale.id}`, "pedido");
         return { code: sale.id, total: sale.total, envio, items: lines };
       },
       async mine() { if (!DB.user) return []; const me = DB.user; return demo.sales().filter((s) => s.userId === me.id || (s.email && s.email === me.email)); },
@@ -164,10 +200,11 @@
       async update(id, patch) {
         const all = demo.sales(); const s = all.find((x) => x.id === id);
         if (s && !s.demo && patch.estado && patch.estado !== s.estado) { if (patch.estado === "cancelado") demoMove(s.items, 1); else if (s.estado === "cancelado") demoMove(s.items, -1); }
+        if (s && patch.estado === "enviado" && s.estado !== "enviado" && s.email && !s.demo) demoMail(s.email, /^retiro/i.test(s.entrega || "") ? `Tu pedido ${s.id} está listo para retirar` : `Tu pedido ${s.id} está en camino`, "enviado");
         if (s) Object.assign(s, patch); demo.saveSales(all); return s;
       },
       async remove(id) { const s = demo.sales().find((x) => x.id === id); if (s && !s.demo && s.estado !== "cancelado") demoMove(s.items, 1); demo.saveSales(demo.sales().filter((x) => x.id !== id)); },
-      async clearDemo() { demo.saveSales(demo.sales().filter((s) => !s.demo)); ls.set("demo_profiles_off", true); },
+      async clearDemo() { demo.saveSales(demo.sales().filter((s) => !s.demo)); ls.set("demo_profiles_off", true); ls.set("demo_reviews", demoReviews().filter((r) => !r.demo)); },
     },
     customers: {
       async list() {
@@ -185,7 +222,39 @@
     dolar: { async get() { return ls.get("demo_dolar", null); }, async save(d) { ls.set("demo_dolar", d); } },
     inventory: {
       async all() { return demoInv(); },
-      async set(id, map) { const inv = demoInv(); if (map) inv[id] = map; else delete inv[id]; ls.set("demo_inv", inv); },
+      async set(id, map) { const inv = demoInv(); if (map) inv[id] = map; else delete inv[id]; ls.set("demo_inv", inv); demoNotify(id); },
+    },
+    reviews: {
+      async list(producto) { return demoReviews().filter((r) => r.producto === producto && r.visible).sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async all() { return demoReviews().sort((a, b) => b.creado.localeCompare(a.creado)); },
+      async create(producto, estrellas, texto) {
+        if (!DB.user) throw new Error("Ingresá con tu cuenta para opinar");
+        const mine = await demoApi.orders.mine();
+        if (!mine.some((o) => ["confirmado", "enviado", "entregado"].includes(o.estado) && o.items.some((it) => it.id === producto))) throw new Error("Solo pueden opinar quienes compraron este producto en One Club");
+        const all = demoReviews().filter((r) => !(r.producto === producto && r.userId === DB.user.id));
+        const nombre = `${DB.user.nombre || ""} ${DB.user.apellido ? DB.user.apellido[0] + "." : ""}`.trim() || "Cliente de One Club";
+        all.push({ id: Date.now(), producto, userId: DB.user.id, nombre, estrellas, texto: String(texto || "").slice(0, 1000), visible: true, creado: new Date().toISOString() });
+        ls.set("demo_reviews", all);
+      },
+      async setVisible(id, visible) { const all = demoReviews(); const r = all.find((x) => x.id === id); if (r) r.visible = visible; ls.set("demo_reviews", all); },
+      async remove(id) { ls.set("demo_reviews", demoReviews().filter((x) => x.id !== id)); },
+    },
+    stockAlerts: {
+      async create(email, producto, variante) {
+        email = String(email || "").trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Revisá el mail");
+        const all = ls.get("demo_alerts", []).filter((a) => !(a.email === email && a.producto === producto && a.variante === (variante || "")));
+        all.push({ id: Date.now(), email, producto, variante: variante || "", creado: new Date().toISOString(), avisado: null });
+        ls.set("demo_alerts", all);
+      },
+      async list() { return ls.get("demo_alerts", []); },
+      async remove(id) { ls.set("demo_alerts", ls.get("demo_alerts", []).filter((a) => a.id !== id)); },
+    },
+    mail: {
+      async getConfig() { return { remitente: "", api_key: "", responder_a: "", sitio: "", pedido_recibido: true, pedido_enviado: true, stock_vuelve: true, ...ls.get("demo_mailcfg", {}) }; },
+      async saveConfig(c) { ls.set("demo_mailcfg", c); },
+      async log() { return ls.get("demo_mails", []); },
+      async test(para) { return demoMail(para, "Prueba de mails de One Club", "prueba"); },
     },
     requests: {
       async create(d) {
@@ -326,6 +395,24 @@
         if (map) { const rows = Object.entries(map).map(([variante, cantidad]) => ({ producto: id, variante, cantidad: Math.max(0, Math.round(+cantidad || 0)) })); if (rows.length) unwrap(await sb.from("inventario").insert(rows)); }
       },
     },
+    reviews: {
+      async list(producto) { return unwrap(await sb.from("resenas").select("id,producto,nombre,estrellas,texto,creado,visible").eq("producto", producto).eq("visible", true).order("creado", { ascending: false }).limit(100)); },
+      async all() { return unwrap(await sb.from("resenas").select("id,producto,nombre,estrellas,texto,creado,visible").order("creado", { ascending: false }).limit(1000)); },
+      async create(producto, estrellas, texto) { return unwrap(await sb.rpc("crear_resena", { p_producto: producto, p_estrellas: estrellas, p_texto: texto })); },
+      async setVisible(id, visible) { unwrap(await sb.from("resenas").update({ visible }).eq("id", id)); },
+      async remove(id) { unwrap(await sb.from("resenas").delete().eq("id", id)); },
+    },
+    stockAlerts: {
+      async create(email, producto, variante) { return unwrap(await sb.rpc("crear_aviso_stock", { p_email: email, p_producto: producto, p_variante: variante || "" })); },
+      async list() { return unwrap(await sb.from("avisos_stock").select("*").order("creado", { ascending: false }).limit(2000)); },
+      async remove(id) { unwrap(await sb.from("avisos_stock").delete().eq("id", id)); },
+    },
+    mail: {
+      async getConfig() { const { data, error } = await sb.from("mail_config").select("*").eq("id", 1).maybeSingle(); if (error) throw nice(error); return data || {}; },
+      async saveConfig(c) { unwrap(await sb.from("mail_config").upsert({ id: 1, ...c, updated_at: new Date().toISOString() })); },
+      async log() { return unwrap(await sb.from("mails_log").select("*").order("creado", { ascending: false }).limit(50)); },
+      async test(para) { return unwrap(await sb.rpc("mail_prueba", { p_para: para })); },
+    },
     requests: {
       async create(d) { return unwrap(await sb.rpc("crear_arrepentimiento", { p: d })); },
       async list() { return unwrap(await sb.from("arrepentimientos").select("*").order("creado", { ascending: false }).limit(500)); },
@@ -341,7 +428,7 @@
   };
 
   const api = DB.mode === "supabase" ? supaApi : demoApi;
-  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests, inventory: api.inventory, dolar: api.dolar });
+  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests, inventory: api.inventory, dolar: api.dolar, reviews: api.reviews, stockAlerts: api.stockAlerts, mail: api.mail });
   DB.ready = api.init().catch((e) => {
     console.error("Base de datos no disponible, sigo en modo demo", e);
     DB.mode = "demo"; DB.offline = true;

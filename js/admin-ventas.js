@@ -45,7 +45,7 @@ window.addEventListener("adm:ready", async () => {
   const DB = window.ADM.DB;
   DB.setProducts(products());
   let sales = [];
-  const ESTADOS = ["pendiente", "confirmado", "entregado", "cancelado"];
+  const ESTADOS = ["pendiente", "confirmado", "enviado", "entregado", "cancelado"];
   async function reload() {
     try { sales = await DB.orders.list(); } catch (e) { toast("No se pudieron leer las ventas: " + e.message, "!"); sales = []; }
     window.ADM.sales = () => sales;

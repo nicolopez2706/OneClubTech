@@ -52,12 +52,15 @@ create table if not exists public.orders (
   direccion     text,
   pago          text,
   canal         text not null default 'web' check (canal in ('web','whatsapp','instagram','local','otro')),
-  estado        text not null default 'pendiente' check (estado in ('pendiente','confirmado','entregado','cancelado')),
+  estado        text not null default 'pendiente' check (estado in ('pendiente','confirmado','enviado','entregado','cancelado')),
   notas         text,
   created_at    timestamptz not null default now()
 );
 alter table public.orders add column if not exists envio_usd numeric(12,2) not null default 0;
 alter table public.orders add column if not exists provincia text;
+-- estado "enviado" (o listo para retirar): manda el mail "tu pedido salió"
+alter table public.orders drop constraint if exists orders_estado_check;
+alter table public.orders add constraint orders_estado_check check (estado in ('pendiente','confirmado','enviado','entregado','cancelado'));
 create index if not exists orders_user_idx    on public.orders (user_id);
 create index if not exists orders_email_idx   on public.orders (lower(email));
 create index if not exists orders_created_idx on public.orders (created_at desc);
@@ -374,3 +377,286 @@ create policy "cotización: todos la leen"   on public.cotizacion for select usi
 create policy "cotización: admin la guarda" on public.cotizacion for all using (public.is_admin()) with check (public.is_admin());
 grant select on public.cotizacion to anon, authenticated;
 grant insert, update on public.cotizacion to authenticated;
+
+-- ═════════════ mails automáticos ═════════════
+-- Los manda la base con Resend (resend.com) a través de pg_net. Mientras el remitente o la clave
+-- estén vacíos (panel → Ajustes → Mails automáticos) no se manda nada y el pedido funciona igual.
+do $$ begin
+  create extension if not exists pg_net with schema extensions;
+exception when others then raise notice 'pg_net no está disponible: los mails quedan apagados (%).', sqlerrm;
+end $$;
+
+create table if not exists public.mail_config (
+  id              int primary key default 1 check (id = 1),
+  remitente       text not null default '',   -- ej: One Club <pedidos@tudominio.com.ar>
+  api_key         text not null default '',   -- clave de Resend (re_…); solo la ven los admins
+  responder_a     text not null default '',   -- adónde llegan las respuestas del cliente
+  sitio           text not null default 'https://nicolopez2706.github.io/OneClubTech/',
+  pedido_recibido boolean not null default true,
+  pedido_enviado  boolean not null default true,
+  stock_vuelve    boolean not null default true,
+  updated_at      timestamptz not null default now()
+);
+insert into public.mail_config (id) values (1) on conflict (id) do nothing;
+alter table public.mail_config enable row level security;
+drop policy if exists "mails: solo admin" on public.mail_config;
+create policy "mails: solo admin" on public.mail_config for all using (public.is_admin()) with check (public.is_admin());
+grant select, insert, update on public.mail_config to authenticated;
+
+create table if not exists public.mails_log (
+  id      bigint generated always as identity primary key,
+  para    text,
+  asunto  text,
+  tipo    text,              -- pedido, enviado, stock, prueba
+  estado  text,              -- enviado, sin configurar, error
+  detalle text,
+  creado  timestamptz not null default now()
+);
+alter table public.mails_log enable row level security;
+drop policy if exists "mails log: solo admin" on public.mails_log;
+create policy "mails log: solo admin" on public.mails_log for select using (public.is_admin());
+grant select on public.mails_log to authenticated;
+
+-- texto seguro para meter en el HTML del mail
+create or replace function public.h(t text) returns text language sql immutable as $$
+  select replace(replace(replace(replace(coalesce(t, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;')
+$$;
+create or replace function public.usd(n numeric) returns text language sql immutable as $$
+  select 'USD ' || replace(to_char(round(coalesce(n, 0)), 'FM999,999,990'), ',', '.')
+$$;
+
+-- plantilla con los colores de la marca
+create or replace function public.mail_html(p_titulo text, p_cuerpo text, p_boton text default null, p_link text default null) returns text
+language sql immutable as $$
+  select '<div style="background:#0a0a0a;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">'
+    || '<div style="max-width:540px;margin:0 auto;background:#151515;border:1px solid #262626;border-radius:18px;padding:32px 28px;color:#e8e8e8;font-size:15px;line-height:1.55">'
+    || '<p style="margin:0 0 22px;font-size:20px;font-weight:bold;color:#ffffff"><span style="color:#ff4a1c">&#9679;</span> One Club</p>'
+    || '<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#ffffff">' || p_titulo || '</h1>'
+    || p_cuerpo
+    || coalesce('<p style="margin:28px 0 4px"><a href="' || public.h(p_link) || '" style="display:inline-block;background:#ff4a1c;background-image:linear-gradient(90deg,#ff2e12,#ff6a00);color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:bold">' || p_boton || '</a></p>', '')
+    || '<p style="margin:30px 0 0;font-size:12px;color:#8a8a8a">One Club · Córdoba, Argentina. Si tenés dudas, respondé este mail o escribinos por WhatsApp.</p>'
+    || '</div></div>'
+$$;
+
+-- manda un mail (o lo anota como "sin configurar") y deja registro
+create or replace function public.enviar_mail(p_para text, p_asunto text, p_html text, p_tipo text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare c public.mail_config; rid bigint; body jsonb;
+begin
+  select * into c from public.mail_config where id = 1;
+  if coalesce(trim(p_para), '') = '' then return false; end if;
+  if c.id is null or trim(c.remitente) = '' or trim(c.api_key) = '' then
+    insert into public.mails_log (para, asunto, tipo, estado, detalle) values (p_para, p_asunto, p_tipo, 'sin configurar', 'Completá remitente y clave en Ajustes');
+    return false;
+  end if;
+  body := jsonb_build_object('from', trim(c.remitente), 'to', jsonb_build_array(trim(p_para)), 'subject', p_asunto, 'html', p_html);
+  if trim(c.responder_a) <> '' then body := body || jsonb_build_object('reply_to', trim(c.responder_a)); end if;
+  begin
+    execute 'select net.http_post(url := $1, body := $2, headers := $3)' into rid
+      using 'https://api.resend.com/emails', body,
+            jsonb_build_object('Authorization', 'Bearer ' || trim(c.api_key), 'Content-Type', 'application/json');
+    insert into public.mails_log (para, asunto, tipo, estado, detalle) values (p_para, p_asunto, p_tipo, 'enviado', 'pedido ' || rid);
+    return true;
+  exception when others then
+    insert into public.mails_log (para, asunto, tipo, estado, detalle) values (p_para, p_asunto, p_tipo, 'error', left(sqlerrm, 300));
+    return false;
+  end;
+end $$;
+
+-- detalle de productos de un pedido, para el mail
+create or replace function public.mail_items(p_items jsonb, p_envio numeric, p_total numeric) returns text
+language sql immutable as $$
+  select '<table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;color:#e8e8e8">'
+    || coalesce(string_agg('<tr><td style="padding:8px 0;color:#e8e8e8;border-bottom:1px solid #262626">' || (x->>'qty') || '&times; ' || public.h(x->>'name')
+         || case when jsonb_array_length(coalesce(x->'opts', '[]'::jsonb)) > 0 then ' <span style="color:#8a8a8a">(' || public.h((select string_agg(o, ', ') from jsonb_array_elements_text(x->'opts') o)) || ')</span>' else '' end
+         || '</td><td style="padding:8px 0;color:#e8e8e8;border-bottom:1px solid #262626;text-align:right;white-space:nowrap">' || public.usd((x->>'price')::numeric * (x->>'qty')::int) || '</td></tr>', ''), '')
+    || case when coalesce(p_envio, 0) > 0 then '<tr><td style="padding:8px 0;color:#8a8a8a">Envío</td><td style="padding:8px 0;color:#e8e8e8;text-align:right">' || public.usd(p_envio) || '</td></tr>' else '' end
+    || '<tr><td style="padding:12px 0 0;font-weight:bold;color:#ffffff">Total</td><td style="padding:12px 0 0;text-align:right;font-weight:bold;color:#ffffff">' || public.usd(p_total) || '</td></tr></table>'
+  from jsonb_array_elements(p_items) x
+$$;
+
+-- "Recibimos tu pedido" (pedidos de la web) y "Tu pedido salió / está listo para retirar"
+create or replace function public.orders_mails() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c public.mail_config; nombre text; retiro boolean; cuerpo text;
+begin
+  begin
+    select * into c from public.mail_config where id = 1;
+    if c.id is null or new.email is null then return null; end if;
+    nombre := public.h(split_part(trim(coalesce(new.nombre, '')), ' ', 1));
+    retiro := coalesce(new.entrega, '') ilike 'retiro%';
+    if tg_op = 'INSERT' and new.canal = 'web' and c.pedido_recibido then
+      cuerpo := '<p style="margin:0">Hola ' || nombre || ', ¡gracias por tu compra! Ya tenemos tu pedido <b style="color:#fff">' || public.h(new.code) || '</b>. '
+        || 'Te vamos a escribir para confirmar el pago y coordinar ' || case when retiro then 'el retiro.' else 'el envío.' end || '</p>'
+        || public.mail_items(new.items, new.envio_usd, new.total_usd)
+        || '<p style="margin:0;color:#b5b5b5;font-size:14px">Pago: ' || public.h(new.pago) || '<br>Entrega: ' || public.h(new.entrega)
+        || case when not retiro and coalesce(new.direccion, '') <> '' then ' · ' || public.h(new.direccion) || coalesce(', ' || public.h(new.provincia), '') else '' end || '</p>';
+      perform public.enviar_mail(new.email, 'Recibimos tu pedido ' || new.code, public.mail_html('Recibimos tu pedido', cuerpo, 'Ver mis pedidos', c.sitio || 'cuenta.html'), 'pedido');
+    elsif tg_op = 'UPDATE' and new.estado = 'enviado' and old.estado is distinct from 'enviado' and c.pedido_enviado then
+      cuerpo := case when retiro
+        then '<p style="margin:0">Hola ' || nombre || ', tu pedido <b style="color:#fff">' || public.h(new.code) || '</b> ya está listo. Podés pasar a buscarlo cuando quieras dentro del horario que coordinamos.</p>'
+        else '<p style="margin:0">Hola ' || nombre || ', tu pedido <b style="color:#fff">' || public.h(new.code) || '</b> ya salió. Te escribimos con el seguimiento para que sepas cuándo llega.</p>' end
+        || public.mail_items(new.items, new.envio_usd, new.total_usd);
+      perform public.enviar_mail(new.email, case when retiro then 'Tu pedido ' || new.code || ' está listo para retirar' else 'Tu pedido ' || new.code || ' está en camino' end,
+        public.mail_html(case when retiro then 'Tu pedido está listo' else 'Tu pedido está en camino' end, cuerpo, 'Ver mis pedidos', c.sitio || 'cuenta.html'), 'enviado');
+    end if;
+  exception when others then raise warning 'mail de pedido: %', sqlerrm;
+  end;
+  return null;
+end $$;
+drop trigger if exists orders_mails on public.orders;
+create trigger orders_mails after insert or update of estado on public.orders
+  for each row execute function public.orders_mails();
+
+-- ═════════════ "Avisame cuando vuelva" ═════════════
+create table if not exists public.avisos_stock (
+  id       bigint generated always as identity primary key,
+  email    text not null,
+  producto text not null,
+  variante text not null default '',   -- "256 GB|Negro"; vacío = cualquier variante
+  user_id  uuid references auth.users (id) on delete set null,
+  creado   timestamptz not null default now(),
+  avisado  timestamptz,
+  unique (email, producto, variante)
+);
+alter table public.avisos_stock enable row level security;
+drop policy if exists "avisos: solo admin" on public.avisos_stock;
+create policy "avisos: solo admin" on public.avisos_stock for all using (public.is_admin()) with check (public.is_admin());
+grant select, delete on public.avisos_stock to authenticated;
+
+create or replace function public.crear_aviso_stock(p_email text, p_producto text, p_variante text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare mail text := lower(left(trim(coalesce(p_email, '')), 160));
+begin
+  if mail !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Revisá el mail'; end if;
+  if not exists (select 1 from public.catalog, jsonb_array_elements(data->'products') x where id = 1 and x->>'id' = p_producto) then
+    raise exception 'Ese producto ya no está disponible';
+  end if;
+  if (select count(*) from public.avisos_stock where email = mail and creado > now() - interval '1 day') >= 15 then
+    raise exception 'Ya anotaste muchos avisos hoy con este mail';
+  end if;
+  insert into public.avisos_stock (email, producto, variante, user_id)
+  values (mail, p_producto, left(coalesce(p_variante, ''), 200), auth.uid())
+  on conflict (email, producto, variante) do update set avisado = null, creado = now();
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.crear_aviso_stock(text, text, text) from public;
+grant execute on function public.crear_aviso_stock(text, text, text) to anon, authenticated;
+
+-- Manda el aviso a quienes esperan un producto que volvió a tener stock.
+create or replace function public.avisar_stock(p_producto text) returns int
+language plpgsql security definer set search_path = public as $$
+declare c public.mail_config; p jsonb; a record; n int := 0; con_inv boolean; nombre text; link text;
+begin
+  select * into c from public.mail_config where id = 1;
+  if c.id is null or not c.stock_vuelve then return 0; end if;
+  select x into p from public.catalog, jsonb_array_elements(data->'products') x where id = 1 and x->>'id' = p_producto limit 1;
+  if p is null or p->>'stock' = 'false' then return 0; end if;
+  con_inv := exists (select 1 from public.inventario where producto = p_producto);
+  for a in select * from public.avisos_stock where producto = p_producto and avisado is null loop
+    continue when con_inv and not exists (select 1 from public.inventario i where i.producto = p_producto and i.cantidad > 0 and (a.variante = '' or i.variante = a.variante));
+    nombre := (p->>'name') || case when a.variante <> '' then ' (' || replace(a.variante, '|', ', ') || ')' else '' end;
+    link := c.sitio || 'producto.html?id=' || p_producto;
+    if public.enviar_mail(a.email, 'Volvió el ' || nombre,
+         public.mail_html('Volvió el ' || public.h(nombre),
+           '<p style="margin:0">Nos pediste que te avisemos: ya tenemos stock de <b style="color:#fff">' || public.h(nombre) || '</b> a ' || public.usd((p->>'price')::numeric) || '. Las unidades son pocas, así que si lo querés no lo dejes pasar.</p>',
+           'Ver el producto', link), 'stock') then
+      update public.avisos_stock set avisado = now() where id = a.id;
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+
+create or replace function public.inventario_avisos() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.cantidad > 0 and (tg_op = 'INSERT' or coalesce(old.cantidad, 0) <= 0) then
+    begin perform public.avisar_stock(new.producto);
+    exception when others then raise warning 'aviso de stock: %', sqlerrm; end;
+  end if;
+  return null;
+end $$;
+drop trigger if exists inventario_avisos on public.inventario;
+create trigger inventario_avisos after insert or update of cantidad on public.inventario
+  for each row execute function public.inventario_avisos();
+
+-- productos que estaban marcados "sin stock" en el catálogo y vuelven
+create or replace function public.catalog_avisos() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pid text;
+begin
+  for pid in
+    select x->>'id' from jsonb_array_elements(new.data->'products') x
+    where coalesce(x->>'stock', '') <> 'false'
+      and exists (select 1 from jsonb_array_elements(coalesce(old.data->'products', '[]'::jsonb)) y where y->>'id' = x->>'id' and y->>'stock' = 'false')
+  loop
+    begin perform public.avisar_stock(pid);
+    exception when others then raise warning 'aviso de stock: %', sqlerrm; end;
+  end loop;
+  return null;
+end $$;
+drop trigger if exists catalog_avisos on public.catalog;
+create trigger catalog_avisos after update on public.catalog
+  for each row execute function public.catalog_avisos();
+
+-- mail de prueba desde el panel
+create or replace function public.mail_prueba(p_para text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Solo para el vendedor'; end if;
+  return public.enviar_mail(p_para, 'Prueba de mails de One Club',
+    public.mail_html('¡Los mails funcionan!', '<p style="margin:0">Así les van a llegar a tus clientes los avisos de pedido recibido, pedido enviado y stock disponible.</p>'), 'prueba');
+end $$;
+
+-- Estas funciones solo las usa la base: nadie puede llamarlas desde la web.
+revoke all on function public.enviar_mail(text, text, text, text) from public, anon, authenticated;
+revoke all on function public.avisar_stock(text) from public, anon, authenticated;
+revoke all on function public.mail_prueba(text) from public, anon;
+grant execute on function public.mail_prueba(text) to authenticated;
+
+-- ═════════════ opiniones de clientes ═════════════
+-- Solo pueden opinar quienes compraron ese producto (pedido confirmado, enviado o entregado).
+create table if not exists public.resenas (
+  id        bigint generated always as identity primary key,
+  producto  text not null,
+  user_id   uuid not null references auth.users (id) on delete cascade,
+  nombre    text not null,
+  estrellas int not null check (estrellas between 1 and 5),
+  texto     text not null default '',
+  visible   boolean not null default true,
+  creado    timestamptz not null default now(),
+  unique (producto, user_id)
+);
+create index if not exists resenas_producto_idx on public.resenas (producto, creado desc);
+alter table public.resenas enable row level security;
+drop policy if exists "reseñas: se ven las visibles" on public.resenas;
+drop policy if exists "reseñas: admin modera"        on public.resenas;
+drop policy if exists "reseñas: admin borra"         on public.resenas;
+create policy "reseñas: se ven las visibles" on public.resenas for select using (visible or user_id = auth.uid() or public.is_admin());
+create policy "reseñas: admin modera"        on public.resenas for update using (public.is_admin()) with check (public.is_admin());
+create policy "reseñas: admin borra"         on public.resenas for delete using (public.is_admin());
+grant select on public.resenas to anon, authenticated;
+grant update, delete on public.resenas to authenticated;
+
+create or replace function public.crear_resena(p_producto text, p_estrellas int, p_texto text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); prof public.profiles; nom text; r public.resenas;
+begin
+  if uid is null then raise exception 'Ingresá con tu cuenta para opinar'; end if;
+  if p_estrellas is null or p_estrellas < 1 or p_estrellas > 5 then raise exception 'Elegí de 1 a 5 estrellas'; end if;
+  if not exists (
+    select 1 from public.orders o, jsonb_array_elements(o.items) x
+    where o.user_id = uid and o.estado in ('confirmado', 'enviado', 'entregado') and x->>'id' = p_producto
+  ) then raise exception 'Solo pueden opinar quienes compraron este producto en One Club'; end if;
+  select * into prof from public.profiles where id = uid;
+  nom := trim(coalesce(prof.nombre, '') || ' ' || left(coalesce(prof.apellido, ''), 1) || case when coalesce(prof.apellido, '') <> '' then '.' else '' end);
+  if nom = '' then nom := 'Cliente de One Club'; end if;
+  insert into public.resenas (producto, user_id, nombre, estrellas, texto)
+  values (p_producto, uid, left(nom, 60), p_estrellas, left(trim(coalesce(p_texto, '')), 1000))
+  on conflict (producto, user_id) do update set estrellas = excluded.estrellas, texto = excluded.texto, nombre = excluded.nombre, creado = now()
+  returning * into r;
+  return jsonb_build_object('id', r.id);
+end $$;
+revoke all on function public.crear_resena(text, int, text) from public, anon;
+grant execute on function public.crear_resena(text, int, text) to authenticated;

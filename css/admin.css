@@ -205,6 +205,7 @@
 .adm-state { padding: 6px 8px; font-size: 13px; border-radius: 8px; min-width: 118px; }
 .adm-state--pendiente { border-color: rgba(255, 106, 0, 0.6); color: #ffb37a; }
 .adm-state--confirmado { border-color: rgba(96, 165, 250, 0.5); color: #93c5fd; }
+.adm-state--enviado { border-color: rgba(167, 139, 250, 0.5); color: #c4b5fd; }
 .adm-state--cancelado { color: var(--muted-2); }
 @media (max-width: 760px) { .kpis--3 { grid-template-columns: 1fr; } .adm-db { flex-direction: column; } .crm-hist > div { grid-template-columns: 1fr; gap: 4px; } }
 @media print {
@@ -245,3 +246,16 @@
 #ghSection[hidden] { display: none; }
 .seg--mini { flex-wrap: nowrap; gap: 4px; } .seg--mini .seg__btn { padding: 7px 12px; }
 .mchart__tip[hidden] { display: none; }
+
+/* opiniones, avisos y mails */
+.adm-help { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+.adm-help summary { cursor: pointer; color: var(--text); }
+.adm-help ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.adm-help code { font-size: 12.5px; background: rgba(255, 255, 255, 0.06); padding: 1px 5px; border-radius: 5px; }
+.adm-stars { color: #ff8a3d; white-space: nowrap; letter-spacing: 1px; }
+.adm-off { opacity: 0.45; }
+.adm-mails { max-width: 360px; font-size: 13px; color: var(--muted); word-break: break-all; }
+.adm-log--ok { color: #86efac; }
+.adm-log--warn { color: #fde68a; }
+.adm-log--err { color: #fca5a5; }
+.adm-row--nowrap { flex-wrap: nowrap; }
