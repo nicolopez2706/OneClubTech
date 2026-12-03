@@ -9,10 +9,11 @@
     get(k, d) { try { const v = localStorage.getItem("oc_" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { v == null ? localStorage.removeItem("oc_" + k) : localStorage.setItem("oc_" + k, JSON.stringify(v)); } catch { /* */ } },
   };
+  const OC_PROVS = ["Córdoba", "Buenos Aires", "Ciudad de Buenos Aires", "Santa Fe", "Mendoza", "Tucumán", "Entre Ríos", "Salta", "Misiones", "Chaco", "Corrientes", "Santiago del Estero", "San Juan", "Jujuy", "Río Negro", "Neuquén", "Formosa", "Chubut", "San Luis", "Catamarca", "La Rioja", "La Pampa", "Santa Cruz", "Tierra del Fuego"];
   const CATS = { iphone: "iPhone", mac: "MacBook", fundas: "Fundas", vidrios: "Vidrios", accesorios: "Accesorios" };
   const DEFAULT_GH = { owner: "nicolopez2706", repo: "OneClubTech", branch: "main", token: "" };
 
-  let data = null, published = null, dolar = null, dirty = false;
+  let data = null, published = null, dolar = null, dirty = false, inv = {};
   const DB = window.DB;
   const live = () => DB.mode === "supabase";
   let gh = { ...DEFAULT_GH, ...ls.get("gh", {}) };
@@ -112,6 +113,8 @@
     try { dolar = await (await fetch("data/dolar.json", { cache: "no-cache" })).json(); } catch { dolar = null; }
     const draft = ls.get("draft", null);
     data = draft || structuredClone(published);
+    DB.setProducts(data.products, data.config);
+    try { inv = await DB.inventory.all(); } catch (e) { inv = {}; console.error(e); }
     save(); renderAll();
     if (draft) toast("Recuperamos tus cambios sin publicar", "↺");
   }
@@ -150,7 +153,7 @@
       <td><button class="adm-link" data-edit="${i}">${esc(p.name)}</button><small>${esc(CATS[p.cat] || p.cat)}${p.tag ? " · " + esc(p.tag) : ""}${(p.options || []).length ? " · " + p.options.map((o) => esc(o.name)).join(", ") : ""}</small></td>
       <td><input class="adm-input adm-input--price" type="number" step="0.01" min="0" value="${+p.price}" data-price="${i}" aria-label="Precio de ${esc(p.name)}" /></td>
       <td class="adm-muted" data-ars="${i}">${ars(p.price)}</td>
-      <td><label class="switch"><input type="checkbox" data-stock="${i}" ${p.stock !== false ? "checked" : ""} aria-label="Stock de ${esc(p.name)}" /><span></span></label></td>
+      <td><label class="switch"><input type="checkbox" data-stock="${i}" ${p.stock !== false ? "checked" : ""} aria-label="Stock de ${esc(p.name)}" /><span></span></label>${inv[p.id] && Object.keys(inv[p.id]).length ? `<small class="${Object.values(inv[p.id]).some((n) => n > 0) ? "" : "adm-warn"}">${Object.values(inv[p.id]).reduce((a, n) => a + n, 0)} u.</small>` : ""}</td>
       <td><input class="adm-input adm-input--rank" type="number" step="0.5" value="${p.rank ?? ""}" data-rank="${i}" aria-label="Orden" /></td>
       <td class="adm-actions"><button class="btn btn--text btn--sm" data-edit="${i}">Editar</button><button class="btn btn--text btn--sm" data-dup="${i}">Duplicar</button></td>
     </tr>`).join("") || `<tr><td colspan="7" class="adm-empty">No hay productos con ese filtro.</td></tr>`;
@@ -189,7 +192,7 @@
     $("#edArtType").value = type === "phone" ? `phone:${arg || "pro"}` : type;
     $("#edArtColor").value = /^#[0-9a-f]{6}$/i.test(arg || "") ? arg : "#ff4a1c";
     $("#edDelete").hidden = i < 0;
-    renderOptions(); renderSpecs(); renderEdArt();
+    renderOptions(); renderSpecs(); renderEdArt(); renderInv();
     editor.hidden = false; document.body.classList.add("is-locked");
     setTimeout(() => $("#edName").focus(), 50);
   }
@@ -238,6 +241,31 @@
     ed.options.push(n === "Color" ? { name: "Color", values: [{ label: "Negro", swatch: "#1f2024" }] } : { name: n, values: [{ label: n === "Capacidad" ? "256 GB" : "", delta: 0 }] });
     renderOptions(); renderEdArt();
   }));
+
+  /* stock por variante */
+  const combos = () => (ed.options || []).filter((o) => o.values.length).reduce((acc, o) => acc.flatMap((c) => o.values.map((v) => [...c, v.label])), [[]]).map((c) => c.join("|"));
+  let edInv = null;
+  function renderInv() {
+    if (!ed.id) { $("#edInvWrap").hidden = true; return; }
+    $("#edInvWrap").hidden = false;
+    if (edInv === null || edInv.id !== ed.id) edInv = { id: ed.id, map: inv[ed.id] && Object.keys(inv[ed.id]).length ? { ...inv[ed.id] } : null };
+    $("#edInvOn").checked = !!edInv.map;
+    $("#edInvActions").hidden = false;
+    if (!edInv.map) { $("#edInv").innerHTML = ""; return; }
+    $("#edInv").innerHTML = combos().map((k) => `<label class="adm-inv__row"><span>${esc(k.replace(/\|/g, " · ") || "Unidades")}</span><input class="adm-input" type="number" min="0" step="1" value="${+edInv.map[k] || 0}" data-inv="${esc(k)}" /></label>`).join("");
+  }
+  $("#edInvOn").addEventListener("change", (e) => { edInv.map = e.target.checked ? Object.fromEntries(combos().map((k) => [k, 0])) : null; renderInv(); });
+  $("#edInv").addEventListener("input", (e) => { const t = e.target.closest("[data-inv]"); if (t) edInv.map[t.dataset.inv] = Math.max(0, Math.round(+t.value || 0)); });
+  $("#edInvSave").addEventListener("click", async () => {
+    const btn = $("#edInvSave"); btn.disabled = true;
+    try {
+      const map = edInv.map ? Object.fromEntries(combos().map((k) => [k, +edInv.map[k] || 0])) : null;
+      await DB.inventory.set(ed.id, map);
+      if (map) inv[ed.id] = map; else delete inv[ed.id];
+      renderProducts(); toast(map ? "Stock guardado" : "Control de stock desactivado");
+    } catch (err) { toast("No se pudo guardar el stock: " + err.message, "!"); }
+    btn.disabled = false;
+  });
 
   function renderSpecs() {
     $("#edSpecs").innerHTML = (ed.specs || []).map(([k, v], i) => `<div class="adm-opt__row"><input class="adm-input" value="${esc(k)}" data-sk="${i}" placeholder="Ej: Pantalla" aria-label="Característica" /><input class="adm-input" value="${esc(v)}" data-sv="${i}" placeholder='Ej: 6,3"' aria-label="Valor" /><button type="button" class="adm-x" data-sdel="${i}" aria-label="Quitar">✕</button></div>`).join("") || `<p class="adm-muted">Opcional. Se muestran en la ficha del producto y en el comparador de iPhone.</p>`;
@@ -345,9 +373,20 @@
     const neg = c.negocio || {};
     $$("[data-neg]").forEach((inp) => (inp.value = neg[inp.dataset.neg] || ""));
     $("#cWhatsapp").value = c.whatsapp || ""; $("#cInstagram").value = c.instagram || ""; $("#cFree").value = c.freeShippingUSD ?? 0;
+    const env = c.envios || {};
+    $("#cShip").innerHTML = [["__resto", "Resto del país", env.resto]].concat(OC_PROVS.map((pv) => [pv, pv, (env.provincias || {})[pv]]))
+      .map(([k, label, v]) => `<label class="adm-ship__row ${k === "__resto" ? "is-main" : ""}"><span>${esc(label)}</span><input class="adm-input" type="number" min="0" step="0.5" value="${v ?? ""}" placeholder="${k === "__resto" ? "ej. 25" : "resto"}" data-ship="${esc(k)}" /></label>`).join("");
     $("#cPlans").innerHTML = Object.entries(c.plans || { 1: 0 }).map(([q, k]) => `<div class="adm-opt__row"><input class="adm-input" type="number" min="1" value="${q}" data-pq="${q}" aria-label="Cuotas" /><span class="adm-muted">cuotas con</span><input class="adm-input" type="number" step="0.5" value="${Math.round(k * 1000) / 10}" data-pk="${q}" aria-label="Recargo" /><span class="adm-muted">% de recargo</span>${q === "1" ? "" : `<button type="button" class="adm-x" data-pdel="${q}" aria-label="Quitar">✕</button>`}</div>`).join("");
   }
   $$("[data-neg]").forEach((inp) => inp.addEventListener("input", () => { data.config.negocio = data.config.negocio || {}; data.config.negocio[inp.dataset.neg] = inp.value.trim(); save(); }));
+  $("#cShip").addEventListener("input", (e) => {
+    const t = e.target.closest("[data-ship]"); if (!t) return;
+    const env = (data.config.envios = data.config.envios || { provincias: {} }); env.provincias = env.provincias || {};
+    const v = t.value === "" ? undefined : Math.max(0, +t.value || 0);
+    if (t.dataset.ship === "__resto") { if (v === undefined) delete env.resto; else env.resto = v; }
+    else { if (v === undefined) delete env.provincias[t.dataset.ship]; else env.provincias[t.dataset.ship] = v; }
+    save();
+  });
   $("#cWhatsapp").addEventListener("input", (e) => { data.config.whatsapp = e.target.value.replace(/\D/g, ""); save(); });
   $("#cInstagram").addEventListener("input", (e) => { data.config.instagram = e.target.value.replace(/^@/, "").trim(); save(); });
   $("#cFree").addEventListener("input", (e) => { data.config.freeShippingUSD = +e.target.value || 0; save(); });

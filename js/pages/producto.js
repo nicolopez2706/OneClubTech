@@ -4,6 +4,12 @@ OC.ready.then(() => {
   const p = OC.byId(OC.params.get("id")) || OC.products[0];
   if (!p) { $("#pdTitle").textContent = "Producto no encontrado"; return; }
   const state = { sel: (p.options || []).map(() => 0), qty: 1 };
+  // Arranca en la primera combinación con stock.
+  if (OC.stockOf(p, (p.options || []).map((o) => o.values[0].label)) === 0) {
+    const combos = (p.options || []).reduce((acc, o) => acc.flatMap((c) => o.values.map((_, vi) => [...c, vi])), [[]]);
+    const ok = combos.find((c) => OC.stockOf(p, c.map((vi, i) => p.options[i].values[vi].label)) > 0);
+    if (ok) state.sel = ok;
+  }
   const colorIdx = () => (p.options || []).findIndex((o) => o.name === "Color");
   const color = () => { const i = colorIdx(); return i >= 0 ? p.options[i].values[state.sel[i]].swatch : null; };
 
@@ -42,14 +48,16 @@ OC.ready.then(() => {
   }
   $("#pdCanje").hidden = p.cat !== "iphone";
 
+  // Una opción se ve tachada si, con lo demás elegido, no queda stock.
+  const outIf = (oi, vi) => { const sel = state.sel.slice(); sel[oi] = vi; return OC.stockOf(p, (p.options || []).map((o, i) => o.values[sel[i]].label)) === 0; };
   function renderOpts() {
     $("#pdOpts").innerHTML = (p.options || []).map((o, oi) => {
       if (o.name === "Color") {
         return `<div><span class="mac__label">Color · <b class="opt-current">${esc(o.values[state.sel[oi]].label)}</b></span><div class="seg">${o.values.map((v, vi) =>
-          `<button class="color-dot ${state.sel[oi] === vi ? "is-active" : ""}" style="background:${esc(v.swatch)}" data-o="${oi}" data-v="${vi}" aria-label="${esc(v.label)}" title="${esc(v.label)}"></button>`).join("")}</div></div>`;
+          `<button class="color-dot ${state.sel[oi] === vi ? "is-active" : ""} ${outIf(oi, vi) ? "is-out" : ""}" style="background:${esc(v.swatch)}" data-o="${oi}" data-v="${vi}" aria-label="${esc(v.label)}" title="${esc(v.label)}"></button>`).join("")}</div></div>`;
       }
       return `<div><span class="mac__label">${esc(o.name)}</span><div class="seg">${o.values.map((v, vi) =>
-        `<button class="seg__btn ${state.sel[oi] === vi ? "is-active" : ""}" data-o="${oi}" data-v="${vi}">${esc(v.label)}${v.delta ? `<small>+${OC.fmt(v.delta)}</small>` : ""}</button>`).join("")}</div></div>`;
+        `<button class="seg__btn ${state.sel[oi] === vi ? "is-active" : ""} ${outIf(oi, vi) ? "is-out" : ""}" data-o="${oi}" data-v="${vi}">${esc(v.label)}${v.delta ? `<small>+${OC.fmt(v.delta)}</small>` : ""}</button>`).join("")}</div></div>`;
     }).join("");
   }
   function renderArt(anim) {
@@ -66,8 +74,15 @@ OC.ready.then(() => {
     $("#pdPrice").textContent = OC.fmt(t);
     $("#pdAlt").textContent = OC.fmtAlt(t);
     $("#pdCuotas").textContent = OC.bestPlan(t) ? "o " + OC.bestPlan(t) : "";
-    $("#pdQty").textContent = state.qty;
     const labels = (p.options || []).map((o, i) => o.values[state.sel[i]].label);
+    const left = OC.stockOf(p, labels);
+    if (left !== null && state.qty > Math.max(1, left)) { state.qty = Math.max(1, left); return renderPrice(); }
+    $("#pdQty").textContent = state.qty;
+    let sm = $("#pdStockMsg");
+    if (!sm) { sm = document.createElement("p"); sm.id = "pdStockMsg"; sm.className = "pd-stock"; $("#pdOpts").after(sm); }
+    sm.className = "pd-stock" + (left === 0 ? " pd-stock--out" : left !== null && left <= 3 ? " pd-stock--low" : "");
+    sm.textContent = left === null ? "" : left === 0 ? "Sin stock en esta opción. Probá con otra o consultanos." : left <= 3 ? (left === 1 ? "¡Última unidad!" : `¡Últimas ${left} unidades!`) : "En stock";
+    if (p.stock !== false) { $("#pdAdd").disabled = left === 0; $("#pdBuyNow").disabled = left === 0; $("#pdAdd").textContent = left === 0 ? "Sin stock en esta opción" : "Agregar al carrito"; }
     $("#pdAsk").href = OC.waLink(`¡Hola One Club! Quiero consultar por ${p.name}${labels.length ? " (" + labels.join(", ") + ")" : ""}.`);
   }
   document.addEventListener("click", (e) => {

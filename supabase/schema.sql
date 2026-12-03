@@ -56,6 +56,8 @@ create table if not exists public.orders (
   notas         text,
   created_at    timestamptz not null default now()
 );
+alter table public.orders add column if not exists envio_usd numeric(12,2) not null default 0;
+alter table public.orders add column if not exists provincia text;
 create index if not exists orders_user_idx    on public.orders (user_id);
 create index if not exists orders_email_idx   on public.orders (lower(email));
 create index if not exists orders_created_idx on public.orders (created_at desc);
@@ -145,11 +147,61 @@ grant select on public.admins to authenticated;
 grant select, insert, update, delete on public.orders to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
+-- ───────────── stock por variante ─────────────
+-- Una fila por combinación (ej. producto 'ip18p', variante '256 GB|Grafito').
+-- Un producto SIN filas no lleva control de stock (se vende mientras esté "con stock" en el catálogo).
+create table if not exists public.inventario (
+  producto   text not null,
+  variante   text not null default '',
+  cantidad   int  not null default 0 check (cantidad >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (producto, variante)
+);
+alter table public.inventario enable row level security;
+drop policy if exists "stock: todos lo ven"   on public.inventario;
+drop policy if exists "stock: admin lo edita" on public.inventario;
+create policy "stock: todos lo ven"   on public.inventario for select using (true);
+create policy "stock: admin lo edita" on public.inventario for all using (public.is_admin()) with check (public.is_admin());
+grant select on public.inventario to anon, authenticated;
+grant insert, update, delete on public.inventario to authenticated;
+
+-- Suma (signo +1) o resta (signo -1) las unidades de un pedido.
+create or replace function public.mover_stock(p_items jsonb, signo int) returns void
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; v text;
+begin
+  for it in select * from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) loop
+    select coalesce(string_agg(x, '|' order by n), '') into v from jsonb_array_elements_text(coalesce(it->'opts', '[]'::jsonb)) with ordinality as t(x, n);
+    update public.inventario set cantidad = greatest(0, cantidad + signo * coalesce((it->>'qty')::int, 1)), updated_at = now()
+    where producto = it->>'id' and variante = v;
+  end loop;
+end $$;
+revoke all on function public.mover_stock(jsonb, int) from public, anon, authenticated;
+
+create or replace function public.orders_stock() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.estado <> 'cancelado' then perform public.mover_stock(new.items, -1); end if;
+  elsif tg_op = 'UPDATE' then
+    if old.estado <> 'cancelado' and new.estado = 'cancelado' then perform public.mover_stock(old.items, 1);
+    elsif old.estado = 'cancelado' and new.estado <> 'cancelado' then perform public.mover_stock(new.items, -1); end if;
+  elsif tg_op = 'DELETE' then
+    if old.estado <> 'cancelado' then perform public.mover_stock(old.items, 1); end if;
+    return old;
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_stock on public.orders;
+create trigger orders_stock after insert or update of estado or delete on public.orders
+  for each row execute function public.orders_stock();
+
 -- ───────────── funciones que llama la web ─────────────
 
--- Crea un pedido desde el checkout. Los precios salen del catálogo, no del navegador.
+-- Crea un pedido desde el checkout. Precios, stock y envío salen de la base, no del navegador.
+drop function if exists public.crear_pedido(jsonb, jsonb, text, text, text, numeric);
 create or replace function public.crear_pedido(
-  p_items jsonb, p_contacto jsonb, p_entrega text, p_direccion text, p_pago text, p_dolar numeric default null
+  p_items jsonb, p_contacto jsonb, p_entrega text, p_direccion text, p_pago text, p_dolar numeric default null, p_provincia text default null
 ) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -157,6 +209,7 @@ declare
   qty int; price numeric; total numeric := 0; lines jsonb := '[]'::jsonb;
   uid uuid := auth.uid(); prof public.profiles; new_code text;
   c_nombre text; c_email text; c_tel text; c_dni text; c_promos boolean;
+  vkey text; disp int; envio numeric := 0; free numeric;
 begin
   select data into cat from public.catalog where id = 1;
   if cat is null then raise exception 'El catálogo todavía no está publicado'; end if;
@@ -180,6 +233,16 @@ begin
       price := price + coalesce((v->>'delta')::numeric, 0);
       chosen := chosen || jsonb_build_array(v->>'label');
     end loop;
+    -- stock por variante (solo si el producto tiene control de stock)
+    if exists (select 1 from public.inventario where producto = p->>'id') then
+      select coalesce(string_agg(x, '|' order by n), '') into vkey from jsonb_array_elements_text(chosen) with ordinality as t(x, n);
+      disp := null;
+      select cantidad into disp from public.inventario where producto = p->>'id' and variante = vkey for update;
+      if coalesce(disp, 0) < qty then
+        raise exception '%', case when coalesce(disp, 0) = 0 then format('%s (%s) se quedó sin stock', p->>'name', replace(vkey, '|', ', '))
+                                  else format('De %s (%s) quedan %s', p->>'name', replace(vkey, '|', ', '), disp) end;
+      end if;
+    end if;
     lines := lines || jsonb_build_array(jsonb_build_object(
       'id', p->>'id', 'name', p->>'name', 'cat', p->>'cat', 'opts', chosen, 'qty', qty, 'price', price));
     total := total + price * qty;
@@ -208,16 +271,24 @@ begin
     raise exception 'Recibimos muchos pedidos seguidos con este mail. Escribinos por WhatsApp.';
   end if;
 
+  -- envío según provincia (tabla editable en el panel) y envío gratis desde cierto monto
+  if p_entrega = 'Envío a domicilio' then
+    free := coalesce((cat->'config'->>'freeShippingUSD')::numeric, 0);
+    if free > 0 and total >= free then envio := 0;
+    else envio := coalesce((cat->'config'->'envios'->'provincias'->>coalesce(p_provincia, ''))::numeric, (cat->'config'->'envios'->>'resto')::numeric, 0);
+    end if;
+  end if;
+
   loop
     new_code := 'OC-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 5));
     exit when not exists (select 1 from public.orders where code = new_code);
   end loop;
 
-  insert into public.orders (code, user_id, nombre, email, telefono, dni, acepta_promos, items, total_usd, dolar, entrega, direccion, pago, canal)
-  values (new_code, uid, c_nombre, nullif(c_email, ''), nullif(c_tel, ''), c_dni, c_promos, lines, total,
+  insert into public.orders (code, user_id, nombre, email, telefono, dni, acepta_promos, items, total_usd, envio_usd, provincia, dolar, entrega, direccion, pago, canal)
+  values (new_code, uid, c_nombre, nullif(c_email, ''), nullif(c_tel, ''), c_dni, c_promos, lines, total + envio, envio, left(p_provincia, 60),
           p_dolar, left(p_entrega, 60), left(p_direccion, 240), left(p_pago, 60), 'web');
 
-  return jsonb_build_object('code', new_code, 'total', total, 'items', lines);
+  return jsonb_build_object('code', new_code, 'total', total + envio, 'envio', envio, 'items', lines);
 end $$;
 
 -- Al iniciar sesión: los pedidos hechos como invitado con el mismo mail pasan a su cuenta.
@@ -232,8 +303,8 @@ begin
   return n;
 end $$;
 
-revoke all on function public.crear_pedido(jsonb, jsonb, text, text, text, numeric) from public;
-grant execute on function public.crear_pedido(jsonb, jsonb, text, text, text, numeric) to anon, authenticated;
+revoke all on function public.crear_pedido(jsonb, jsonb, text, text, text, numeric, text) from public;
+grant execute on function public.crear_pedido(jsonb, jsonb, text, text, text, numeric, text) to anon, authenticated;
 revoke all on function public.vincular_pedidos() from public;
 grant execute on function public.vincular_pedidos() to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;

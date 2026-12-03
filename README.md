@@ -43,6 +43,13 @@ La tienda tiene cuentas de clientes (`cuenta.html`): registro con nombre, apelli
 
 Las contraseñas las guarda Supabase encriptadas: nadie puede verlas. Los precios de cada pedido se recalculan en la base, y cada cliente solo ve sus propios datos.
 
+## Stock, envíos y legales
+
+- **Stock por variante:** en el editor de cada producto, "Controlar unidades" permite cargar cuántas hay de cada capacidad y color. Cada venta descuenta sola, cancelar un pedido las devuelve, y en la tienda las opciones agotadas se ven tachadas ("¡Últimas 2 unidades!").
+- **Envíos:** en *Ajustes* se carga el costo por provincia (y un valor para el resto del país). El checkout lo suma solo; arriba del monto de envío sin cargo no se cobra.
+- **Legales:** Botón de arrepentimiento (`arrepentimiento.html`, con código de trámite y listado en *Ventas*), link a Defensa del Consumidor, y razón social, CUIT, dirección y horarios editables en *Ajustes*.
+- **Google y anuncios:** datos estructurados de producto y tienda, `sitemap.xml` (se regenera con `python3 tools/build_pages.py`), y Google Analytics / Píxel de Meta que se activan cargando sus códigos en `js/config.js`.
+
 ## Ventas y reportes (pestaña *Ventas* del admin)
 
 - **Cargar ventas:** cada pedido que llega por WhatsApp trae un código `OC-XXXXX`. Copiá el mensaje completo y pegalo en *Pegar pedido de WhatsApp*: el panel lo convierte en venta. También se puede cargar a mano con *+ Registrar venta* (ventas por Instagram o en persona).

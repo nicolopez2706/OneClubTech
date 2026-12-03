@@ -952,3 +952,13 @@ a.gift { color: inherit; }
 .footer__qr { margin-left: 6px; text-decoration: underline; }
 #footHours { display: block; color: var(--muted); font-size: 14px; }
 .arr { max-width: 720px; }
+
+.co-totals { display: grid; gap: 6px; margin: 6px 0 18px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); font-size: 14px; }
+.co-totals div { display: flex; justify-content: space-between; color: var(--muted); }
+.co-totals b { color: var(--text); }
+.co-totals__t { padding-top: 6px; border-top: 1px solid var(--line); font-size: 16px; }
+.co-address { margin-bottom: 14px; }
+.pd-stock { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.pd-stock--low { color: #ffb37a; font-weight: 600; }
+.pd-stock--out { color: #f87171; font-weight: 600; }
+.seg__btn.is-out, .color-dot.is-out { opacity: 0.35; text-decoration: line-through; }

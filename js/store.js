@@ -74,13 +74,22 @@
     OC.allProducts = catalog.products;
     OC.gifts = catalog.gifts || [];
     OC.dolar = dolar;
-    if (DB) { DB.setProducts(catalog.products); DB.onChange(renderAccount); renderAccount(); }
+    if (DB) {
+      DB.setProducts(catalog.products, catalog.config); DB.onChange(renderAccount); renderAccount();
+      OC.inv = await DB.inventory.all().catch(() => ({}));
+      // Si un producto lleva control de stock y no le queda nada, se muestra como sin stock.
+      catalog.products.forEach((p) => { const m = OC.inv[p.id]; if (m && Object.keys(m).length && !Object.values(m).some((n) => n > 0)) p.stock = false; });
+      OC.products = catalog.products.filter((p) => p.stock !== false || OC.preview);
+    }
     renderBusiness();
     refreshDolarLive().then((changed) => { if (changed) { computeRate(); OC.dolar = dolar; renderDolarInfo(); OC.emit("currency"); } });
     return OC;
   })();
 
   OC.byId = (id) => OC.allProducts.find((p) => p.id === id);
+  OC.inv = {};
+  // Unidades disponibles de una combinación (null = sin control de stock).
+  OC.stockOf = (p, labels) => { const m = OC.inv[p.id]; if (!m || !Object.keys(m).length) return null; return m[(labels || []).join("|")] || 0; };
   const listeners = {};
   OC.on = (ev, fn) => (listeners[ev] = listeners[ev] || []).push(fn);
   OC.emit = (ev, d) => (listeners[ev] || []).forEach((fn) => fn(d));
@@ -272,7 +281,11 @@
               <label class="radio-card"><input type="radio" name="entrega" value="Retiro en Córdoba" checked /><span><strong>Retiro en Córdoba</strong><small>Sin cargo · coordinamos horario</small></span></label>
               <label class="radio-card"><input type="radio" name="entrega" value="Envío a domicilio" /><span><strong>Envío a domicilio</strong><small>Asegurado, a todo el país</small></span></label>
             </div>
-            <label class="field field--full co-address" hidden><span>Dirección, ciudad y provincia</span><input id="coDir" name="direccion" autocomplete="street-address" /></label>
+            <div class="form__grid co-address" hidden>
+              <label class="field"><span>Provincia</span><select class="select select--full" id="coProv" name="provincia"><option>Córdoba</option><option>Buenos Aires</option><option>Ciudad de Buenos Aires</option><option>Santa Fe</option><option>Mendoza</option><option>Tucumán</option><option>Entre Ríos</option><option>Salta</option><option>Misiones</option><option>Chaco</option><option>Corrientes</option><option>Santiago del Estero</option><option>San Juan</option><option>Jujuy</option><option>Río Negro</option><option>Neuquén</option><option>Formosa</option><option>Chubut</option><option>San Luis</option><option>Catamarca</option><option>La Rioja</option><option>La Pampa</option><option>Santa Cruz</option><option>Tierra del Fuego</option></select></label>
+              <label class="field"><span>Dirección y ciudad</span><input id="coDir" name="direccion" autocomplete="street-address" /></label>
+            </div>
+            <div class="co-totals" id="coTotals"></div>
             <div class="radio-cards radio-cards--3">
               <label class="radio-card"><input type="radio" name="pago" value="Transferencia" checked /><span><strong>Transferencia</strong><small>Pesos o USD</small></span></label>
               <label class="radio-card"><input type="radio" name="pago" value="Efectivo" /><span><strong>Efectivo</strong><small>ARS o USD</small></span></label>
@@ -356,6 +369,11 @@
   OC.addToCart = (p, opts, qty = 1, fromEl, price = p.price, color = null) => {
     const key = p.id + "|" + opts.join("|");
     const ex = cart.find((i) => i.key === key);
+    const max = Math.min(10, OC.stockOf(p, opts) ?? 10);
+    if ((ex ? ex.qty : 0) + qty > max) {
+      if ((ex ? ex.qty : 0) >= max) { toast(max === 1 ? "Ya tenés en el carrito la última unidad" : max ? `Ya tenés en el carrito las ${max} unidades que quedan` : "Sin stock en esta opción", "!"); return; }
+      qty = max - (ex ? ex.qty : 0);
+    }
     if (ex) ex.qty = Math.min(10, ex.qty + qty);
     else cart.push({ key, id: p.id, name: p.name, opts, qty, price, color });
     saveCart(); renderCart(); flyToCart(fromEl);
@@ -404,7 +422,7 @@
   }
   $("#cartItems").addEventListener("click", (e) => {
     const q = e.target.closest("[data-cq]"), rm = e.target.closest("[data-rm]");
-    if (q) { const it = cart[+q.dataset.cq]; it.qty += +q.dataset.d; if (it.qty < 1) cart.splice(+q.dataset.cq, 1); else it.qty = Math.min(10, it.qty); }
+    if (q) { const it = cart[+q.dataset.cq]; it.qty += +q.dataset.d; if (it.qty < 1) cart.splice(+q.dataset.cq, 1); else { const pp = OC.byId(it.id); const mx = Math.min(10, (pp && OC.stockOf(pp, it.opts)) ?? 10); if (it.qty > mx) toast(mx === 1 ? "Queda 1 unidad de esta opción" : `Quedan ${mx} unidades de esta opción`, "!"); it.qty = Math.min(mx, it.qty); } }
     else if (rm) cart.splice(+rm.dataset.rm, 1);
     else return;
     saveCart(); renderCart();
@@ -502,20 +520,29 @@
     return ok;
   };
   document.addEventListener("input", (e) => { const fl = e.target.closest(".field.is-error"); if (fl) fl.classList.remove("is-error"); });
-  $("[data-next]", co).addEventListener("click", () => { if (OC.validate($$('[data-step="1"] [required]', co))) coStep(2); });
+  $("[data-next]", co).addEventListener("click", () => { if (OC.validate($$('[data-step="1"] [required]', co))) { coStep(2); renderCoTotals(); } });
   $("[data-prev]", co).addEventListener("click", () => coStep(1));
-  coForm.addEventListener("change", (e) => { if (e.target.name === "entrega") $(".co-address", co).hidden = e.target.value !== "Envío a domicilio"; });
+  OC.provincias = ["Córdoba", "Buenos Aires", "Ciudad de Buenos Aires", "Santa Fe", "Mendoza", "Tucumán", "Entre Ríos", "Salta", "Misiones", "Chaco", "Corrientes", "Santiago del Estero", "San Juan", "Jujuy", "Río Negro", "Neuquén", "Formosa", "Chubut", "San Luis", "Catamarca", "La Rioja", "La Pampa", "Santa Cruz", "Tierra del Fuego"];
+  function renderCoTotals() {
+    const d = Object.fromEntries(new FormData(coForm)), sub = cartTotal();
+    const envio = window.DB ? window.DB.shippingCost(sub, d.entrega, d.provincia) : 0;
+    const hasTable = catalog.config.envios && (catalog.config.envios.resto || Object.keys(catalog.config.envios.provincias || {}).length);
+    const envTxt = d.entrega !== "Envío a domicilio" ? "Sin cargo" : envio ? OC.fmt(envio) : hasTable || catalog.config.freeShippingUSD ? "Sin cargo" : "A coordinar";
+    $("#coTotals").innerHTML = `<div><span>Productos</span><b>${OC.fmt(sub)}</b></div><div><span>Envío</span><b>${envTxt}</b></div><div class="co-totals__t"><span>Total</span><b>${OC.fmt(sub + envio)}</b></div>`;
+  }
+  coForm.addEventListener("change", (e) => { if (e.target.name === "entrega") $(".co-address", co).hidden = e.target.value !== "Envío a domicilio"; renderCoTotals(); });
+  OC.on("currency", () => { if (!co.hidden) renderCoTotals(); });
   coForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(coForm));
     if (d.entrega === "Envío a domicilio" && !OC.validate([$("#coDir")])) return;
     const submit = $('[type="submit"]', coForm), label = submit.textContent;
     submit.disabled = true; submit.textContent = "Guardando pedido…";
-    let total = cartTotal(), code = "OC-" + Date.now().toString(36).slice(-5).toUpperCase(), lines = cart, saved = false;
+    let envio = 0, total = cartTotal(), code = "OC-" + Date.now().toString(36).slice(-5).toUpperCase(), lines = cart, saved = false;
     try {
       if (window.DB) {
-        const r = await window.DB.orders.create({ items: cart, contacto: { nombre: d.nombre, email: d.email, telefono: d.tel, acepta_promos: !!d.promos }, entrega: d.entrega, direccion: d.direccion, pago: d.pago, dolar: Math.round(rate) });
-        code = r.code; total = +r.total; saved = true;
+        const r = await window.DB.orders.create({ items: cart, contacto: { nombre: d.nombre, email: d.email, telefono: d.tel, acepta_promos: !!d.promos }, entrega: d.entrega, direccion: d.direccion, provincia: d.entrega === "Envío a domicilio" ? d.provincia : null, pago: d.pago, dolar: Math.round(rate) });
+        code = r.code; total = +r.total; envio = +r.envio || 0; saved = true;
         lines = r.items.map((it) => ({ ...it, opts: (cart.find((c) => c.id === it.id) || {}).opts || it.opts }));
       }
     } catch (err) {
@@ -529,8 +556,9 @@
     sv.innerHTML = window.DB && window.DB.user ? `Guardamos el pedido <strong>${code}</strong> en <a class="link" href="cuenta.html">tu cuenta</a>.` : `Guardamos tu pedido con el código <strong>${code}</strong>. <a class="link" href="cuenta.html?registro=1">Creá una cuenta</a> con el mismo mail para seguirlo.`;
     const msg = [`¡Hola One Club! Quiero hacer este pedido (${code}):`, "",
       ...lines.map((i) => `• ${i.qty}× ${i.name}${i.opts.length ? " (" + i.opts.join(", ") + ")" : ""} — ${OC.fmtUSD(i.price * i.qty)}`), "",
+      ...(envio ? [`Envío: ${OC.fmtUSD(envio)}`] : []),
       `Total: ${OC.fmtUSD(total)} (≈ ${OC.fmtARS(total)})`, `Nombre: ${d.nombre}`, `Tel: ${d.tel}`, `Email: ${d.email}`,
-      `Entrega: ${d.entrega}${d.direccion ? " — " + d.direccion : ""}`, `Pago: ${d.pago}`].join("\n");
+      `Entrega: ${d.entrega}${d.entrega === "Envío a domicilio" ? " — " + [d.direccion, d.provincia].filter(Boolean).join(", ") : ""}`, `Pago: ${d.pago}`].join("\n");
     $("#coSummary").textContent = msg;
     $("#coWhatsapp").href = OC.waLink(msg);
     const ig = $("#coInstagram"); ig.href = `https://ig.me/m/${catalog.config.instagram || "oneclubtech"}`;

@@ -20,6 +20,18 @@
   const newCode = () => "OC-" + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
   let products = [];
 
+  let catalogCfg = {};
+  const vkey = (opts) => (opts || []).join("|");
+  // Costo de envío (mismo cálculo que hace la base en crear_pedido).
+  function shippingCost(subtotal, entrega, provincia) {
+    if (entrega !== "Envío a domicilio") return 0;
+    const free = +catalogCfg.freeShippingUSD || 0;
+    if (free && subtotal >= free) return 0;
+    const e = catalogCfg.envios || {};
+    const v = e.provincias && provincia in e.provincias ? e.provincias[provincia] : e.resto;
+    return +v || 0;
+  }
+
   // Precio de una línea según el catálogo (mismo cálculo que hace la base en crear_pedido).
   function priceLine(it) {
     const p = products.find((x) => x.id === it.id);
@@ -46,7 +58,9 @@
     user: null,          // { id, email, nombre, apellido, dni, telefono, ciudad, acepta_promos }
     recovery: false,     // true si llegó desde el mail de "olvidé mi contraseña"
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    setProducts(list) { products = list || []; },
+    setProducts(list, config) { products = list || []; if (config) catalogCfg = config; },
+    shippingCost: (...a) => shippingCost(...a),
+    vkey,
     nice,
   });
 
@@ -54,6 +68,27 @@
   async function sha(text) {
     try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
     catch { return "h" + [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7); }
+  }
+  function demoInv() {
+    let inv = ls.get("demo_inv", null);
+    if (!inv) {
+      // Stock de ejemplo para dos iPhone, para ver cómo funciona el control por variante.
+      inv = {};
+      let seed = 4242; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      ["ip18p", "ip18pm"].forEach((id) => {
+        const p = products.find((x) => x.id === id); if (!p) return;
+        const [cap, col] = [(p.options || [])[0], (p.options || [])[1]]; if (!cap || !col) return;
+        inv[id] = {};
+        cap.values.forEach((c) => col.values.forEach((k) => { inv[id][c.label + "|" + k.label] = Math.floor(r() * 7); }));
+      });
+      if (products.length) ls.set("demo_inv", inv);
+    }
+    return inv;
+  }
+  function demoMove(items, sign) {
+    const inv = demoInv();
+    (items || []).forEach((it) => { const m = inv[it.id]; const k = vkey(it.opts); if (m && k in m) m[k] = Math.max(0, m[k] + sign * (+it.qty || 1)); });
+    ls.set("demo_inv", inv);
   }
   const demo = {
     users: () => ls.get("demo_users", []),
@@ -103,23 +138,35 @@
     },
     catalog: { async get() { return null; }, async save() { throw new Error("demo"); } },
     orders: {
-      async create({ items, contacto, entrega, direccion, pago }) {
+      async create({ items, contacto, entrega, direccion, pago, provincia }) {
         const lines = items.map(priceLine);
+        const inv = demoInv();
+        lines.forEach((l) => {
+          const m = inv[l.id]; if (!m) return;
+          const d = m[vkey(l.opts)] || 0;
+          if (d < l.qty) throw new Error(d ? `De ${l.name} (${l.opts.join(", ")}) quedan ${d}` : `${l.name} (${l.opts.join(", ")}) se quedó sin stock`);
+        });
+        const sub = lines.reduce((s, l) => s + l.price * l.qty, 0), envio = shippingCost(sub, entrega, provincia);
         const u = DB.user || {};
         const sale = {
           id: newCode(), fecha: localDate(Date.now()), creado: new Date().toISOString(),
           cliente: contacto.nombre || `${u.nombre || ""} ${u.apellido || ""}`.trim(), email: (contacto.email || u.email || "").toLowerCase(), tel: contacto.telefono || u.telefono || "",
           dni: contacto.dni || u.dni || "", userId: u.id || null, promos: !!(contacto.acepta_promos || u.acepta_promos),
-          items: lines, total: lines.reduce((s, l) => s + l.price * l.qty, 0), pago, entrega, direccion: direccion || "", estado: "pendiente", canal: "web",
+          items: lines, total: sub + envio, envio, provincia: provincia || "", pago, entrega, direccion: direccion || "", estado: "pendiente", canal: "web",
         };
         demo.saveSales([sale, ...demo.sales()]);
-        return { code: sale.id, total: sale.total, items: lines };
+        demoMove(lines, -1);
+        return { code: sale.id, total: sale.total, envio, items: lines };
       },
       async mine() { if (!DB.user) return []; const me = DB.user; return demo.sales().filter((s) => s.userId === me.id || (s.email && s.email === me.email)); },
       async list() { return demo.sales(); },
-      async add(sale) { const all = demo.sales(); if (all.some((s) => s.id === sale.id)) throw new Error("Ya hay una venta con ese código"); demo.saveSales([sale, ...all]); return sale; },
-      async update(id, patch) { const all = demo.sales(); const s = all.find((x) => x.id === id); if (s) Object.assign(s, patch); demo.saveSales(all); return s; },
-      async remove(id) { demo.saveSales(demo.sales().filter((s) => s.id !== id)); },
+      async add(sale) { const all = demo.sales(); if (all.some((s) => s.id === sale.id)) throw new Error("Ya hay una venta con ese código"); demo.saveSales([sale, ...all]); if (sale.estado !== "cancelado") demoMove(sale.items, -1); return sale; },
+      async update(id, patch) {
+        const all = demo.sales(); const s = all.find((x) => x.id === id);
+        if (s && !s.demo && patch.estado && patch.estado !== s.estado) { if (patch.estado === "cancelado") demoMove(s.items, 1); else if (s.estado === "cancelado") demoMove(s.items, -1); }
+        if (s) Object.assign(s, patch); demo.saveSales(all); return s;
+      },
+      async remove(id) { const s = demo.sales().find((x) => x.id === id); if (s && !s.demo && s.estado !== "cancelado") demoMove(s.items, 1); demo.saveSales(demo.sales().filter((x) => x.id !== id)); },
       async clearDemo() { demo.saveSales(demo.sales().filter((s) => !s.demo)); ls.set("demo_profiles_off", true); },
     },
     customers: {
@@ -135,6 +182,10 @@
       async signOut() {},
     },
     storage: { async upload() { throw new Error("demo"); } },
+    inventory: {
+      async all() { return demoInv(); },
+      async set(id, map) { const inv = demoInv(); if (map) inv[id] = map; else delete inv[id]; ls.set("demo_inv", inv); },
+    },
     requests: {
       async create(d) {
         const r = { code: newCode().replace("OC-", "AR-"), creado: new Date().toISOString(), estado: "nueva", ...d };
@@ -153,7 +204,7 @@
   const fromRow = (r) => ({
     id: r.code, dbId: r.id, fecha: localDate(r.created_at), creado: r.created_at, cliente: r.nombre, email: r.email || "", tel: r.telefono || "", dni: r.dni || "",
     userId: r.user_id, promos: r.acepta_promos, items: r.items || [], total: +r.total_usd, pago: r.pago || "", entrega: r.entrega || "", direccion: r.direccion || "",
-    estado: r.estado, canal: r.canal, notas: r.notas || "",
+    estado: r.estado, canal: r.canal, notas: r.notas || "", envio: +r.envio_usd || 0, provincia: r.provincia || "",
   });
   async function loadProfile(session) {
     if (!session) { DB.user = null; return; }
@@ -213,8 +264,8 @@
       async save(json) { unwrap(await sb.from("catalog").upsert({ id: 1, data: json, updated_at: new Date().toISOString(), updated_by: DB.user && DB.user.id })); },
     },
     orders: {
-      async create({ items, contacto, entrega, direccion, pago, dolar }) {
-        return unwrap(await sb.rpc("crear_pedido", { p_items: items.map((i) => ({ id: i.id, qty: i.qty, opts: i.opts })), p_contacto: contacto, p_entrega: entrega, p_direccion: direccion || "", p_pago: pago, p_dolar: dolar || null }));
+      async create({ items, contacto, entrega, direccion, pago, dolar, provincia }) {
+        return unwrap(await sb.rpc("crear_pedido", { p_items: items.map((i) => ({ id: i.id, qty: i.qty, opts: i.opts })), p_contacto: contacto, p_entrega: entrega, p_direccion: direccion || "", p_pago: pago, p_dolar: dolar || null, p_provincia: provincia || null }));
       },
       async mine() { if (!DB.user) return []; return unwrap(await sb.from("orders").select("*").eq("user_id", DB.user.id).order("created_at", { ascending: false })).map(fromRow); },
       async list() {
@@ -260,6 +311,16 @@
       },
       async signOut() { await sb.auth.signOut(); DB.user = null; emit(); },
     },
+    inventory: {
+      async all() {
+        const rows = unwrap(await sb.from("inventario").select("producto,variante,cantidad").limit(10000));
+        const out = {}; rows.forEach((r) => { (out[r.producto] = out[r.producto] || {})[r.variante] = r.cantidad; }); return out;
+      },
+      async set(id, map) {
+        unwrap(await sb.from("inventario").delete().eq("producto", id));
+        if (map) { const rows = Object.entries(map).map(([variante, cantidad]) => ({ producto: id, variante, cantidad: Math.max(0, Math.round(+cantidad || 0)) })); if (rows.length) unwrap(await sb.from("inventario").insert(rows)); }
+      },
+    },
     requests: {
       async create(d) { return unwrap(await sb.rpc("crear_arrepentimiento", { p: d })); },
       async list() { return unwrap(await sb.from("arrepentimientos").select("*").order("creado", { ascending: false }).limit(500)); },
@@ -275,11 +336,11 @@
   };
 
   const api = DB.mode === "supabase" ? supaApi : demoApi;
-  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests });
+  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests, inventory: api.inventory });
   DB.ready = api.init().catch((e) => {
     console.error("Base de datos no disponible, sigo en modo demo", e);
     DB.mode = "demo"; DB.offline = true;
-    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests });
+    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests, inventory: demoApi.inventory });
     return demoApi.init();
   }).then(() => DB);
 

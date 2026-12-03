@@ -223,6 +223,11 @@
           <label class="field"><span>Envío sin cargo desde (USD, 0 para desactivar)</span><input id="cFree" type="number" min="0" /></label>
           <div class="field"><span>Planes de cuotas (recargo %)</span><div id="cPlans" class="adm-plans"></div><button class="btn btn--text btn--sm" id="cAddPlan" type="button">+ Agregar plan</button></div>
         </div>
+        <div class="adm-card adm-mt">
+          <h3>Costo de envío por provincia (USD)</h3>
+          <p class="adm-muted">Se suma solo en el checkout cuando el cliente elige envío a domicilio. Dejá vacía una provincia para cobrarle el valor de "resto del país". Con 0 el envío es gratis. Si el pedido supera el monto de envío sin cargo, no se cobra.</p>
+          <div class="adm-ship" id="cShip"></div>
+        </div>
         <div class="adm-card adm-form adm-mt">
           <h3>Datos del negocio</h3>
           <p class="adm-muted">Se muestran al pie de la web. La ley pide que una tienda online muestre razón social, CUIT y domicilio.</p>
@@ -298,6 +303,12 @@
             <div class="adm-sub">
               <div class="adm-sub__head"><h3>Opciones</h3><div><button type="button" class="btn btn--text btn--sm" data-addopt="Capacidad">+ Capacidad</button><button type="button" class="btn btn--text btn--sm" data-addopt="Color">+ Colores</button><button type="button" class="btn btn--text btn--sm" data-addopt="Modelo">+ Otra opción</button></div></div>
               <div id="edOptions"></div>
+            </div>
+            <div class="adm-sub" id="edInvWrap">
+              <div class="adm-sub__head"><h3>Stock por variante</h3><label class="adm-check"><input type="checkbox" id="edInvOn" /> Controlar unidades</label></div>
+              <p class="adm-muted" id="edInvHelp">Sin control, el producto se vende mientras esté marcado "Hay stock". Con control, cada venta descuenta unidades y las opciones agotadas se ven tachadas.</p>
+              <div id="edInv" class="adm-inv"></div>
+              <div class="adm-row" id="edInvActions" hidden><button type="button" class="btn btn--ghost btn--sm" id="edInvSave">Guardar stock</button><span class="adm-muted">El stock se guarda al instante, no hace falta publicar.</span></div>
             </div>
             <div class="adm-sub">
               <div class="adm-sub__head"><h3>Características</h3><button type="button" class="btn btn--text btn--sm" id="edAddSpec">+ Agregar</button></div>

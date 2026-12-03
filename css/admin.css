@@ -233,3 +233,11 @@
 .adm-login__help p { margin: 0; color: var(--muted); }
 .adm-login__help b { color: var(--text); }
 .adm-login__help pre { margin: 0; padding: 12px; border-radius: 10px; background: #0e0e0e; border: 1px solid var(--line-2); font-size: 12.5px; white-space: pre-wrap; word-break: break-all; user-select: all; }
+
+.adm-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 10px 0; }
+.adm-inv__row, .adm-ship__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); font-size: 13px; }
+.adm-inv__row .adm-input, .adm-ship__row .adm-input { width: 80px; padding: 6px 8px; }
+.adm-ship { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 12px; }
+.adm-ship__row.is-main { grid-column: 1 / -1; max-width: 320px; border: 1px solid var(--accent); }
+.adm-warn { color: #f87171 !important; }
+.adm-sub[hidden], .adm-row[hidden] { display: none; }
