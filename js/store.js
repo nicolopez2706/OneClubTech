@@ -68,6 +68,11 @@
       catalog = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] };
     }
     try { dolar = await getJSON("data/dolar.json"); } catch { dolar = null; }
+    // Si el vendedor actualizó la cotización desde el panel, se usa la más nueva.
+    if (DB && DB.dolar) {
+      const saved = await DB.dolar.get().catch(() => null);
+      if (saved && saved.actualizado && (!dolar || !dolar.actualizado || new Date(saved.actualizado) > new Date(dolar.actualizado))) dolar = saved;
+    }
     computeRate();
     OC.config = catalog.config;
     OC.products = catalog.products.filter((p) => p.stock !== false || OC.preview);

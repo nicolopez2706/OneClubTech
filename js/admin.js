@@ -111,6 +111,7 @@
     }
     catch { published = { config: { dolar: { fuente: "manual", manual: 1480 }, plans: { 1: 0 } }, products: [], gifts: [] }; toast("No se pudo leer el catálogo publicado", "!"); }
     try { dolar = await (await fetch("data/dolar.json", { cache: "no-cache" })).json(); } catch { dolar = null; }
+    try { const saved = await DB.dolar.get(); if (saved && saved.actualizado && (!dolar || new Date(saved.actualizado) > new Date(dolar.actualizado || 0))) dolar = saved; } catch { /* */ }
     const draft = ls.get("draft", null);
     data = draft || structuredClone(published);
     DB.setProducts(data.products, data.config);
@@ -131,8 +132,8 @@
       : `<div><h3><span class="adm-dot adm-dot--warn"></span> Modo demo</h3>
           <p class="adm-muted">La base de datos todavía no está conectada: las ventas, los clientes y las cuentas de ejemplo viven solo en este navegador. Para usarla de verdad hay que crear el proyecto en Supabase y completar <code>js/config.js</code> (instrucciones en <code>supabase/LEEME.md</code>). Mientras tanto, se publica a través de GitHub con la llave de abajo.</p></div>`;
     const b = $("#admLogout"); if (b) b.addEventListener("click", () => DB.admin.signOut());
-    $("#ghTitle").textContent = live() ? "GitHub (opcional)" : "Conexión con GitHub";
-    $("#ghSub").innerHTML = live() ? "Solo hace falta para el botón <b>Actualizar ahora</b> del dólar. Los productos se publican directo en la base." : "La web vive en GitHub. Para que el botón <b>Publicar</b> funcione, el panel necesita una llave de acceso.";
+    // Con base de datos no hace falta GitHub para nada: se oculta esa sección.
+    $("#ghSection").hidden = live();
     document.body.classList.toggle("adm--demo", !live());
   }
 
@@ -350,21 +351,28 @@
   $("#dTipo").addEventListener("change", (e) => { data.config.dolar.tipo = e.target.value; save(); renderDolar(); renderProducts(); });
   $("#dAjuste").addEventListener("input", (e) => { data.config.dolar.ajustePct = +e.target.value || 0; save(); renderDolar(); });
   $("#dManual").addEventListener("input", (e) => { data.config.dolar.manual = +e.target.value || 0; save(); renderDolar(); });
+  async function fetchLive() {
+    const list = await (await fetch("https://dolarapi.com/v1/dolares", { cache: "no-store" })).json();
+    const nd = { actualizado: new Date().toISOString(), fuente: "dolarapi.com (actualizado desde el panel)" };
+    list.forEach((x) => { if (["blue", "oficial", "bolsa", "tarjeta"].includes(x.casa)) nd[x.casa] = { compra: x.compra, venta: x.venta }; });
+    if (!nd.blue) throw new Error("respuesta vacía");
+    return nd;
+  }
   $("#dLive").addEventListener("click", async () => {
     $("#dMsg").textContent = "Consultando…";
-    try {
-      const list = await (await fetch("https://dolarapi.com/v1/dolares", { cache: "no-store" })).json();
-      const nd = { actualizado: new Date().toISOString(), fuente: "dolarapi.com (en vivo)" };
-      list.forEach((x) => { if (["blue", "oficial", "bolsa", "tarjeta"].includes(x.casa)) nd[x.casa] = { compra: x.compra, venta: x.venta }; });
-      dolar = nd; renderDolar(); renderProducts(); $("#dMsg").textContent = "Mostrando la cotización en vivo. La web la toma sola en la próxima actualización automática.";
-    } catch { $("#dMsg").textContent = "No se pudo consultar en vivo. Probá de nuevo en un rato."; }
+    try { dolar = await fetchLive(); renderDolar(); renderProducts(); $("#dMsg").textContent = "Mostrando la cotización en vivo (todavía no se guardó en la web). Tocá Actualizar ahora para aplicarla."; }
+    catch { $("#dMsg").textContent = "No se pudo consultar en vivo. Probá de nuevo en un rato."; }
   });
   $("#dRun").addEventListener("click", async () => {
-    if (!gh.token) { $("#dMsg").textContent = "Para forzar la actualización conectá GitHub en la pestaña Cuenta y conexión."; return; }
+    const btn = $("#dRun"); btn.disabled = true; $("#dMsg").textContent = "Consultando y guardando…";
     try {
-      await ghApi(`actions/workflows/dolar.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: gh.branch }) });
-      $("#dMsg").textContent = "Listo. En uno o dos minutos la web tiene la cotización nueva.";
-    } catch (err) { $("#dMsg").textContent = "No se pudo iniciar: " + err.message; }
+      const nd = await fetchLive();
+      if (live()) { await DB.dolar.save(nd); $("#dMsg").textContent = "Listo. La web ya muestra la cotización nueva."; }
+      else if (gh.token) { await ghPut("data/dolar.json", JSON.stringify(nd, null, 1) + "\n", "Dólar actualizado desde el panel"); $("#dMsg").textContent = "Listo. En uno o dos minutos la web tiene la cotización nueva."; }
+      else { await DB.dolar.save(nd); $("#dMsg").textContent = "Modo demo: la cotización nueva se ve solo en este navegador."; }
+      dolar = nd; renderDolar(); renderProducts();
+    } catch (err) { $("#dMsg").textContent = "No se pudo actualizar: " + err.message; }
+    btn.disabled = false;
   });
 
   /* ---------- ajustes ---------- */

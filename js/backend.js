@@ -182,6 +182,7 @@
       async signOut() {},
     },
     storage: { async upload() { throw new Error("demo"); } },
+    dolar: { async get() { return ls.get("demo_dolar", null); }, async save(d) { ls.set("demo_dolar", d); } },
     inventory: {
       async all() { return demoInv(); },
       async set(id, map) { const inv = demoInv(); if (map) inv[id] = map; else delete inv[id]; ls.set("demo_inv", inv); },
@@ -311,6 +312,10 @@
       },
       async signOut() { await sb.auth.signOut(); DB.user = null; emit(); },
     },
+    dolar: {
+      async get() { const { data } = await sb.from("cotizacion").select("data").eq("id", 1).maybeSingle(); return data ? data.data : null; },
+      async save(d) { unwrap(await sb.from("cotizacion").upsert({ id: 1, data: d, updated_at: new Date().toISOString() })); },
+    },
     inventory: {
       async all() {
         const rows = unwrap(await sb.from("inventario").select("producto,variante,cantidad").limit(10000));
@@ -336,11 +341,11 @@
   };
 
   const api = DB.mode === "supabase" ? supaApi : demoApi;
-  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests, inventory: api.inventory });
+  Object.assign(DB, { auth: api.auth, profile: api.profile, catalog: api.catalog, orders: api.orders, customers: api.customers, admin: api.admin, storage: api.storage, requests: api.requests, inventory: api.inventory, dolar: api.dolar });
   DB.ready = api.init().catch((e) => {
     console.error("Base de datos no disponible, sigo en modo demo", e);
     DB.mode = "demo"; DB.offline = true;
-    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests, inventory: demoApi.inventory });
+    Object.assign(DB, { auth: demoApi.auth, profile: demoApi.profile, catalog: demoApi.catalog, orders: demoApi.orders, customers: demoApi.customers, admin: demoApi.admin, storage: demoApi.storage, requests: demoApi.requests, inventory: demoApi.inventory, dolar: demoApi.dolar });
     return demoApi.init();
   }).then(() => DB);
 

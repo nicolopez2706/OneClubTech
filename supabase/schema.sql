@@ -356,3 +356,19 @@ begin
 end $$;
 revoke all on function public.crear_arrepentimiento(jsonb) from public;
 grant execute on function public.crear_arrepentimiento(jsonb) to anon, authenticated;
+
+-- ───────────── cotización del dólar ─────────────
+-- La guarda el panel con "Actualizar ahora". La web usa la más nueva entre esta y data/dolar.json
+-- (que GitHub actualiza todos los días a las 8:00).
+create table if not exists public.cotizacion (
+  id         int primary key default 1 check (id = 1),
+  data       jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.cotizacion enable row level security;
+drop policy if exists "cotización: todos la leen"   on public.cotizacion;
+drop policy if exists "cotización: admin la guarda" on public.cotizacion;
+create policy "cotización: todos la leen"   on public.cotizacion for select using (true);
+create policy "cotización: admin la guarda" on public.cotizacion for all using (public.is_admin()) with check (public.is_admin());
+grant select on public.cotizacion to anon, authenticated;
+grant insert, update on public.cotizacion to authenticated;

@@ -241,3 +241,4 @@
 .adm-ship__row.is-main { grid-column: 1 / -1; max-width: 320px; border: 1px solid var(--accent); }
 .adm-warn { color: #f87171 !important; }
 .adm-sub[hidden], .adm-row[hidden] { display: none; }
+#ghSection[hidden] { display: none; }
