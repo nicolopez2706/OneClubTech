@@ -21,7 +21,9 @@
    "referencia": "Arriba de Alma de Pueblo",
    "ciudad": "Villa Allende",
    "cp": "5105",
-   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba"
+   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba",
+   "horarios": "Lunes a viernes de 9 a 18 h · Sábados y domingos cerrado",
+   "horariosSchema": "Mo-Fr 09:00-18:00"
   }
  },
  "products": [
@@ -1481,6 +1483,38 @@
    ],
    "price": 159,
    "stock": true
+  },
+  {
+   "id": "ecig",
+   "cat": "vapes",
+   "name": "Cigarrillo electrónico recargable",
+   "tag": "+18",
+   "rank": 35,
+   "desc": "Equipo recargable por USB-C con cartuchos intercambiables. Venta exclusiva a mayores de 18 años.",
+   "art": [
+    "vaporizer"
+   ],
+   "price": 45,
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Negro",
+       "swatch": "#1c1c1c"
+      },
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#c9ccd1"
+      }
+     ]
+    }
+   ],
+   "stock": true
   }
  ],
  "gifts": [
@@ -1505,5 +1539,5 @@
    "note": "Menos de USD 50, cero chances de fallar."
   }
  ],
- "semilla": "2026-12-villa-allende"
+ "semilla": "2026-12-villa-allende-2"
 }

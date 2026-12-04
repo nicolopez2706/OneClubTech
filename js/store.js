@@ -147,7 +147,7 @@
     { key: "dji", label: "DJI", sub: "Drones, cámaras de bolsillo y de acción para filmar todo." },
     { key: "hogar", label: "Hogar y electro", sub: "Electrodomésticos y artículos para la casa." },
     { key: "termos", label: "Termos y mates", sub: "Termos, mates y vasos térmicos. También personalizados con tu logo." },
-    { key: "vapes", label: "Vaporizadores", sub: "Vaporizadores portátiles. Venta exclusiva a mayores de 18 años." },
+    { key: "vapes", label: "Vaporizadores", sub: "Vaporizadores y cigarrillos electrónicos. Venta exclusiva a mayores de 18 años." },
   ];
   OC.cats.forEach((c) => { c.href = c.href || `tienda.html?cat=${c.key}`; });
   OC.catLabel = Object.fromEntries(OC.cats.map((c) => [c.key, c.label]));
@@ -155,6 +155,7 @@
   OC.BASE = {
     whatsapp: "5493513177283", telefono: "+54 9 3513 17-7283",
     negocio: { direccion: "Río de Janeiro 137, piso 3, oficina 1", referencia: "Arriba de Alma de Pueblo", ciudad: "Villa Allende", cp: "5105",
+      horarios: "Lunes a viernes de 9 a 18 h · Sábados y domingos cerrado", horariosSchema: "Mo-Fr 09:00-18:00",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba" },
   };
   OC.url = (p) => `producto.html?id=${encodeURIComponent(p.id)}`;
@@ -208,8 +209,6 @@
     ["ipad", "tienda.html?cat=ipad", "iPad"],
     ["tienda", "tienda.html", "Tienda"],
     ["servicio", "servicio.html", "Servicio técnico"],
-    ["canje", "canje.html", "Plan Canje"],
-    ["empresas", "empresas.html", "Empresas"],
   ];
   const activeKey = page === "tienda" ? (["iphone", "ipad"].includes(params.get("cat")) ? params.get("cat") : "tienda") : page;
   const ring = (cls, id) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#${id})" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>`;

@@ -83,7 +83,7 @@ OC.ready.then(() => {
     dji: () => Art.render("drone"), hogar: () => Art.render("airfryer"), termos: () => Art.render("thermos", "#ff4a1c"), vapes: () => Art.render("vaporizer"),
   };
   const SUB = { iphone: () => "Desde " + OC.fmt(Math.min(...OC.products.filter((p) => p.cat === "iphone").map((p) => p.price))), mac: "Chip M5", ipad: "Air, Pro y mini", watch: "Series, SE y Ultra",
-    accesorios: "Audio y carga", fundas: "MagSafe y más", vidrios: "Protección 9H", dji: "Drones y cámaras", hogar: "Electro y casa", termos: "También con tu logo", vapes: "Solo +18" };
+    accesorios: "Audio y carga", fundas: "MagSafe y más", vidrios: "Protección 9H", dji: "Drones y cámaras", hogar: "Electro y casa", termos: "También con tu logo", vapes: "Vapes · solo +18" };
   const CATS = OC.cats.filter((c) => OC.products.some((p) => p.cat === c.key)).map((c) => ({ href: c.href, art: (ART[c.key] || ART.accesorios)(), name: c.label, sub: typeof SUB[c.key] === "function" ? SUB[c.key]() : SUB[c.key] || "" }));
   $("#cats").innerHTML = CATS.map((c) => `<a class="cat" href="${c.href}"><span class="cat__art">${c.art}</span><span class="cat__name">${esc(c.name)}</span><span class="cat__sub">${esc(c.sub)}</span></a>`).join("");
 

@@ -34,7 +34,7 @@ HEAD = """<!doctype html>
 """
 PAGES = {
   "index": ("One Club · Tecnología y mucho más en Villa Allende, Córdoba", "iPhone, MacBook, iPad, Apple Watch, DJI, hogar, termos y mates. Servicio técnico especializado, regalos empresariales y ventas mayoristas. Cuotas y envíos a todo el país desde Villa Allende, Córdoba.", "home"),
-  "tienda": ("Tienda · One Club", "iPhone, MacBook, iPad, Apple Watch, accesorios, DJI, hogar, termos, mates y vaporizadores. Nuevos y con garantía, con envíos a todo el país.", "tienda"),
+  "tienda": ("Tienda · One Club", "iPhone, MacBook, iPad, Apple Watch, accesorios, DJI, hogar, termos, mates, vaporizadores y cigarrillos electrónicos. Nuevos y con garantía, con envíos a todo el país.", "tienda"),
   "servicio": ("Servicio técnico · One Club", "Reparación de iPhone, iPad, Mac y Apple Watch en Villa Allende, Córdoba: pantallas, baterías, pin de carga y más. Diagnóstico sin cargo.", "servicio"),
   "producto": ("Producto · One Club", "Elegí capacidad y color, pagalo en cuotas y recibilo en todo el país.", "producto"),
   "mac": ("MacBook · One Club", "MacBook Air y Pro con chip M5. Configurá la tuya y mirá el precio al instante.", "mac"),
