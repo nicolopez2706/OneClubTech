@@ -3,9 +3,8 @@ OC.ready.then(() => {
   const { $, $$ } = OC;
   const TITLES = { all: ["Tienda", "Tecnología y mucho más: Apple, DJI, hogar, termos y mates. Todo nuevo y con garantía."] };
   OC.cats.forEach((c) => (TITLES[c.key] = [c.label, c.sub]));
-  // Chips de categoría (solo las que tienen productos a la venta)
-  $("#filters").insertAdjacentHTML("afterbegin", `<button class="chip" data-filter="all">Todo</button>` +
-    OC.cats.filter((c) => OC.products.some((p) => p.cat === c.key)).map((c) => `<button class="chip" data-filter="${c.key}">${OC.esc(c.label)}</button>`).join(""));
+  // Las categorías se eligen desde la barra de arriba (cada una a la vista).
+  $("#filters").hidden = true;
   let filter = TITLES[OC.params.get("cat")] ? OC.params.get("cat") : "all";
   let query = OC.params.get("q") || "", sort = "featured";
   $("#shopSearch").value = query;

@@ -204,13 +204,14 @@
   /* ---------------- layout: header, footer, overlays ---------------- */
   const page = document.body.dataset.page;
   const navItems = [
-    ["iphone", "tienda.html?cat=iphone", "iPhone"],
-    ["mac", "mac.html", "MacBook"],
-    ["ipad", "tienda.html?cat=ipad", "iPad"],
-    ["tienda", "tienda.html", "Tienda"],
     ["servicio", "servicio.html", "Servicio técnico"],
+    ["canje", "canje.html", "Plan Canje"],
+    ["empresas", "empresas.html", "Empresas"],
+    ["ayuda", "ayuda.html", "Ayuda"],
   ];
-  const activeKey = page === "tienda" ? (["iphone", "ipad"].includes(params.get("cat")) ? params.get("cat") : "tienda") : page;
+  const activeKey = page;
+  // Barra de categorías: cada categoría a la vista, sin agrupar
+  const activeCat = page === "tienda" ? params.get("cat") || "" : page === "mac" ? "mac" : page === "producto" ? "" : null;
   const ring = (cls, id) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#${id})" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>`;
   OC.ring = ring;
 
@@ -233,7 +234,11 @@
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
-  </header>`;
+  </header>
+  <nav class="catbar" aria-label="Categorías"><div class="container catbar__inner">
+    <a href="tienda.html" class="${activeCat === "" && page === "tienda" ? "is-active" : ""}">Todo</a>
+    ${OC.cats.map((c) => `<a href="${c.href}" class="${c.key === activeCat ? "is-active" : ""}">${c.key === "vidrios" ? "Vidrios" : c.label}</a>`).join("")}
+  </div></nav>`;
 
   const footerHTML = `
   <footer class="footer">

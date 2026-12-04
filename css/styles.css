@@ -1071,3 +1071,13 @@ a.gift { color: inherit; }
   .loc, .wholesale { padding: 20px; }
   .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Barra de categorías (debajo del header) */
+.catbar { border-bottom: 1px solid var(--line); background: rgba(10, 10, 10, 0.6); }
+.catbar__inner { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+.catbar__inner::-webkit-scrollbar { display: none; }
+.catbar a { flex: none; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-size: 13.5px; font-weight: 500; white-space: nowrap; transition: color 0.2s, background 0.2s; }
+.catbar a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.catbar a.is-active { color: #fff; background: var(--grad); }
+@media (min-width: 1240px) { .catbar__inner { justify-content: center; } }
+.filters[hidden] { display: none; }
