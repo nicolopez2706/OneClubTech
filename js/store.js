@@ -131,7 +131,7 @@
     if (type === "case") return Art.render("case", c || arg || "#ff4a1c");
     if (type === "watch") return Art.render("watch", c || "#ff4a1c");
     if (type === "laptop") return Art.render("laptop", arg || "#c9ccd1");
-    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg);
+    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg, (p.art || [])[2]);
     return Art.render(type, arg);
   };
   OC.tint = (p) => OC.firstColor(p) || (p.cat === "mac" ? "#ff4a1c" : "#ff4a1c");

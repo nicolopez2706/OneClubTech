@@ -42,7 +42,7 @@
     if (type === "case") return Art.render("case", c || arg || "#ff4a1c");
     if (type === "watch") return Art.render("watch", c || "#ff4a1c");
     if (type === "laptop") return Art.render("laptop", arg || "#c9ccd1");
-    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg);
+    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg, (p.art || [])[2]);
     return Art.render(type, arg);
   }
 
@@ -122,7 +122,7 @@
     DB.setProducts(data.products, data.config);
     try { inv = await DB.inventory.all(); } catch (e) { inv = {}; console.error(e); }
     save(); renderAll();
-    if (added) toast(`Sumamos ${added} producto${added === 1 ? "" : "s"} nuevo${added === 1 ? "" : "s"} y los datos del local al borrador. Revisá precios y tocá Publicar.`, "★");
+    if (added) toast(`Sumamos o actualizamos ${added} producto${added === 1 ? "" : "s"} de ejemplo en el borrador. Revisá precios y tocá Publicar.`, "★");
     else if (draft) toast("Recuperamos tus cambios sin publicar", "↺");
   }
   /* Novedades del catálogo base (data/catalog.json): productos y categorías nuevas y datos del local.
@@ -131,6 +131,9 @@
     let base;
     try { base = await (await fetch("data/catalog.json", { cache: "no-cache" })).json(); } catch { return 0; }
     if (!base.semilla || data.semilla === base.semilla || (published && published.semilla === base.semilla)) return 0;
+    // Los productos de ejemplo que el vendedor no tocó (marca "semilla") se actualizan con la versión nueva.
+    let cambios = 0;
+    data.products = data.products.map((p) => { const b = base.products.find((x) => x.id === p.id); if (b && b.semilla && p.semilla && JSON.stringify(b) !== JSON.stringify(p)) { cambios++; return structuredClone(b); } return p; });
     const ids = new Set(data.products.map((p) => p.id));
     const nuevos = base.products.filter((p) => !ids.has(p.id));
     data.products.push(...structuredClone(nuevos));
@@ -140,7 +143,7 @@
     c.negocio = c.negocio || {};
     Object.entries(base.config.negocio || {}).forEach(([k, v]) => { if (!c.negocio[k]) c.negocio[k] = v; });
     data.semilla = base.semilla;
-    return nuevos.length || 1;
+    return nuevos.length + cambios || 1;
   }
   function renderAll() { renderProducts(); renderBulk(); renderDolar(); renderConfig(); renderGh(); renderDb(); }
 
@@ -259,7 +262,9 @@
   function readArt() {
     const v = $("#edArtType").value;
     if (v.startsWith("phone:")) return ["phone", v.split(":")[1]];
-    if (["laptop", "case", "tablet", "thermos", "mate", "tumbler"].includes(v)) return [v, $("#edArtColor").value];
+    const extra = ed.art && ed.art[0] === v ? ed.art.slice(2) : []; // conserva la variante (sin logo, Quencher, doble, con base)
+    if (["laptop", "case", "tablet", "thermos", "mate", "tumbler"].includes(v)) return [v, $("#edArtColor").value, ...extra];
+    if (["airfryer", "robot"].includes(v) && ed.art && ed.art[0] === v) return ed.art.slice();
     return [v];
   }
   function renderEdArt() { ed.art = readArt(); ed.image = $("#edImage").value.trim() || undefined; $("#edArt").innerHTML = artOf(ed); }
@@ -335,6 +340,7 @@
     e.preventDefault();
     const name = $("#edName").value.trim(), price = +$("#edPrice").value;
     if (!name) { $("#edName").closest(".field").classList.add("is-error"); return; }
+    delete ed.semilla; // ya lo editó el vendedor: no se pisa con el catálogo base
     Object.assign(ed, { name, cat: $("#edCat").value, price: price || 0, tag: $("#edTag").value.trim() || undefined, rank: +$("#edRank").value || 50, desc: $("#edDesc").value.trim(), stock: $("#edStock").checked, art: readArt(), image: $("#edImage").value.trim() || undefined });
     ed.options = (ed.options || []).map((o) => ({ ...o, values: o.values.filter((v) => v.label.trim()) })).filter((o) => o.name.trim() && o.values.length);
     ed.specs = (ed.specs || []).filter(([k, v]) => k.trim() && v.trim());

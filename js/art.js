@@ -262,19 +262,26 @@
   }
 
   /** Freidora de aire */
-  function airfryer() {
+  function airfryer(kind) {
     const g = id("af");
     return `<svg viewBox="0 0 300 300" class="art art--airfryer art--wide" aria-hidden="true">
       <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3c41"/><stop offset="1" stop-color="#121316"/></linearGradient></defs>
       <path d="M60 40 Q60 16 86 16 H214 Q240 16 240 40 L262 262 Q264 284 240 284 H60 Q36 284 38 262 Z" fill="url(#${g})" stroke="rgba(255,255,255,.12)"/>
       <rect x="104" y="40" width="92" height="44" rx="12" fill="#050505"/><text x="150" y="70" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="600" fill="#ff6a00">180°</text>
-      <path d="M52 150 H248 L256 250 Q257 266 240 266 H60 Q43 266 44 250 Z" fill="#1a1b1e" stroke="rgba(255,255,255,.1)"/>
-      <rect x="116" y="176" width="68" height="18" rx="9" fill="#ff4a1c"/>
+      ${kind === "dual" ? `<path d="M52 150 H147 V266 H60 Q43 266 44 250 Z" fill="#1a1b1e" stroke="rgba(255,255,255,.1)"/><path d="M153 150 H248 L256 250 Q257 266 240 266 H153 Z" fill="#1a1b1e" stroke="rgba(255,255,255,.1)"/><rect x="74" y="176" width="48" height="16" rx="8" fill="#ff4a1c"/><rect x="178" y="176" width="48" height="16" rx="8" fill="#ff4a1c"/>`
+        : `<path d="M52 150 H248 L256 250 Q257 266 240 266 H60 Q43 266 44 250 Z" fill="#1a1b1e" stroke="rgba(255,255,255,.1)"/><rect x="116" y="176" width="68" height="18" rx="9" fill="#ff4a1c"/>`}
     </svg>`;
   }
 
   /** Aspiradora robot */
-  function robot() {
+  function robot(kind) {
+    if (kind === "base") return `<svg viewBox="0 0 400 300" class="art art--robot art--wide" aria-hidden="true">
+      <path d="M250 40 Q250 20 270 20 H370 Q390 20 390 40 V280 H250 Z" fill="#e9eaec" stroke="rgba(0,0,0,.12)"/>
+      <rect x="270" y="44" width="100" height="70" rx="12" fill="#cfd1d5"/><rect x="270" y="126" width="100" height="70" rx="12" fill="#d9dbde"/>
+      <circle cx="320" cy="232" r="7" fill="#ff4a1c"/>
+      <circle cx="150" cy="190" r="104" fill="#f2f3f5" stroke="rgba(0,0,0,.1)"/><circle cx="150" cy="190" r="88" fill="none" stroke="#cfd1d5" stroke-width="2"/>
+      <circle cx="150" cy="156" r="26" fill="#2b2d31"/><circle cx="150" cy="156" r="9" fill="#ff4a1c"/>
+    </svg>`;
     return `<svg viewBox="0 0 300 300" class="art art--robot art--wide" aria-hidden="true">
       <circle cx="150" cy="150" r="138" fill="#e9eaec" stroke="rgba(0,0,0,.1)"/>
       <circle cx="150" cy="150" r="118" fill="none" stroke="#cfd1d5" stroke-width="2"/>
@@ -295,7 +302,7 @@
   }
 
   /** Termo con pico cebador */
-  function thermos(color = "#1c1c1c") {
+  function thermos(color = "#1c1c1c", kind) {
     const g = id("th");
     return `<svg viewBox="0 0 160 360" class="art art--thermos" aria-hidden="true">
       <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -20)}"/><stop offset=".45" stop-color="${shade(color, 34)}"/><stop offset="1" stop-color="${shade(color, -30)}"/></linearGradient></defs>
@@ -303,30 +310,31 @@
       <rect x="40" y="46" width="80" height="14" rx="4" fill="#45474c"/>
       <rect x="26" y="58" width="108" height="296" rx="30" fill="url(#${g})"/>
       <rect x="26" y="300" width="108" height="10" fill="rgba(0,0,0,.18)"/>
-      <circle cx="80" cy="180" r="18" fill="none" stroke="#ff4a1c" stroke-width="7" stroke-dasharray="95 18" transform="rotate(-58 80 180)"/>
+      ${kind === "plain" ? `<rect x="50" y="150" width="60" height="26" rx="4" fill="rgba(255,255,255,.12)"/><path d="M134 110 q22 0 22 30 v80 q0 30 -22 30" fill="none" stroke="#2b2d31" stroke-width="10"/>` : `<circle cx="80" cy="180" r="18" fill="none" stroke="#ff4a1c" stroke-width="7" stroke-dasharray="95 18" transform="rotate(-58 80 180)"/>`}
     </svg>`;
   }
 
   /** Mate térmico con bombilla */
-  function mate(color = "#1c1c1c") {
+  function mate(color = "#1c1c1c", kind) {
     const g = id("mt");
     return `<svg viewBox="0 0 220 280" class="art art--mate" aria-hidden="true">
       <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -20)}"/><stop offset=".45" stop-color="${shade(color, 34)}"/><stop offset="1" stop-color="${shade(color, -30)}"/></linearGradient></defs>
       <path d="M132 120 L176 10" stroke="#c9ccd1" stroke-width="8" stroke-linecap="round"/><rect x="164" y="2" width="22" height="12" rx="5" fill="#c9ccd1" transform="rotate(22 175 8)"/>
       <path d="M34 98 H186 L176 246 Q174 272 148 272 H72 Q46 272 44 246 Z" fill="url(#${g})"/>
       <ellipse cx="110" cy="98" rx="76" ry="16" fill="${shade(color, -40)}"/><ellipse cx="110" cy="98" rx="62" ry="10" fill="#4f7a3a"/>
-      <circle cx="110" cy="186" r="16" fill="none" stroke="#ff4a1c" stroke-width="6" stroke-dasharray="84 16" transform="rotate(-58 110 186)"/>
+      ${kind === "plain" ? `<rect x="88" y="176" width="44" height="18" rx="3" fill="rgba(255,255,255,.12)"/>` : `<circle cx="110" cy="186" r="16" fill="none" stroke="#ff4a1c" stroke-width="6" stroke-dasharray="84 16" transform="rotate(-58 110 186)"/>`}
     </svg>`;
   }
 
   /** Vaso térmico con tapa */
-  function tumbler(color = "#ff4a1c") {
+  function tumbler(color = "#ff4a1c", kind) {
     const g = id("tu");
     return `<svg viewBox="0 0 200 320" class="art art--tumbler" aria-hidden="true">
       <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -24)}"/><stop offset=".45" stop-color="${shade(color, 30)}"/><stop offset="1" stop-color="${shade(color, -34)}"/></linearGradient></defs>
-      <rect x="26" y="14" width="148" height="34" rx="14" fill="#2b2d31"/><rect x="118" y="20" width="36" height="10" rx="5" fill="#45474c"/>
+      ${kind === "quencher" ? `<path d="M122 2 L110 40" stroke="${shade(color, -50)}" stroke-width="9" stroke-linecap="round"/><path d="M160 80 h18 q18 0 18 22 v90 q0 26 -22 26 h-20" fill="none" stroke="${shade(color, -10)}" stroke-width="16" stroke-linejoin="round"/>` : ""}
+      <rect x="26" y="14" width="148" height="34" rx="14" fill="${kind === "quencher" ? shade(color, 10) : "#2b2d31"}"/>${kind === "quencher" ? "" : `<rect x="118" y="20" width="36" height="10" rx="5" fill="#45474c"/>`}
       <path d="M32 48 H168 L152 300 Q150 314 136 314 H64 Q50 314 48 300 Z" fill="url(#${g})"/>
-      <circle cx="100" cy="170" r="20" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-dasharray="105 20" transform="rotate(-58 100 170)"/>
+      ${kind === "quencher" ? `<path d="M48 250 H152" stroke="rgba(0,0,0,.15)" stroke-width="3"/>` : `<circle cx="100" cy="170" r="20" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-dasharray="105 20" transform="rotate(-58 100 170)"/>`}
     </svg>`;
   }
 
