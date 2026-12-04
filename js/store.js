@@ -131,10 +131,32 @@
     if (type === "case") return Art.render("case", c || arg || "#ff4a1c");
     if (type === "watch") return Art.render("watch", c || "#ff4a1c");
     if (type === "laptop") return Art.render("laptop", arg || "#c9ccd1");
+    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg);
     return Art.render(type, arg);
   };
   OC.tint = (p) => OC.firstColor(p) || (p.cat === "mac" ? "#ff4a1c" : "#ff4a1c");
-  OC.catLabel = { iphone: "iPhone", mac: "MacBook", fundas: "Fundas", vidrios: "Vidrios templados", accesorios: "Accesorios" };
+  /* Categorías de la tienda (una sola lista para menú, filtros, footer e inicio). */
+  OC.cats = [
+    { key: "iphone", label: "iPhone", sub: "Toda la línea, nueva en caja sellada. Con funda y vidrio templado de regalo.", href: "tienda.html?cat=iphone" },
+    { key: "mac", label: "MacBook", sub: "Air y Pro con chip M5. Precios publicados en dólares.", href: "mac.html" },
+    { key: "ipad", label: "iPad", sub: "Para estudiar, dibujar o trabajar. Nuevos en caja sellada y con garantía oficial." },
+    { key: "watch", label: "Apple Watch", sub: "Salud, entrenamiento y notificaciones en tu muñeca." },
+    { key: "accesorios", label: "Accesorios", sub: "Auriculares, carga, AirTag y más para tus equipos." },
+    { key: "fundas", label: "Fundas", sub: "MagSafe, silicona, cuero y nuestra edición One Club." },
+    { key: "vidrios", label: "Vidrios templados", sub: "Protección 9H para pantalla y cámara." },
+    { key: "dji", label: "DJI", sub: "Drones, cámaras de bolsillo y de acción para filmar todo." },
+    { key: "hogar", label: "Hogar y electro", sub: "Electrodomésticos y artículos para la casa." },
+    { key: "termos", label: "Termos y mates", sub: "Termos, mates y vasos térmicos. También personalizados con tu logo." },
+    { key: "vapes", label: "Vaporizadores", sub: "Vaporizadores portátiles. Venta exclusiva a mayores de 18 años." },
+  ];
+  OC.cats.forEach((c) => { c.href = c.href || `tienda.html?cat=${c.key}`; });
+  OC.catLabel = Object.fromEntries(OC.cats.map((c) => [c.key, c.label]));
+  /* Datos reales del local. Lo que se cargue en el panel (Ajustes) tiene prioridad. */
+  OC.BASE = {
+    whatsapp: "5493513177283", telefono: "+54 9 3513 17-7283",
+    negocio: { direccion: "Río de Janeiro 137, piso 3, oficina 1", referencia: "Arriba de Alma de Pueblo", ciudad: "Villa Allende", cp: "5105",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba" },
+  };
   OC.url = (p) => `producto.html?id=${encodeURIComponent(p.id)}`;
 
   /* tarjeta de producto compartida */
@@ -183,11 +205,13 @@
   const navItems = [
     ["iphone", "tienda.html?cat=iphone", "iPhone"],
     ["mac", "mac.html", "MacBook"],
-    ["accesorios", "tienda.html?cat=accesorios", "Accesorios"],
+    ["ipad", "tienda.html?cat=ipad", "iPad"],
+    ["tienda", "tienda.html", "Tienda"],
+    ["servicio", "servicio.html", "Servicio técnico"],
     ["canje", "canje.html", "Plan Canje"],
-    ["ayuda", "ayuda.html", "Ayuda"],
+    ["empresas", "empresas.html", "Empresas"],
   ];
-  const activeKey = page === "tienda" ? (params.get("cat") === "iphone" ? "iphone" : ["fundas", "vidrios", "accesorios"].includes(params.get("cat")) ? "accesorios" : "") : page;
+  const activeKey = page === "tienda" ? (["iphone", "ipad"].includes(params.get("cat")) ? params.get("cat") : "tienda") : page;
   const ring = (cls, id) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e12"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs><circle cx="50" cy="50" r="27" fill="none" stroke="url(#${id})" stroke-width="15" stroke-dasharray="155.6 14" transform="rotate(-58 50 50)"/></svg>`;
   OC.ring = ring;
 
@@ -221,12 +245,12 @@
     <div class="container footer__grid">
       <div class="footer__brand">
         <a href="index.html" class="brand">${ring("brand__logo", "lgF")}<span class="brand__name">One Club</span></a>
-        <p>Tecnología de primera en Córdoba 🇦🇷<br/>Regalos empresariales y merch personalizado.<br/>Envíos a todo el país.</p>
+        <p><b>Tecnología y mucho más.</b><br/>Apple, DJI, hogar, termos y mates. Servicio técnico especializado, regalos empresariales con tu logo y ventas mayoristas y minoristas.<br/>Envíos a todo el país desde Villa Allende, Córdoba.</p>
         <p class="footer__dolar" id="dolarInfo"></p>
       </div>
-      <div><h4>Tienda</h4><a href="tienda.html?cat=iphone">iPhone</a><a href="mac.html">MacBook</a><a href="tienda.html?cat=fundas">Fundas</a><a href="tienda.html?cat=vidrios">Vidrios templados</a><a href="tienda.html?cat=accesorios">Accesorios</a></div>
-      <div><h4>One Club</h4><a href="canje.html">Plan Canje</a><a href="navidad.html">Guía de regalos</a><a href="empresas.html">Empresas</a><a href="ayuda.html#cuotas">Cuotas</a><a href="ayuda.html">Preguntas frecuentes</a><a href="cuenta.html">Mi cuenta</a><a href="privacidad.html">Privacidad</a></div>
-      <div><h4>Contacto</h4><a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a><a href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener">Mensaje directo</a><span id="footAddr">Córdoba, Argentina</span><span id="footHours"></span><a href="admin.html" class="footer__admin">Acceso vendedor</a></div>
+      <div><h4>Tienda</h4>${OC.cats.map((c) => `<a href="${c.href}">${c.label}</a>`).join("")}</div>
+      <div><h4>One Club</h4><a href="servicio.html">Servicio técnico</a><a href="empresas.html">Regalos empresariales</a><a href="empresas.html#mayoristas">Ventas mayoristas</a><a href="canje.html">Plan Canje</a><a href="navidad.html">Guía de regalos</a><a href="ayuda.html#cuotas">Cuotas</a><a href="ayuda.html">Preguntas frecuentes</a><a href="cuenta.html">Mi cuenta</a><a href="privacidad.html">Privacidad</a></div>
+      <div><h4>Contacto</h4><a id="footWa" href="#" target="_blank" rel="noopener">WhatsApp</a><a id="footTel" href="#"></a><a href="https://www.instagram.com/oneclubtech/" target="_blank" rel="noopener">Instagram @oneclubtech</a><span id="footAddr">Villa Allende, Córdoba</span><span id="footHours"></span><a href="admin.html" class="footer__admin">Acceso vendedor</a></div>
     </div>
     <div class="container footer__legal">
       <a class="footer__arrep" href="arrepentimiento.html">Botón de arrepentimiento</a>
@@ -284,7 +308,7 @@
           <div class="co-step" data-step="2">
             <h3>Entrega y pago</h3>
             <div class="radio-cards">
-              <label class="radio-card"><input type="radio" name="entrega" value="Retiro en Córdoba" checked /><span><strong>Retiro en Córdoba</strong><small>Sin cargo · coordinamos horario</small></span></label>
+              <label class="radio-card"><input type="radio" name="entrega" value="Retiro en Villa Allende" checked /><span><strong>Retiro en Villa Allende</strong><small>Sin cargo · Río de Janeiro 137, piso 3</small></span></label>
               <label class="radio-card"><input type="radio" name="entrega" value="Envío a domicilio" /><span><strong>Envío a domicilio</strong><small>Asegurado, a todo el país</small></span></label>
             </div>
             <div class="form__grid co-address" hidden>
@@ -317,7 +341,7 @@
   </div>
 
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>
-  <a class="fab" href="https://ig.me/m/oneclubtech" target="_blank" rel="noopener" aria-label="Escribinos por Instagram"><svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.6 9 8.2 0 4.6-4 8.2-9 8.2-1 0-2-.1-2.9-.4L4 20.5l1.2-3.8C3.8 15.3 3 13.4 3 11.2 3 6.6 7 3 12 3Z"/></svg><span>¿Consultas?</span></a>
+  <a class="fab" href="https://wa.me/5493513177283" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.6 9 8.2 0 4.6-4 8.2-9 8.2-1 0-2-.1-2.9-.4L4 20.5l1.2-3.8C3.8 15.3 3 13.4 3 11.2 3 6.6 7 3 12 3Z"/></svg><span>¿Consultas?</span></a>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>`;
 
   $("#oc-header").outerHTML = headerHTML;
@@ -461,19 +485,52 @@
 
   /* ---------------- datos del negocio (footer y Google) ---------------- */
   function renderBusiness() {
-    const n = (catalog.config && catalog.config.negocio) || {};
+    const own = (catalog.config && catalog.config.negocio) || {};
+    const n = { ...OC.BASE.negocio };
+    Object.entries(own).forEach(([k, v]) => { if (v) n[k] = v; });
+    if (own.direccion && !own.mapsUrl) n.mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(own.direccion + ", " + (n.ciudad || "Córdoba"))}`;
     OC.negocio = n;
-    if (n.direccion) $("#footAddr").innerHTML = n.mapsUrl ? `<a href="${esc(n.mapsUrl)}" target="_blank" rel="noopener">${esc(n.direccion)}</a>` : esc(n.direccion);
+    catalog.config.whatsapp = catalog.config.whatsapp || OC.BASE.whatsapp;
+    const wa = catalog.config.whatsapp.replace(/\D/g, "");
+    OC.telefono = wa === OC.BASE.whatsapp ? OC.BASE.telefono : "+" + wa;
+    $("#footWa").href = OC.waLink("¡Hola One Club! Quería hacerles una consulta.");
+    $("#footWa").textContent = `WhatsApp ${OC.telefono}`;
+    $("#footTel").href = "tel:+" + wa; $("#footTel").textContent = "Llamanos";
+    const fab = $(".fab"); if (fab) fab.href = OC.waLink("¡Hola One Club! Quería hacerles una consulta.");
+    $("#footAddr").innerHTML = `<a href="${esc(n.mapsUrl)}" target="_blank" rel="noopener">${esc(n.direccion)}${n.referencia ? ` (${esc(n.referencia.charAt(0).toLowerCase() + n.referencia.slice(1))})` : ""}, ${esc(n.ciudad)}, Córdoba</a>`;
     if (n.horarios) $("#footHours").textContent = n.horarios;
+    $$("[data-location]").forEach((el) => (el.innerHTML = OC.locationHTML()));
+    // Cualquier link con data-wa="mensaje" abre WhatsApp con ese mensaje
+    $$("[data-wa]").forEach((a) => (a.href = OC.waLink(a.dataset.wa || "¡Hola One Club!")));
     const fiscal = [n.razonSocial, n.cuit && "CUIT " + n.cuit].filter(Boolean).join(" · ");
     $("#footFiscal").innerHTML = (fiscal ? esc(fiscal) : "") + (n.dataFiscalUrl ? ` <a href="${esc(n.dataFiscalUrl)}" target="_blank" rel="noopener" class="footer__qr">Data fiscal</a>` : "");
     // Datos estructurados para Google (tienda local)
     const ld = { "@context": "https://schema.org", "@type": "Store", name: "One Club", url: new URL("index.html", location.href).href.replace(/index\.html$/, ""),
       logo: new URL("assets/logo.svg", location.href).href, sameAs: [`https://www.instagram.com/${catalog.config.instagram || "oneclubtech"}/`],
-      address: { "@type": "PostalAddress", streetAddress: n.direccion || undefined, addressLocality: n.ciudad || "Córdoba", addressRegion: "Córdoba", addressCountry: "AR" },
-      telephone: catalog.config.whatsapp ? "+" + catalog.config.whatsapp : undefined, openingHours: n.horariosSchema || undefined };
+      description: "Tecnología y mucho más: iPhone, MacBook, iPad, Apple Watch, DJI, hogar, termos y mates. Servicio técnico, regalos empresariales y ventas mayoristas. Envíos a todo el país.",
+      address: { "@type": "PostalAddress", streetAddress: n.direccion, addressLocality: n.ciudad, postalCode: n.cp || undefined, addressRegion: "Córdoba", addressCountry: "AR" },
+      hasMap: n.mapsUrl, areaServed: "AR", telephone: "+" + wa, openingHours: n.horariosSchema || undefined };
     OC.jsonLd("store", ld);
   }
+  /* Bloque "Dónde estamos" (inicio, ayuda y servicio técnico): <div data-location></div> */
+  OC.locationHTML = () => {
+    const n = OC.negocio || OC.BASE.negocio;
+    const q = encodeURIComponent(`${n.direccion}, ${n.ciudad}, Córdoba, Argentina`);
+    return `<div class="loc">
+      <div class="loc__info">
+        <span class="kicker">Dónde estamos</span>
+        <h2 class="section__title">Te esperamos en <span class="grad">${esc(n.ciudad)}.</span></h2>
+        <p class="loc__addr"><b>${esc(n.direccion)}</b>${n.referencia ? `<br/>${esc(n.referencia)}` : ""}<br/>${esc(n.ciudad)}, Córdoba</p>
+        <p class="loc__hours">${n.horarios ? esc(n.horarios) : "Coordinamos día y horario por WhatsApp."}</p>
+        <div class="loc__actions">
+          <a class="btn btn--primary" href="${esc(OC.waLink("¡Hola One Club! Quiero pasar por el local."))}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+          <a class="btn btn--ghost" href="${esc(n.mapsUrl)}" target="_blank" rel="noopener">Cómo llegar</a>
+        </div>
+        <p class="loc__tel">O llamanos al <a href="tel:+${esc((OC.config.whatsapp || OC.BASE.whatsapp).replace(/\D/g, ""))}">${esc(OC.telefono || OC.BASE.telefono)}</a></p>
+      </div>
+      <div class="loc__map"><iframe title="Mapa: ${esc(n.direccion)}, ${esc(n.ciudad)}" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    </div>`;
+  };
   OC.jsonLd = (id, obj) => {
     let s = document.getElementById("ld-" + id);
     if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = "ld-" + id; document.head.appendChild(s); }
@@ -596,7 +653,7 @@
     OC.track("purchase", total, lines);
     coStep(3); cart = []; saveCart(); renderCart(); confetti();
   });
-  OC.waLink = (text) => `https://wa.me/${(catalog.config.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+  OC.waLink = (text) => `https://wa.me/${(catalog.config.whatsapp || OC.BASE.whatsapp).replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   OC.igLink = () => `https://ig.me/m/${catalog.config.instagram || "oneclubtech"}`;
 
   /* ---------------- búsqueda ---------------- */

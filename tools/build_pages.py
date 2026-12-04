@@ -33,17 +33,18 @@ HEAD = """<!doctype html>
 </html>
 """
 PAGES = {
-  "index": ("One Club · iPhone, MacBook y accesorios en Córdoba", "iPhone, MacBook y accesorios nuevos en caja sellada, con garantía oficial. Plan Canje, cuotas y envíos a todo el país desde Córdoba.", "home"),
-  "tienda": ("Tienda · One Club", "Todos los iPhone, MacBook, fundas, vidrios templados y accesorios de One Club.", "tienda"),
+  "index": ("One Club · Tecnología y mucho más en Villa Allende, Córdoba", "iPhone, MacBook, iPad, Apple Watch, DJI, hogar, termos y mates. Servicio técnico especializado, regalos empresariales y ventas mayoristas. Cuotas y envíos a todo el país desde Villa Allende, Córdoba.", "home"),
+  "tienda": ("Tienda · One Club", "iPhone, MacBook, iPad, Apple Watch, accesorios, DJI, hogar, termos, mates y vaporizadores. Nuevos y con garantía, con envíos a todo el país.", "tienda"),
+  "servicio": ("Servicio técnico · One Club", "Reparación de iPhone, iPad, Mac y Apple Watch en Villa Allende, Córdoba: pantallas, baterías, pin de carga y más. Diagnóstico sin cargo.", "servicio"),
   "producto": ("Producto · One Club", "Elegí capacidad y color, pagalo en cuotas y recibilo en todo el país.", "producto"),
   "mac": ("MacBook · One Club", "MacBook Air y Pro con chip M5. Configurá la tuya y mirá el precio al instante.", "mac"),
   "canje": ("Plan Canje · One Club", "Entregá tu iPhone como parte de pago y pasate al 18 pagando solo la diferencia.", "canje"),
   "navidad": ("Guía de regalos · One Club", "Este año, Papá Noel trae MacBook. Ideas de regalo para todos los presupuestos.", "navidad"),
-  "empresas": ("Empresas · One Club", "Regalos empresariales, kits de bienvenida y merch personalizado con tu marca.", "empresas"),
+  "empresas": ("Empresas y mayoristas · One Club", "Regalos empresariales y productos personalizados con tu logo: termos, mates, vasos térmicos y tecnología. Ventas mayoristas y minoristas.", "empresas"),
   "cuenta": ("Mi cuenta · One Club", "Ingresá o creá tu cuenta para seguir tus pedidos y comprar más rápido.", "cuenta"),
   "arrepentimiento": ("Botón de arrepentimiento · One Club", "Revocá tu compra dentro de los 10 días de recibida, sin costo.", "arrepentimiento"),
   "privacidad": ("Privacidad · One Club", "Qué datos guardamos, para qué los usamos y cómo pedir que los borremos.", "privacidad"),
-  "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos y preguntas frecuentes.", "ayuda"),
+  "ayuda": ("Ayuda · One Club", "Cómo comprar, cuotas, envíos, retiro en Villa Allende y preguntas frecuentes.", "ayuda"),
 }
 import json, datetime
 SITE = "https://nicolopez2706.github.io/OneClubTech/"

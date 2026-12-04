@@ -215,7 +215,122 @@
     </svg>`;
   }
 
-  const map = { lensguard, phone, phoneFront, laptop, case: phoneCase, glass, earbuds, charger, mag: magCharger, watch, powerbank, tracker, cable };
+  /** Tablet de frente */
+  function tablet(color = "#9fb7d9") {
+    const s = id("tb");
+    return `<svg viewBox="0 0 260 340" class="art art--tablet" aria-hidden="true">
+      <defs><linearGradient id="${s}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0a0a0a"/><stop offset=".55" stop-color="#ff3a14"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>
+      <rect x="6" y="6" width="248" height="328" rx="26" fill="${shade(color, -10)}" stroke="${shade(color, 30)}" stroke-width="2"/>
+      <rect x="16" y="16" width="228" height="308" rx="16" fill="#050505"/>
+      <rect x="22" y="22" width="216" height="296" rx="12" fill="url(#${s})"/>
+      <g class="art__swirl" style="transform-origin:130px 170px"><path d="M30 290 C 90 170, 170 280, 232 70" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M30 260 C 100 140, 180 250, 232 40" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="12"/></g>
+      <circle cx="130" cy="11" r="2.5" fill="#222"/>
+    </svg>`;
+  }
+
+  /** Dron plegable visto desde arriba */
+  function drone() {
+    const rotor = (x, y) => `<g><circle cx="${x}" cy="${y}" r="44" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.14)"/><g class="art__rotor" style="transform-origin:${x}px ${y}px"><rect x="${x - 42}" y="${y - 3}" width="84" height="6" rx="3" fill="#cfd2d6"/><rect x="${x - 3}" y="${y - 42}" width="6" height="84" rx="3" fill="#9a9da3" opacity=".5"/></g><circle cx="${x}" cy="${y}" r="9" fill="#3a3c41" stroke="#ff4a1c" stroke-width="2"/></g>`;
+    return `<svg viewBox="0 0 400 280" class="art art--drone art--wide" aria-hidden="true">
+      <path d="M200 140 L82 62 M200 140 L318 62 M200 140 L82 218 M200 140 L318 218" stroke="#5b5e64" stroke-width="12" stroke-linecap="round"/>
+      ${rotor(82, 62)}${rotor(318, 62)}${rotor(82, 218)}${rotor(318, 218)}
+      <rect x="160" y="96" width="80" height="96" rx="30" fill="#e9eaec"/><rect x="170" y="104" width="60" height="22" rx="10" fill="#c6c8cc"/>
+      ${lens(200, 196, 13)}
+    </svg>`;
+  }
+
+  /** Cámara de bolsillo con estabilizador */
+  function gimbalcam() {
+    return `<svg viewBox="0 0 200 340" class="art art--gimbal" aria-hidden="true">
+      <rect x="62" y="120" width="76" height="214" rx="26" fill="#2b2d31" stroke="rgba(255,255,255,.12)"/>
+      <rect x="74" y="146" width="52" height="70" rx="8" fill="#050505"/><rect x="78" y="150" width="44" height="62" rx="5" fill="#ff4a1c" opacity=".85"/>
+      <circle cx="100" cy="250" r="10" fill="#45474c"/><circle cx="100" cy="284" r="6" fill="#ff4a1c"/>
+      <rect x="84" y="96" width="32" height="32" rx="6" fill="#3a3c41"/>
+      <circle cx="100" cy="62" r="52" fill="#26282c" stroke="rgba(255,255,255,.14)"/>${lens(100, 62, 30)}
+    </svg>`;
+  }
+
+  /** Cámara de acción */
+  function actioncam() {
+    return `<svg viewBox="0 0 300 240" class="art art--action art--wide" aria-hidden="true">
+      <rect x="10" y="30" width="280" height="190" rx="28" fill="#1f2125" stroke="rgba(255,255,255,.14)"/>
+      <rect x="10" y="30" width="280" height="40" rx="20" fill="#2c2e33"/>
+      <rect x="196" y="16" width="56" height="18" rx="6" fill="#ff4a1c"/>
+      <rect x="30" y="92" width="96" height="96" rx="14" fill="#050505"/><rect x="36" y="98" width="84" height="84" rx="10" fill="#ff4a1c" opacity=".8"/>
+      ${lens(214, 140, 46)}
+    </svg>`;
+  }
+
+  /** Freidora de aire */
+  function airfryer() {
+    const g = id("af");
+    return `<svg viewBox="0 0 300 300" class="art art--airfryer art--wide" aria-hidden="true">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3c41"/><stop offset="1" stop-color="#121316"/></linearGradient></defs>
+      <path d="M60 40 Q60 16 86 16 H214 Q240 16 240 40 L262 262 Q264 284 240 284 H60 Q36 284 38 262 Z" fill="url(#${g})" stroke="rgba(255,255,255,.12)"/>
+      <rect x="104" y="40" width="92" height="44" rx="12" fill="#050505"/><text x="150" y="70" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="600" fill="#ff6a00">180°</text>
+      <path d="M52 150 H248 L256 250 Q257 266 240 266 H60 Q43 266 44 250 Z" fill="#1a1b1e" stroke="rgba(255,255,255,.1)"/>
+      <rect x="116" y="176" width="68" height="18" rx="9" fill="#ff4a1c"/>
+    </svg>`;
+  }
+
+  /** Aspiradora robot */
+  function robot() {
+    return `<svg viewBox="0 0 300 300" class="art art--robot art--wide" aria-hidden="true">
+      <circle cx="150" cy="150" r="138" fill="#e9eaec" stroke="rgba(0,0,0,.1)"/>
+      <circle cx="150" cy="150" r="118" fill="none" stroke="#cfd1d5" stroke-width="2"/>
+      <circle cx="150" cy="104" r="34" fill="#2b2d31"/><circle cx="150" cy="104" r="12" fill="#ff4a1c"/>
+      <rect x="112" y="186" width="76" height="12" rx="6" fill="#b9bbc0"/>
+      <path d="M22 150 A128 128 0 0 1 278 150" fill="none" stroke="#ff4a1c" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+    </svg>`;
+  }
+
+  /** Vaporizador portátil */
+  function vaporizer() {
+    return `<svg viewBox="0 0 160 340" class="art art--vapor" aria-hidden="true">
+      <rect x="44" y="6" width="72" height="44" rx="20" fill="#1a1b1e"/>
+      <rect x="22" y="40" width="116" height="292" rx="40" fill="#2b2d31" stroke="rgba(255,255,255,.12)"/>
+      <rect x="54" y="96" width="52" height="64" rx="10" fill="#050505"/><text x="80" y="136" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="600" fill="#ff6a00">190°</text>
+      <circle cx="80" cy="210" r="16" fill="#ff4a1c"/><rect x="62" y="252" width="36" height="8" rx="4" fill="#45474c"/>
+    </svg>`;
+  }
+
+  /** Termo con pico cebador */
+  function thermos(color = "#1c1c1c") {
+    const g = id("th");
+    return `<svg viewBox="0 0 160 360" class="art art--thermos" aria-hidden="true">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -20)}"/><stop offset=".45" stop-color="${shade(color, 34)}"/><stop offset="1" stop-color="${shade(color, -30)}"/></linearGradient></defs>
+      <rect x="46" y="4" width="68" height="46" rx="12" fill="#2b2d31"/><path d="M114 22 h22 q8 0 8 8 v6 h-30z" fill="#2b2d31"/>
+      <rect x="40" y="46" width="80" height="14" rx="4" fill="#45474c"/>
+      <rect x="26" y="58" width="108" height="296" rx="30" fill="url(#${g})"/>
+      <rect x="26" y="300" width="108" height="10" fill="rgba(0,0,0,.18)"/>
+      <circle cx="80" cy="180" r="18" fill="none" stroke="#ff4a1c" stroke-width="7" stroke-dasharray="95 18" transform="rotate(-58 80 180)"/>
+    </svg>`;
+  }
+
+  /** Mate térmico con bombilla */
+  function mate(color = "#1c1c1c") {
+    const g = id("mt");
+    return `<svg viewBox="0 0 220 280" class="art art--mate" aria-hidden="true">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -20)}"/><stop offset=".45" stop-color="${shade(color, 34)}"/><stop offset="1" stop-color="${shade(color, -30)}"/></linearGradient></defs>
+      <path d="M132 120 L176 10" stroke="#c9ccd1" stroke-width="8" stroke-linecap="round"/><rect x="164" y="2" width="22" height="12" rx="5" fill="#c9ccd1" transform="rotate(22 175 8)"/>
+      <path d="M34 98 H186 L176 246 Q174 272 148 272 H72 Q46 272 44 246 Z" fill="url(#${g})"/>
+      <ellipse cx="110" cy="98" rx="76" ry="16" fill="${shade(color, -40)}"/><ellipse cx="110" cy="98" rx="62" ry="10" fill="#4f7a3a"/>
+      <circle cx="110" cy="186" r="16" fill="none" stroke="#ff4a1c" stroke-width="6" stroke-dasharray="84 16" transform="rotate(-58 110 186)"/>
+    </svg>`;
+  }
+
+  /** Vaso térmico con tapa */
+  function tumbler(color = "#ff4a1c") {
+    const g = id("tu");
+    return `<svg viewBox="0 0 200 320" class="art art--tumbler" aria-hidden="true">
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(color, -24)}"/><stop offset=".45" stop-color="${shade(color, 30)}"/><stop offset="1" stop-color="${shade(color, -34)}"/></linearGradient></defs>
+      <rect x="26" y="14" width="148" height="34" rx="14" fill="#2b2d31"/><rect x="118" y="20" width="36" height="10" rx="5" fill="#45474c"/>
+      <path d="M32 48 H168 L152 300 Q150 314 136 314 H64 Q50 314 48 300 Z" fill="url(#${g})"/>
+      <circle cx="100" cy="170" r="20" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-dasharray="105 20" transform="rotate(-58 100 170)"/>
+    </svg>`;
+  }
+
+  const map = { lensguard, phone, phoneFront, laptop, case: phoneCase, glass, earbuds, charger, mag: magCharger, watch, powerbank, tracker, cable, tablet, drone, gimbalcam, actioncam, airfryer, robot, vaporizer, thermos, mate, tumbler };
 
   window.Art = {
     render(type, ...args) { return (map[type] || phone)(...args); },

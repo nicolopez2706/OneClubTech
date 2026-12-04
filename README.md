@@ -94,3 +94,10 @@ tools/             plantillas para regenerar las páginas (python3 tools/build_p
 1. *Settings → General*: el repositorio tiene que ser público (o tener un plan pago de GitHub).
 2. *Settings → Pages*: *Deploy from a branch*, rama `main`, carpeta `/ (root)`.
 3. La web queda en `https://<usuario>.github.io/OneClubTech/`.
+
+## Datos del local y categorías (dic. 2026)
+- Local: Río de Janeiro 137, piso 3, oficina 1 (arriba de Alma de Pueblo), Villa Allende, Córdoba. WhatsApp +54 9 3513 17-7283. Se editan en el panel → Ajustes; si quedan vacíos, la web usa estos (`OC.BASE` en `js/store.js`).
+- Categorías (lista única en `OC.cats`, `js/store.js`; en el panel, `CATS` en `js/admin.js`): iPhone, MacBook, iPad, Apple Watch, Accesorios, Fundas, Vidrios, DJI, Hogar y electro, Termos y mates, Vaporizadores. Una categoría sin productos a la venta no aparece en la tienda ni en el inicio.
+- Páginas: `servicio.html` (servicio técnico) y `empresas.html#mayoristas`. El bloque "Dónde estamos" (mapa) se inserta con `<div data-location></div>`; los links con `data-wa="mensaje"` abren WhatsApp.
+- Productos nuevos del catálogo base: al abrir el panel se suman una sola vez al borrador (marca `semilla` en `data/catalog.json`). Hay que revisar precios y tocar *Publicar*.
+

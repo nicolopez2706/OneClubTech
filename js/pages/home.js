@@ -4,7 +4,7 @@ OC.ready.then(() => {
 
   /* ---------- vidriera ---------- */
   const SLIDES = [
-    { id: "ip18p", eyebrow: "Nuevo · En stock en Córdoba", tag: "Potencia Pro en un tamaño cómodo. Ahora en Borgoña.", alt: ["Plan Canje", "canje.html"], color: 0 },
+    { id: "ip18p", eyebrow: "Nuevo · En stock en Villa Allende", tag: "Potencia Pro en un tamaño cómodo. Ahora en Borgoña.", alt: ["Plan Canje", "canje.html"], color: 0 },
     { id: "ip18pm", eyebrow: "El más vendido", tag: "La pantalla más grande y la batería que más dura.", alt: ["Plan Canje", "canje.html"], color: 0 },
     { id: "air13", eyebrow: "Este año, Papá Noel trae MacBook", tag: "Liviana, silenciosa y con batería para todo el día.", alt: ["Armá la tuya", "mac.html"] },
     { id: "app3", eyebrow: "Ideal para regalar", tag: "Silencio total o sonido envolvente. Vos elegís.", alt: ["Ver accesorios", "tienda.html?cat=accesorios"] },
@@ -77,13 +77,14 @@ OC.ready.then(() => {
   paint(false); restart();
 
   /* ---------- categorías ---------- */
-  const CATS = [
-    { href: "tienda.html?cat=iphone", art: Art.render("phone", "#6e2a32", "pro"), name: "iPhone", sub: "Desde " + OC.fmt(Math.min(...OC.products.filter((p) => p.cat === "iphone").map((p) => p.price))) },
-    { href: "mac.html", art: Art.render("laptop", "#c9ccd1"), name: "MacBook", sub: "Chip M5" },
-    { href: "tienda.html?cat=fundas", art: Art.render("case", "#ff4a1c"), name: "Fundas", sub: "MagSafe y más" },
-    { href: "tienda.html?cat=vidrios", art: Art.render("glass"), name: "Vidrios", sub: "Protección 9H" },
-    { href: "tienda.html?cat=accesorios", art: Art.render("earbuds"), name: "Accesorios", sub: "Audio y carga" },
-  ];
+  const ART = {
+    iphone: () => Art.render("phone", "#6e2a32", "pro"), mac: () => Art.render("laptop", "#c9ccd1"), ipad: () => Art.render("tablet", "#7d8db0"),
+    watch: () => Art.render("watch", "#ff4a1c"), accesorios: () => Art.render("earbuds"), fundas: () => Art.render("case", "#ff4a1c"), vidrios: () => Art.render("glass"),
+    dji: () => Art.render("drone"), hogar: () => Art.render("airfryer"), termos: () => Art.render("thermos", "#ff4a1c"), vapes: () => Art.render("vaporizer"),
+  };
+  const SUB = { iphone: () => "Desde " + OC.fmt(Math.min(...OC.products.filter((p) => p.cat === "iphone").map((p) => p.price))), mac: "Chip M5", ipad: "Air, Pro y mini", watch: "Series, SE y Ultra",
+    accesorios: "Audio y carga", fundas: "MagSafe y más", vidrios: "Protección 9H", dji: "Drones y cámaras", hogar: "Electro y casa", termos: "También con tu logo", vapes: "Solo +18" };
+  const CATS = OC.cats.filter((c) => OC.products.some((p) => p.cat === c.key)).map((c) => ({ href: c.href, art: (ART[c.key] || ART.accesorios)(), name: c.label, sub: typeof SUB[c.key] === "function" ? SUB[c.key]() : SUB[c.key] || "" }));
   $("#cats").innerHTML = CATS.map((c) => `<a class="cat" href="${c.href}"><span class="cat__art">${c.art}</span><span class="cat__name">${esc(c.name)}</span><span class="cat__sub">${esc(c.sub)}</span></a>`).join("");
 
   /* ---------- banners, destacados, accesorios ---------- */

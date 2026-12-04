@@ -1,14 +1,11 @@
 /* Tienda: catálogo con filtros por categoría (?cat=), búsqueda y orden */
 OC.ready.then(() => {
   const { $, $$ } = OC;
-  const TITLES = {
-    all: ["Tienda", "Todo nuevo, en caja sellada y con garantía oficial."],
-    iphone: ["iPhone", "Toda la línea, nueva en caja sellada. Con funda y vidrio templado de regalo."],
-    mac: ["MacBook", "Air y Pro con chip M5. Precios publicados en dólares."],
-    fundas: ["Fundas", "MagSafe, silicona, cuero y nuestra edición One Club."],
-    vidrios: ["Vidrios templados", "Protección 9H para pantalla y cámara."],
-    accesorios: ["Accesorios", "Carga, audio, relojes y más para tu iPhone."],
-  };
+  const TITLES = { all: ["Tienda", "Tecnología y mucho más: Apple, DJI, hogar, termos y mates. Todo nuevo y con garantía."] };
+  OC.cats.forEach((c) => (TITLES[c.key] = [c.label, c.sub]));
+  // Chips de categoría (solo las que tienen productos a la venta)
+  $("#filters").insertAdjacentHTML("afterbegin", `<button class="chip" data-filter="all">Todo</button>` +
+    OC.cats.filter((c) => OC.products.some((p) => p.cat === c.key)).map((c) => `<button class="chip" data-filter="${c.key}">${OC.esc(c.label)}</button>`).join(""));
   let filter = TITLES[OC.params.get("cat")] ? OC.params.get("cat") : "all";
   let query = OC.params.get("q") || "", sort = "featured";
   $("#shopSearch").value = query;
@@ -48,6 +45,7 @@ OC.ready.then(() => {
     filter = f;
     $$(".chip").forEach((c) => c.classList.toggle("is-active", c.dataset.filter === f));
     movePill(); render();
+    const a = $(".chip.is-active"); if (a && push) a.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     if (push) history.replaceState(null, "", f === "all" ? "tienda.html" : `tienda.html?cat=${f}`);
   }
   $$(".chip").forEach((c) => c.addEventListener("click", () => setFilter(c.dataset.filter, true)));

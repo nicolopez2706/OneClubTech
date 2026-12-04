@@ -1,7 +1,7 @@
 {
  "actualizado": "2026-12-02",
  "config": {
-  "whatsapp": "",
+  "whatsapp": "5493513177283",
   "instagram": "oneclubtech",
   "freeShippingUSD": 300,
   "plans": {
@@ -15,6 +15,13 @@
    "tipo": "venta",
    "ajustePct": 0,
    "manual": 1480
+  },
+  "negocio": {
+   "direccion": "Río de Janeiro 137, piso 3, oficina 1",
+   "referencia": "Arriba de Alma de Pueblo",
+   "ciudad": "Villa Allende",
+   "cp": "5105",
+   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba"
   }
  },
  "products": [
@@ -726,7 +733,7 @@
   },
   {
    "id": "aw11",
-   "cat": "accesorios",
+   "cat": "watch",
    "name": "Apple Watch Series 11",
    "rank": 15,
    "desc": "Salud, entrenamiento y notificaciones en tu muñeca.",
@@ -974,6 +981,506 @@
    ],
    "stock": true,
    "chip": "M5 Pro · M5 Max"
+  },
+  {
+   "id": "ipad11",
+   "cat": "ipad",
+   "name": "iPad 11\"",
+   "tag": "Ideal para estudiar",
+   "rank": 20,
+   "desc": "Pantalla Liquid Retina de 11\", ideal para clases, series y notas. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "tablet"
+   ],
+   "price": 449,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "128 GB",
+       "delta": 0
+      },
+      {
+       "label": "256 GB",
+       "delta": 110
+      },
+      {
+       "label": "512 GB",
+       "delta": 330
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Azul",
+       "swatch": "#9fb7d9"
+      },
+      {
+       "label": "Rosa",
+       "swatch": "#e8b9c4"
+      },
+      {
+       "label": "Amarillo",
+       "swatch": "#eed989"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#d8dadd"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "ipadair",
+   "cat": "ipad",
+   "name": "iPad Air 11\"",
+   "rank": 21,
+   "desc": "Liviana y potente, compatible con Apple Pencil Pro y Magic Keyboard. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "tablet"
+   ],
+   "price": 699,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "128 GB",
+       "delta": 0
+      },
+      {
+       "label": "256 GB",
+       "delta": 110
+      },
+      {
+       "label": "512 GB",
+       "delta": 330
+      },
+      {
+       "label": "1 TB",
+       "delta": 550
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Gris espacial",
+       "swatch": "#3b3d42"
+      },
+      {
+       "label": "Azul",
+       "swatch": "#7d8db0"
+      },
+      {
+       "label": "Púrpura",
+       "swatch": "#b7a8d6"
+      },
+      {
+       "label": "Blanco estelar",
+       "swatch": "#e9e4da"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "ipadpro",
+   "cat": "ipad",
+   "name": "iPad Pro 11\"",
+   "tag": "OLED",
+   "rank": 22,
+   "desc": "Pantalla OLED, el chip más potente y un diseño ultradelgado. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "tablet"
+   ],
+   "price": 1149,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "256 GB",
+       "delta": 0
+      },
+      {
+       "label": "512 GB",
+       "delta": 220
+      },
+      {
+       "label": "1 TB",
+       "delta": 660
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Negro espacial",
+       "swatch": "#2f3034"
+      },
+      {
+       "label": "Plata",
+       "swatch": "#d8dadd"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "ipadmini",
+   "cat": "ipad",
+   "name": "iPad mini",
+   "rank": 23,
+   "desc": "Todo el poder del iPad en un tamaño que entra en cualquier bolso. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "tablet"
+   ],
+   "price": 599,
+   "options": [
+    {
+     "name": "Capacidad",
+     "values": [
+      {
+       "label": "128 GB",
+       "delta": 0
+      },
+      {
+       "label": "256 GB",
+       "delta": 110
+      },
+      {
+       "label": "512 GB",
+       "delta": 330
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Gris espacial",
+       "swatch": "#3b3d42"
+      },
+      {
+       "label": "Azul",
+       "swatch": "#9fb7d9"
+      },
+      {
+       "label": "Púrpura",
+       "swatch": "#c9b8d9"
+      },
+      {
+       "label": "Blanco estelar",
+       "swatch": "#e9e4da"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "awse3",
+   "cat": "watch",
+   "name": "Apple Watch SE 3",
+   "rank": 24,
+   "desc": "Lo esencial del Apple Watch: actividad, notificaciones y detección de caídas. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "watch"
+   ],
+   "price": 319,
+   "options": [
+    {
+     "name": "Tamaño",
+     "values": [
+      {
+       "label": "40 mm",
+       "delta": 0
+      },
+      {
+       "label": "44 mm",
+       "delta": 30
+      }
+     ]
+    },
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Medianoche",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Blanco estelar",
+       "swatch": "#e9e4da"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "awu3",
+   "cat": "watch",
+   "name": "Apple Watch Ultra 3",
+   "tag": "Aventura",
+   "rank": 25,
+   "desc": "Caja de titanio de 49 mm, GPS de doble frecuencia y batería para varios días. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "watch"
+   ],
+   "price": 949,
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1f2024"
+      },
+      {
+       "label": "Natural",
+       "swatch": "#c9b9a3"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "djimini",
+   "cat": "dji",
+   "name": "DJI Mini 4 Pro",
+   "tag": "Menos de 249 g",
+   "rank": 26,
+   "desc": "Dron plegable con cámara 4K HDR, detección de obstáculos omnidireccional y transmisión de largo alcance. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "drone"
+   ],
+   "price": 999,
+   "options": [
+    {
+     "name": "Combo",
+     "values": [
+      {
+       "label": "Solo dron (RC-N2)",
+       "delta": 0
+      },
+      {
+       "label": "Fly More Combo (DJI RC 2)",
+       "delta": 330,
+       "badge": "Más vendido"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "djipocket",
+   "cat": "dji",
+   "name": "DJI Osmo Pocket 3",
+   "rank": 27,
+   "desc": "Cámara de bolsillo con estabilizador de 3 ejes, sensor de 1\" y pantalla giratoria. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "gimbalcam"
+   ],
+   "price": 629,
+   "options": [
+    {
+     "name": "Versión",
+     "values": [
+      {
+       "label": "Estándar",
+       "delta": 0
+      },
+      {
+       "label": "Creator Combo",
+       "delta": 180
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "djiaction",
+   "cat": "dji",
+   "name": "DJI Osmo Action 5 Pro",
+   "rank": 28,
+   "desc": "Cámara de acción sumergible, con estabilización y gran autonomía para deportes y viajes. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "actioncam"
+   ],
+   "price": 479,
+   "options": [
+    {
+     "name": "Versión",
+     "values": [
+      {
+       "label": "Estándar",
+       "delta": 0
+      },
+      {
+       "label": "Adventure Combo",
+       "delta": 120
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "airfryer",
+   "cat": "hogar",
+   "name": "Freidora de aire digital 5,5 L",
+   "rank": 29,
+   "desc": "Cocina crocante con casi nada de aceite. Panel digital, 8 programas y canasto antiadherente.",
+   "art": [
+    "airfryer"
+   ],
+   "price": 139,
+   "stock": true
+  },
+  {
+   "id": "robot",
+   "cat": "hogar",
+   "name": "Aspiradora robot con mapeo",
+   "rank": 30,
+   "desc": "Aspira y trapea sola, mapea tu casa y se maneja desde el celular.",
+   "art": [
+    "robot"
+   ],
+   "price": 329,
+   "stock": true
+  },
+  {
+   "id": "termo1l",
+   "cat": "termos",
+   "name": "Termo de acero 1 L",
+   "tag": "Con tu logo",
+   "rank": 31,
+   "desc": "Acero inoxidable de doble pared con pico cebador. Mantiene el agua caliente todo el día. Lo personalizamos con tu logo.",
+   "art": [
+    "thermos"
+   ],
+   "price": 49,
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Negro",
+       "swatch": "#1c1c1c"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#e9eaec"
+      },
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Verde",
+       "swatch": "#3d5a45"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "mate",
+   "cat": "termos",
+   "name": "Mate térmico con bombilla",
+   "rank": 32,
+   "desc": "Mate de acero de doble pared, no se calienta por fuera. Incluye bombilla. Lo personalizamos con tu logo.",
+   "art": [
+    "mate"
+   ],
+   "price": 29,
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Negro",
+       "swatch": "#1c1c1c"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#e9eaec"
+      },
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "vaso",
+   "cat": "termos",
+   "name": "Vaso térmico 500 ml",
+   "rank": 33,
+   "desc": "Vaso de acero con tapa hermética: frío o caliente por horas. Lo personalizamos con tu logo.",
+   "art": [
+    "tumbler"
+   ],
+   "price": 32,
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      {
+       "label": "Naranja One",
+       "swatch": "#ff4a1c"
+      },
+      {
+       "label": "Negro",
+       "swatch": "#1c1c1c"
+      },
+      {
+       "label": "Blanco",
+       "swatch": "#e9eaec"
+      },
+      {
+       "label": "Celeste",
+       "swatch": "#a9c8e0"
+      }
+     ]
+    }
+   ],
+   "stock": true
+  },
+  {
+   "id": "vapor",
+   "cat": "vapes",
+   "name": "Vaporizador portátil",
+   "tag": "+18",
+   "rank": 34,
+   "desc": "Vaporizador portátil con control de temperatura y batería recargable por USB-C. Venta exclusiva a mayores de 18 años.",
+   "art": [
+    "vaporizer"
+   ],
+   "price": 159,
+   "stock": true
   }
  ],
  "gifts": [
@@ -997,5 +1504,6 @@
    "pid": "fone",
    "note": "Menos de USD 50, cero chances de fallar."
   }
- ]
+ ],
+ "semilla": "2026-12-villa-allende"
 }

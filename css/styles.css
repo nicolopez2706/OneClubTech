@@ -1026,3 +1026,48 @@ a.gift { color: inherit; }
 .pd-stock--out { color: #f87171; font-weight: 600; }
 .seg__btn.is-out, .color-dot.is-out { opacity: 0.35; text-decoration: line-through; }
 .co-actions [hidden], .co-done [hidden] { display: none !important; }
+
+/* ---------- Tecnología y mucho más / Dónde estamos / Servicio técnico / Mayoristas ---------- */
+.cats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.nav a, .brand__name { white-space: nowrap; }
+@media (max-width: 1280px) and (min-width: 1081px) { .nav a { padding: 8px 9px; font-size: 13.5px; } }
+@media (max-width: 1080px) { .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cat__art svg.art--wide { height: auto; width: 110px; }
+.card__media > svg.art--wide, .pm__art svg.art--wide { height: auto; width: 70%; }
+.pdp__art > svg.art--tablet, .pdp__art > svg.art--thermos, .pdp__art > svg.art--mate, .pdp__art > svg.art--tumbler, .pdp__art > svg.art--vapor, .pdp__art > svg.art--gimbal { width: auto; height: min(440px, 62vw); max-height: none; }
+.tag[hidden] { display: none; }
+.perks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.perk { display: grid; gap: 6px; align-content: start; padding: 22px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); transition: border-color 0.25s, transform 0.4s var(--ease); }
+.perk:hover { border-color: rgba(255, 74, 28, 0.4); transform: translateY(-3px); }
+.perk__ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 74, 28, 0.12); margin-bottom: 6px; }
+.perk__ico svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.perk strong { font-size: 16px; }
+.perk span:last-child { color: var(--muted-2); font-size: 13.5px; line-height: 1.45; }
+.loc { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px; align-items: stretch; padding: 28px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+.loc__info { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.loc__info .section__title { margin: 0; }
+.loc__addr { margin: 6px 0 0; font-size: 17px; line-height: 1.5; }
+.loc__hours, .loc__tel { margin: 0; color: var(--muted); font-size: 14px; }
+.loc__tel a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.loc__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.loc__map { min-height: 320px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #111; }
+.loc__map iframe { width: 100%; height: 100%; min-height: 320px; border: 0; display: block; filter: grayscale(0.35) contrast(1.05); }
+.svc { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+.svc__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.svc__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.svc__list li { display: grid; gap: 4px; padding: 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.svc__list strong { font-size: 15.5px; }
+.svc__list span { color: var(--muted-2); font-size: 13.5px; line-height: 1.45; }
+.wholesale { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 28px; align-items: center; padding: 34px; border-radius: 28px; border: 1px solid rgba(255, 74, 28, 0.3); background: radial-gradient(circle at 100% 0%, rgba(255, 74, 28, 0.18), transparent 55%), var(--surface); }
+.wholesale .section__title { margin: 8px 0 10px; }
+.wholesale__actions { display: grid; gap: 10px; }
+@media (max-width: 960px) {
+  .perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loc, .svc, .wholesale { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .perks, .svc__list { grid-template-columns: 1fr; }
+  .loc, .wholesale { padding: 20px; }
+  .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

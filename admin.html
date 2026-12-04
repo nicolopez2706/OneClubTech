@@ -277,8 +277,10 @@
           <p class="adm-muted">Se muestran al pie de la web. La ley pide que una tienda online muestre razón social, CUIT y domicilio.</p>
           <label class="field"><span>Razón social</span><input data-neg="razonSocial" placeholder="Ej. One Club SRL o tu nombre" /></label>
           <label class="field"><span>CUIT</span><input data-neg="cuit" placeholder="20-12345678-9" /></label>
-          <label class="field"><span>Dirección del local o punto de retiro</span><input data-neg="direccion" placeholder="Av. Colón 1234, Córdoba" /></label>
-          <label class="field"><span>Horarios</span><input data-neg="horarios" placeholder="Lunes a viernes de 10 a 19 · Sábados de 10 a 14" /></label>
+          <label class="field"><span>Dirección del local o punto de retiro</span><input data-neg="direccion" placeholder="Río de Janeiro 137, piso 3, oficina 1" /></label>
+          <label class="field"><span>Referencia</span><input data-neg="referencia" placeholder="Arriba de Alma de Pueblo" /></label>
+          <label class="field"><span>Ciudad</span><input data-neg="ciudad" placeholder="Villa Allende" /></label>
+          <label class="field"><span>Horarios</span><input data-neg="horarios" placeholder="Lunes a viernes de 9 a 18" /></label>
           <label class="field"><span>Link de Google Maps (opcional)</span><input data-neg="mapsUrl" placeholder="https://maps.app.goo.gl/…" /></label>
           <label class="field"><span>Link del QR de Data Fiscal de ARCA (opcional)</span><input data-neg="dataFiscalUrl" placeholder="https://servicioscf.afip.gob.ar/…" /></label>
         </div>
@@ -354,7 +356,7 @@
             <h2 id="edTitle">Producto</h2>
             <div class="form__grid">
               <label class="field field--full"><span>Nombre</span><input id="edName" required /></label>
-              <label class="field"><span>Categoría</span><select class="select select--full" id="edCat"><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="accesorios">Accesorios</option></select></label>
+              <label class="field"><span>Categoría</span><select class="select select--full" id="edCat"><option value="iphone">iPhone</option><option value="mac">MacBook</option><option value="ipad">iPad</option><option value="watch">Apple Watch</option><option value="accesorios">Accesorios</option><option value="fundas">Fundas</option><option value="vidrios">Vidrios</option><option value="dji">DJI</option><option value="hogar">Hogar y electro</option><option value="termos">Termos y mates</option><option value="vapes">Vaporizadores</option></select></label>
               <label class="field"><span>Precio base (USD)</span><input id="edPrice" type="number" step="0.01" min="0" required /></label>
               <label class="field"><span>Etiqueta (opcional)</span><input id="edTag" placeholder="Más vendido, Nuevo, Oferta…" /></label>
               <label class="field"><span>Orden (1 = primero)</span><input id="edRank" type="number" step="0.5" min="0" /></label>
@@ -363,6 +365,7 @@
                 <option value="phone:pro">iPhone Pro</option><option value="phone:air">iPhone Air / e</option><option value="phone:base">iPhone base</option>
                 <option value="laptop">MacBook</option><option value="case">Funda</option><option value="glass">Vidrio</option><option value="lensguard">Protector de cámara</option>
                 <option value="earbuds">Auriculares</option><option value="charger">Cargador</option><option value="mag">Cargador MagSafe</option><option value="watch">Reloj</option><option value="powerbank">Batería</option><option value="tracker">Localizador</option><option value="cable">Cable</option>
+                <option value="tablet">iPad / tablet</option><option value="drone">Dron</option><option value="gimbalcam">Cámara de bolsillo</option><option value="actioncam">Cámara de acción</option><option value="airfryer">Freidora de aire</option><option value="robot">Aspiradora robot</option><option value="thermos">Termo</option><option value="mate">Mate</option><option value="tumbler">Vaso térmico</option><option value="vaporizer">Vaporizador</option>
               </select></label>
               <label class="field"><span>Color de ilustración</span><input id="edArtColor" type="color" value="#ff4a1c" /></label>
               <label class="adm-check field--full"><input type="checkbox" id="edStock" checked /> Hay stock (si lo destildás, no aparece en la tienda)</label>

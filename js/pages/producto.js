@@ -112,7 +112,7 @@ OC.ready.then(() => {
   }
 
   function related() {
-    const pool = p.cat === "iphone" ? OC.products.filter((x) => ["fundas", "vidrios", "accesorios"].includes(x.cat)) : OC.products.filter((x) => x.cat === p.cat && x.id !== p.id);
+    const pool = p.cat === "iphone" ? OC.products.filter((x) => ["fundas", "vidrios", "accesorios"].includes(x.cat)) : p.cat === "ipad" || p.cat === "mac" ? OC.products.filter((x) => x.cat === p.cat && x.id !== p.id).concat(OC.products.filter((x) => x.cat === "accesorios")) : OC.products.filter((x) => x.cat === p.cat && x.id !== p.id);
     const list = (pool.length >= 4 ? pool : OC.products.filter((x) => x.id !== p.id)).sort((a, b) => a.rank - b.rank).slice(0, 4);
     $("#pdRelated").innerHTML = list.map(OC.card).join("");
   }

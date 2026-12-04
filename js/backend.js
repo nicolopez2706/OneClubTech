@@ -125,7 +125,7 @@
         { id: 1, producto: "ip18p", nombre: "Lucía G.", estrellas: 5, texto: "Llegó al otro día, sellado y con la factura. Súper atentos por WhatsApp.", creado: d(6) },
         { id: 2, producto: "ip18p", nombre: "Martín S.", estrellas: 5, texto: "Entregué mi 15 Pro con el Plan Canje y me lo tomaron a buen precio.", creado: d(19) },
         { id: 3, producto: "ip18p", nombre: "Camila R.", estrellas: 4, texto: "Todo perfecto, solo tardaron un poco en confirmar el pago.", creado: d(33) },
-        { id: 4, producto: "ip18pm", nombre: "Franco D.", estrellas: 5, texto: "Impecable. Retiré en Córdoba y me ayudaron a pasar todo del teléfono viejo.", creado: d(11) },
+        { id: 4, producto: "ip18pm", nombre: "Franco D.", estrellas: 5, texto: "Impecable. Retiré en el local de Villa Allende y me ayudaron a pasar todo del teléfono viejo.", creado: d(11) },
         { id: 5, producto: "app3", nombre: "Julieta T.", estrellas: 5, texto: "Originales, se conectaron al toque con el iPhone.", creado: d(8) },
       ].map((x) => ({ ...x, visible: true, demo: true, userId: null }));
       ls.set("demo_reviews", r);
@@ -481,7 +481,7 @@
     const r = rng(20261202), pick = (a) => a[Math.floor(r() * a.length)];
     const people = demoPeople();
     const by = (c) => products.filter((p) => p.cat === c);
-    const weights = [["iphone", 0.5], ["accesorios", 0.2], ["mac", 0.12], ["fundas", 0.12], ["vidrios", 0.06]];
+    const weights = [["iphone", 0.42], ["accesorios", 0.14], ["mac", 0.1], ["fundas", 0.09], ["vidrios", 0.05], ["ipad", 0.06], ["watch", 0.04], ["dji", 0.03], ["termos", 0.04], ["hogar", 0.02], ["vapes", 0.01]];
     const pickCat = () => { let x = r(); for (const [c, w] of weights) { if ((x -= w) <= 0) return c; } return "iphone"; };
     const season = [1, 0.75, 0.95, 0.9, 0.95, 1.05, 1, 0.9, 0.95, 1.1, 1.35, 2.1];
     const now = new Date(), out = [];
@@ -511,7 +511,7 @@
           userId: !empresa && c.cuentaWeb ? c.id : null, promos: !empresa && c.acepta_promos,
           items, total: items.reduce((s, it) => s + it.price * it.qty, 0),
           pago: r() < 0.45 ? "Transferencia" : r() < 0.6 ? "Tarjeta en cuotas" : "Efectivo",
-          entrega: r() < 0.55 ? "Envío a domicilio" : "Retiro en Córdoba", estado: back === 0 && day > lastDay - 3 ? "pendiente" : "entregado",
+          entrega: r() < 0.55 ? "Envío a domicilio" : "Retiro en Villa Allende", estado: back === 0 && day > lastDay - 3 ? "pendiente" : "entregado",
           canal: r() < 0.6 ? "web" : r() < 0.7 ? "whatsapp" : "instagram", demo: true,
         });
       }

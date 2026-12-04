@@ -10,7 +10,7 @@
     set(k, v) { try { v == null ? localStorage.removeItem("oc_" + k) : localStorage.setItem("oc_" + k, JSON.stringify(v)); } catch { /* */ } },
   };
   const OC_PROVS = ["Córdoba", "Buenos Aires", "Ciudad de Buenos Aires", "Santa Fe", "Mendoza", "Tucumán", "Entre Ríos", "Salta", "Misiones", "Chaco", "Corrientes", "Santiago del Estero", "San Juan", "Jujuy", "Río Negro", "Neuquén", "Formosa", "Chubut", "San Luis", "Catamarca", "La Rioja", "La Pampa", "Santa Cruz", "Tierra del Fuego"];
-  const CATS = { iphone: "iPhone", mac: "MacBook", fundas: "Fundas", vidrios: "Vidrios", accesorios: "Accesorios" };
+  const CATS = { iphone: "iPhone", mac: "MacBook", ipad: "iPad", watch: "Apple Watch", accesorios: "Accesorios", fundas: "Fundas", vidrios: "Vidrios", dji: "DJI", hogar: "Hogar y electro", termos: "Termos y mates", vapes: "Vaporizadores" };
   const DEFAULT_GH = { owner: "nicolopez2706", repo: "OneClubTech", branch: "main", token: "" };
 
   let data = null, published = null, dolar = null, dirty = false, inv = {}, dbEmpty = false;
@@ -42,6 +42,7 @@
     if (type === "case") return Art.render("case", c || arg || "#ff4a1c");
     if (type === "watch") return Art.render("watch", c || "#ff4a1c");
     if (type === "laptop") return Art.render("laptop", arg || "#c9ccd1");
+    if (["tablet", "thermos", "mate", "tumbler"].includes(type)) return Art.render(type, c || arg);
     return Art.render(type, arg);
   }
 
@@ -117,10 +118,29 @@
     try { const saved = await DB.dolar.get(); if (saved && saved.actualizado && (!dolar || new Date(saved.actualizado) > new Date(dolar.actualizado || 0))) dolar = saved; } catch { /* */ }
     const draft = ls.get("draft", null);
     data = draft || structuredClone(published);
+    const added = await mergeBase();
     DB.setProducts(data.products, data.config);
     try { inv = await DB.inventory.all(); } catch (e) { inv = {}; console.error(e); }
     save(); renderAll();
-    if (draft) toast("Recuperamos tus cambios sin publicar", "↺");
+    if (added) toast(`Sumamos ${added} producto${added === 1 ? "" : "s"} nuevo${added === 1 ? "" : "s"} y los datos del local al borrador. Revisá precios y tocá Publicar.`, "★");
+    else if (draft) toast("Recuperamos tus cambios sin publicar", "↺");
+  }
+  /* Novedades del catálogo base (data/catalog.json): productos y categorías nuevas y datos del local.
+     Se suman una sola vez al borrador, sin tocar lo que el vendedor ya cargó. */
+  async function mergeBase() {
+    let base;
+    try { base = await (await fetch("data/catalog.json", { cache: "no-cache" })).json(); } catch { return 0; }
+    if (!base.semilla || data.semilla === base.semilla || (published && published.semilla === base.semilla)) return 0;
+    const ids = new Set(data.products.map((p) => p.id));
+    const nuevos = base.products.filter((p) => !ids.has(p.id));
+    data.products.push(...structuredClone(nuevos));
+    data.products.forEach((p) => { const b = base.products.find((x) => x.id === p.id); if (b && p.cat === "accesorios" && b.cat !== "accesorios") p.cat = b.cat; });
+    const c = (data.config = data.config || {});
+    if (!c.whatsapp && base.config.whatsapp) c.whatsapp = base.config.whatsapp;
+    c.negocio = c.negocio || {};
+    Object.entries(base.config.negocio || {}).forEach(([k, v]) => { if (!c.negocio[k]) c.negocio[k] = v; });
+    data.semilla = base.semilla;
+    return nuevos.length || 1;
   }
   function renderAll() { renderProducts(); renderBulk(); renderDolar(); renderConfig(); renderGh(); renderDb(); }
 
@@ -239,7 +259,7 @@
   function readArt() {
     const v = $("#edArtType").value;
     if (v.startsWith("phone:")) return ["phone", v.split(":")[1]];
-    if (["laptop", "case"].includes(v)) return [v, $("#edArtColor").value];
+    if (["laptop", "case", "tablet", "thermos", "mate", "tumbler"].includes(v)) return [v, $("#edArtColor").value];
     return [v];
   }
   function renderEdArt() { ed.art = readArt(); ed.image = $("#edImage").value.trim() || undefined; $("#edArt").innerHTML = artOf(ed); }
