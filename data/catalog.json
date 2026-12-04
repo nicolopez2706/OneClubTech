@@ -24,7 +24,39 @@
    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=R%C3%ADo%20de%20Janeiro%20137%2C%20Villa%20Allende%2C%20C%C3%B3rdoba",
    "horarios": "Lunes a viernes de 9 a 18 h · Sábados y domingos cerrado",
    "horariosSchema": "Mo-Fr 09:00-18:00"
-  }
+  },
+  "canje": [
+   {
+    "modelo": "iPhone 17 Pro",
+    "diff": 400,
+    "a": "iPhone 18 Pro"
+   },
+   {
+    "modelo": "iPhone 17 Pro Max",
+    "diff": 500,
+    "a": "iPhone 18 Pro Max"
+   },
+   {
+    "modelo": "iPhone 16 Pro 128 GB",
+    "diff": 850,
+    "a": ""
+   },
+   {
+    "modelo": "iPhone 16 Pro 256 GB",
+    "diff": 800,
+    "a": ""
+   },
+   {
+    "modelo": "iPhone 15 Pro",
+    "diff": 1000,
+    "a": ""
+   },
+   {
+    "modelo": "iPhone 14 Pro",
+    "diff": 1100,
+    "a": ""
+   }
+  ]
  },
  "products": [
   {
@@ -1911,5 +1943,5 @@
    "note": "Menos de USD 50, cero chances de fallar."
   }
  ],
- "semilla": "2026-12-precios-1"
+ "semilla": "2026-12-canje-1"
 }

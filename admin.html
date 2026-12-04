@@ -284,6 +284,12 @@
           <label class="field"><span>Link de Google Maps (opcional)</span><input data-neg="mapsUrl" placeholder="https://maps.app.goo.gl/…" /></label>
           <label class="field"><span>Link del QR de Data Fiscal de ARCA (opcional)</span><input data-neg="dataFiscalUrl" placeholder="https://servicioscf.afip.gob.ar/…" /></label>
         </div>
+        <div class="adm-card adm-mt" id="canjeCard">
+          <h3>Plan Canje</h3>
+          <p class="adm-muted">La tabla que ve el cliente en la página Plan Canje: el modelo que entrega y cuánto paga de diferencia en USD. "Se lleva" es opcional (si lo dejás vacío dice "iPhone 18").</p>
+          <div id="cCanje"></div>
+          <button type="button" class="btn btn--text btn--sm" id="cCanjeAdd">+ Agregar modelo</button>
+        </div>
         <div class="adm-card adm-form adm-mt" id="mailCard">
           <h3>Mails automáticos</h3>
           <p class="adm-muted">Les llegan a tus clientes cuando hacen un pedido, cuando lo pasás a <b>Enviado</b> y cuando vuelve un producto que esperaban. Se mandan con <a class="link" href="https://resend.com" target="_blank" rel="noopener">Resend</a> (gratis hasta 3.000 por mes). Mientras el remitente o la clave estén vacíos no se manda nada y la tienda funciona igual. Esto se guarda aparte: no hace falta tocar "Publicar".</p>
