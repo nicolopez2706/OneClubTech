@@ -751,25 +751,68 @@
    "cat": "accesorios",
    "name": "AirPods Pro 3",
    "tag": "Ideal regalo",
-   "rank": 3,
-   "desc": "Cancelación activa de ruido, audio espacial y estuche con carga USB-C.",
+   "rank": 4,
+   "desc": "Cancelación activa de ruido, audio espacial, sensor de ritmo cardíaco y estuche USB-C. Nuevo en caja sellada, con garantía oficial.",
    "art": [
     "earbuds"
    ],
-   "price": 279,
-   "stock": true
+   "price": 300,
+   "stock": true,
+   "semilla": true
   },
   {
    "id": "ap4",
    "cat": "accesorios",
    "name": "AirPods 4",
-   "rank": 12,
-   "desc": "Diseño abierto, sonido renovado y estuche más chico.",
+   "tag": "Para vos",
+   "rank": 3,
+   "desc": "Diseño abierto, audio espacial personalizado y estuche USB-C más chico. Nuevo en caja sellada, con garantía oficial.",
    "art": [
     "earbuds"
    ],
-   "price": 169,
-   "stock": true
+   "price": 185,
+   "stock": true,
+   "semilla": true
+  },
+  {
+   "id": "ap4anc",
+   "cat": "accesorios",
+   "name": "AirPods 4 con cancelación de ruido",
+   "rank": 12,
+   "desc": "Los AirPods 4 con cancelación activa de ruido, modo Ambiente y estuche con carga inalámbrica. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "earbuds"
+   ],
+   "price": 230,
+   "stock": true,
+   "semilla": true
+  },
+  {
+   "id": "ap5",
+   "cat": "accesorios",
+   "name": "AirPods 5",
+   "tag": "Nuevo",
+   "rank": 13,
+   "desc": "La nueva generación de AirPods, con mejor sonido y más batería. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "earbuds"
+   ],
+   "price": 230,
+   "stock": true,
+   "semilla": true
+  },
+  {
+   "id": "ap5w",
+   "cat": "accesorios",
+   "name": "AirPods 5 con carga inalámbrica",
+   "rank": 14,
+   "desc": "AirPods 5 con estuche de carga inalámbrica, compatible con MagSafe y Qi. Nuevo en caja sellada, con garantía oficial.",
+   "art": [
+    "earbuds"
+   ],
+   "price": 250,
+   "stock": true,
+   "semilla": true
   },
   {
    "id": "aw11",
@@ -1943,5 +1986,9 @@
    "note": "Menos de USD 50, cero chances de fallar."
   }
  ],
- "semilla": "2026-12-canje-1"
+ "semilla": "2026-12-airpods-1",
+ "actualizar": [
+  "ap4",
+  "app3"
+ ]
 }

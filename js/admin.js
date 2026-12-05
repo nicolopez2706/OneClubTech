@@ -133,7 +133,7 @@
     if (!base.semilla || data.semilla === base.semilla || (published && published.semilla === base.semilla)) return 0;
     // Los productos de ejemplo que el vendedor no tocó (marca "semilla") se actualizan con la versión nueva.
     let cambios = 0;
-    data.products = data.products.map((p) => { const b = base.products.find((x) => x.id === p.id); if (b && b.semilla && p.semilla && JSON.stringify(b) !== JSON.stringify(p)) { cambios++; return structuredClone(b); } return p; });
+    data.products = data.products.map((p) => { const b = base.products.find((x) => x.id === p.id); if (b && ((b.semilla && p.semilla) || (base.actualizar || []).includes(p.id)) && JSON.stringify(b) !== JSON.stringify(p)) { cambios++; return structuredClone(b); } return p; });
     const ids = new Set(data.products.map((p) => p.id));
     const nuevos = base.products.filter((p) => !ids.has(p.id));
     data.products.push(...structuredClone(nuevos));
