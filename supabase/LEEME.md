@@ -25,7 +25,7 @@ Supabase es gratis para este tamaño de tienda (hasta 50.000 usuarios por mes y 
    on conflict do nothing;
    ```
 
-   Abajo tiene que decir **1 row**. Si dice *Success. No rows returned*, el mail no coincide con el de la cuenta (revisá en **Authentication → Users**). Repetilo con el mail de cada persona que tenga que entrar al panel.
+   Abajo tiene que decir **1 row**. Si dice *Success. No rows returned*, el mail no coincide con el de la cuenta (revisá en **Authentication → Users**). Esto se hace **solo la primera vez**. Para sumar a otras personas después, usá el panel: **Clientes → Acceso al panel** (también podés sacar el acceso desde ahí).
 6. **Subir el catálogo a la base.** Entrá a `admin.html`, ingresá con tu mail y contraseña, cambiá cualquier cosa (por ejemplo un precio y volvelo a dejar igual) y tocá **Publicar en la web**. Desde ahí la tienda lee el catálogo de la base.
 
 ## Mails automáticos (cuando quieras activarlos)

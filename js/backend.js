@@ -229,6 +229,22 @@
       async signIn() { return true; },
       async isAdmin() { return true; },
       async signOut() {},
+      // Demo: lista de administradores en este navegador
+      async list() { return ls.get("demo_admins", [{ user_id: "demo-yo", email: "vos@oneclub.com.ar", nombre: "Vos", creado: new Date().toISOString(), yo: true }]); },
+      async add(email) {
+        const e = String(email || "").trim().toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(e)) throw new Error("Escribí un mail válido.");
+        const l = await demoApi.admin.list(); if (l.some((a) => a.email === e)) return e;
+        const p = demoProfiles().find((x) => (x.email || "").toLowerCase() === e);
+        l.push({ user_id: "demo-" + Date.now(), email: e, nombre: p ? `${p.nombre || ""} ${p.apellido || ""}`.trim() : "", creado: new Date().toISOString() });
+        ls.set("demo_admins", l); return e;
+      },
+      async remove(id) {
+        const l = await demoApi.admin.list(); const a = l.find((x) => x.user_id === id);
+        if (a && a.yo) throw new Error("No podés sacarte el acceso a vos mismo.");
+        if (l.length <= 1) throw new Error("Tiene que quedar al menos un administrador.");
+        ls.set("demo_admins", l.filter((x) => x.user_id !== id));
+      },
     },
     storage: { async upload() { throw new Error("demo"); } },
     dolar: { async get() { return ls.get("demo_dolar", null); }, async save(d) { ls.set("demo_dolar", d); } },
@@ -395,6 +411,9 @@
         return r.data === true;
       },
       async signOut() { await sb.auth.signOut(); DB.user = null; emit(); },
+      async list() { const r = await sb.rpc("admin_lista"); if (r.error) throw nice(r.error); return (r.data || []).map((a) => ({ ...a, yo: DB.user && a.user_id === DB.user.id })); },
+      async add(email) { const r = await sb.rpc("admin_agregar", { p_email: email }); if (r.error) throw nice(r.error); return r.data; },
+      async remove(id) { const r = await sb.rpc("admin_quitar", { p_user: id }); if (r.error) throw nice(r.error); },
     },
     dolar: {
       async get() { const { data } = await sb.from("cotizacion").select("data").eq("id", 1).maybeSingle(); return data ? data.data : null; },

@@ -18,6 +18,26 @@ window.addEventListener("adm:ready", () => {
   let profiles = [], customers = [], shown = 40, preset = "todos";
   const f = { q: "", bought: "", ago: "", promo: false };
 
+  /* ---------- acceso al panel (administradores) ---------- */
+  let admins = [];
+  async function renderAdmins() {
+    try { admins = await DB.admin.list(); } catch (e) { $("#admList").innerHTML = `<li class="adm-muted">${esc(e.message)}</li>`; return; }
+    $("#admList").innerHTML = admins.map((a) => `<li><div><b>${esc(a.nombre || a.email)}</b>${a.nombre ? `<small>${esc(a.email)}</small>` : ""}${a.yo ? '<span class="adm-pill adm-pill--ok">vos</span>' : ""}</div>
+      ${a.yo ? "" : `<button class="btn btn--text btn--sm" data-unadmin="${esc(a.user_id)}">Sacar acceso</button>`}</li>`).join("");
+  }
+  $("#admAdd").addEventListener("submit", async (e) => {
+    e.preventDefault(); const btn = $("#admAdd button"); btn.disabled = true;
+    try { const m = await DB.admin.add($("#admEmail").value); $("#admEmail").value = ""; toast(`${m} ya puede entrar al panel`); await renderAdmins(); }
+    catch (err) { toast(err.message, "!"); }
+    btn.disabled = false;
+  });
+  $("#admList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-unadmin]"); if (!b) return;
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "¿Seguro?"; setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Sacar acceso"; }, 3000); return; }
+    try { await DB.admin.remove(b.dataset.unadmin); toast("Acceso quitado"); await renderAdmins(); } catch (err) { toast(err.message, "!"); }
+  });
+  renderAdmins();
+
   /* ---------- armar clientes ---------- */
   function build() {
     const sales = (window.ADM.sales ? window.ADM.sales() : []).filter((s) => s.estado !== "cancelado" && s.estado !== "borrado").slice().sort((a, b) => a.fecha.localeCompare(b.fecha));

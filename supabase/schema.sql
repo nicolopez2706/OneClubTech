@@ -745,3 +745,44 @@ end $$;
 drop trigger if exists orders_cancelacion on public.orders;
 create trigger orders_cancelacion before update of estado on public.orders
   for each row execute function public.orders_cancelacion();
+
+-- ═════════════ administradores del panel ═════════════
+-- Desde el panel (Clientes → Acceso al panel) un admin puede dar o sacar acceso a otras cuentas, sin SQL.
+-- La persona tiene que haberse creado una cuenta en la web (Mi cuenta → Crear cuenta) con ese mail.
+create or replace function public.admin_lista()
+returns table (user_id uuid, email text, nombre text, creado timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Solo para el vendedor'; end if;
+  return query
+    select a.user_id, u.email::text, trim(coalesce(p.nombre, '') || ' ' || coalesce(p.apellido, '')), a.created_at
+    from public.admins a join auth.users u on u.id = a.user_id left join public.profiles p on p.id = a.user_id
+    order by a.created_at;
+end $$;
+
+create or replace function public.admin_agregar(p_email text) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  if not public.is_admin() then raise exception 'Solo para el vendedor'; end if;
+  select id into uid from auth.users where lower(email) = lower(trim(p_email)) limit 1;
+  if uid is null then raise exception 'No hay ninguna cuenta con ese mail. Pedile que se cree una en la web (Mi cuenta → Crear cuenta) y probá de nuevo.'; end if;
+  insert into public.admins (user_id) values (uid) on conflict do nothing;
+  return lower(trim(p_email));
+end $$;
+
+create or replace function public.admin_quitar(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Solo para el vendedor'; end if;
+  if p_user = auth.uid() then raise exception 'No podés sacarte el acceso a vos mismo.'; end if;
+  if (select count(*) from public.admins) <= 1 then raise exception 'Tiene que quedar al menos un administrador.'; end if;
+  delete from public.admins where user_id = p_user;
+end $$;
+
+revoke all on function public.admin_lista() from public, anon;
+revoke all on function public.admin_agregar(text) from public, anon;
+revoke all on function public.admin_quitar(uuid) from public, anon;
+grant execute on function public.admin_lista() to authenticated;
+grant execute on function public.admin_agregar(text) to authenticated;
+grant execute on function public.admin_quitar(uuid) to authenticated;

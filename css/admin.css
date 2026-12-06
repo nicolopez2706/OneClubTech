@@ -292,3 +292,10 @@ h3 .adm-badge { margin-left: 6px; vertical-align: 3px; }
 .adm-trash[open] > summary::after { content: "Ocultar"; }
 .adm-trash[open] > summary { margin-bottom: 8px; }
 .btn[hidden] { display: none !important; }
+
+.adm-add { margin: 12px 0 14px; max-width: 520px; }
+.adm-add .adm-input { flex: 1; min-width: 200px; }
+.adm-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-width: 620px; }
+.adm-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.adm-list li div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adm-list small { color: var(--muted); }
