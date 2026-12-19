@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T13:40:21-03:00",
+  "actualizado": "2026-12-19T12:45:17-03:00",
   "fuente": "dolarapi.com",
   "blue": {
     "compra": 1670,
@@ -10,8 +10,8 @@
     "venta": 1650
   },
   "bolsa": {
-    "compra": 1653.2,
-    "venta": 1654.8
+    "compra": 1655.5,
+    "venta": 1661.3
   },
   "tarjeta": {
     "compra": 2080,
